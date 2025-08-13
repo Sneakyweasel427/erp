@@ -1,0 +1,64 @@
+image: node:16
+
+definitions:
+  steps:
+    - step: &ready
+        name: Ready
+        clone:
+          enabled: false
+        script:
+          - echo Ready to deploy...
+    - step: &build
+        name: Build App
+        script:
+          - npm ci
+          - npm run build
+        caches:
+          - node
+        artifacts:
+          - dist/**
+    - step: &deploy
+        name: Deploy Site
+        image: google/cloud-sdk:latest
+        clone:
+            enabled: false
+        script:
+          - echo "${GC_KEY}" > key.json
+          - gcloud auth activate-service-account $GC_ACCOUNT --key-file=./key.json --project=$GC_PROJECT_ID
+          - gsutil -m rm -a gs://$GC_BUCKET/**
+          - gsutil -m rsync -R dist/Yeti gs://$GC_BUCKET
+          - gsutil -m acl ch -u AllUsers:R -R gs://$GC_BUCKET
+          - gsutil -m setmeta -r -h "Content-Type:text/html" -h "Cache-Control:private, max-age=0, no-transform" gs://$GC_BUCKET/*.html
+
+pipelines:
+  branches:
+    release/globalviews:
+      - step: *ready
+      - step: 
+          <<: *build
+          trigger: manual
+      - step:
+          <<: *deploy
+          trigger: manual
+          deployment: gv-prod
+    release/prestige-arts:
+      - step: *ready
+      - step: 
+          <<: *build
+          trigger: manual
+      - step:
+          <<: *deploy
+          trigger: manual
+          deployment: paat-prod
+    release/howardelliott:
+      - step: *ready
+      - step: 
+          <<: *build
+          trigger: manual
+      - step:
+          <<: *deploy
+          trigger: manual
+          deployment: he-prod
+  custom:
+    build:
+      - step: *build

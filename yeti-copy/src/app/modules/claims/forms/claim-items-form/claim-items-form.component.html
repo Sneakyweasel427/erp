@@ -1,0 +1,43 @@
+<form [formGroup]="formGroup">
+  <div class="row pt-1 pb-2 justify-content-end" *ngFor="let item of items" formGroupName="items">
+    <div class="col-2 align-self-center">
+      <mat-checkbox (change)="addOrRemoveItem(item, $event.checked)" [checked]="checkIfClaimed(item)"></mat-checkbox>
+    </div>
+    <div class="col pt-3 pb-2"><span class="font-500 text-primary">{{ item.itemno }}</span><br/>{{ item.description }}</div>
+
+    <ng-container *ngIf="!isSelected(item)">
+      <div class="col-6 pt-3 pb-2"><span class="font-500 text-primary">Qty. Ordered</span><br/>{{ item.qtybackord + item.qtyshipped }}</div>
+      <div class="col-6 pt-3 pb-2"><span class="font-500 text-primary">Unit Price</span><br/>{{ item.unitprice }}</div>
+      <div class="col-4 pt-3 pb-2"><span class="font-500 text-primary">Total</span><br/>{{ item.itemnet }}</div>
+    </ng-container>
+
+    <ng-container *ngIf="isSelected(item)" formGroupName="{{ findItemFormIndex(item) }}">
+      <div class="col-6 pt-3 pb-2">
+        <span class="font-500 text-primary d-block pb-1">Qty. Ordered</span>
+        {{ item.qtybackord + item.qtyshipped }}
+      </div>
+      <div class="col-6 pt-2 pb-2">
+        <mat-form-field class="w-100">
+          <input matInput type="number" formControlName="qtyclaim" required placeholder="Quantity Claimed">
+          <app-form-control-error [control]="formGroup.get('items').controls[findItemFormIndex(item)].get('qtyclaim')" controlFriendlyName="Quantity Claimed" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-8 pt-2 pb-2">
+        <mat-form-field class="w-100">
+          <mat-label>Request</mat-label>
+          <mat-select formControlName="request" required>
+            <mat-option *ngFor="let request of requests.items" [value]="request.value">{{ request.label }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('items').controls[findItemFormIndex(item)].get('request')" controlFriendlyName="Request" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-34">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="damage" required placeholder="Description of damage">
+          <app-form-control-error [control]="formGroup.get('items').controls[findItemFormIndex(item)].get('damage')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </ng-container>
+  </div>
+</form>

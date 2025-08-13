@@ -1,0 +1,96 @@
+<div class="dialog-content-wrapper ">
+    <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">Items for {{ purchaseOrder._id }}</h2>
+        </div>
+        <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content>
+        <table class="items-table mb-5">
+            <thead class="row-border-bottom row-border-top">
+                <tr class="mat-header-row cdk-header-row ng-star-inserted">
+                    <th colspan="2" class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Product</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Qty.</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Qty. Out.</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Loc.</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">ETA</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Item Comp.</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Unit Cost</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let item of purchaseOrder.items; let isLast = last">
+                    <tr class="row-border-top" [ngClass]="{ 
+                            'row-border-bottom': isLast && !(item.comments || item.instructions), 
+                            'disabled': item.qtytransit + item.qtyreceived + item.qtybackord === 0 }">
+                        <td class="mat-cell">
+                            <span>
+                                <app-po-lineitem-status-icon [lineitem]="item"></app-po-lineitem-status-icon>
+                            </span>
+                        </td>
+                        <td class="mat-cell text-center">
+                            <img width="80" height="50" [item]="item.itemno">
+                        </td>
+                        <td class="mat-cell">
+                            <div class="text-black">
+                                <div class="mb-1 font-500 d-block">{{ item.itemno | notAvailableInfo }}</div>
+                                <span>{{ item.description }}</span>
+                            </div>
+                        </td>
+                        <td class="mat-cell">
+                            <div *ngIf="(item.qtytransit + item.qtyreceived + item.qtybackord) !== item.qtyorder"
+                                class="text-decoration-line-through text-primary-700">{{ item.qtyorder }}</div>
+                            <span>{{ item.qtytransit + item.qtyreceived + item.qtybackord }}</span>
+                        </td>
+                        <td class="mat-cell">
+                          <div class="d-flex align-items-center">
+                            <div class="pr-2">{{ item.qtybackord }}</div>
+                            <button matTooltip="info" mat-icon-button (click)="openItemInventoryModal(item.itemno)"><i class="material-icons text-primary">info</i></button>
+                          </div>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ item.location }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ item.qtybackord == 0 ? (item.exparvdate * 1000 | date) : 'N/A' }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ item.qtybackord > 0 ? (item.exparvdate * 1000 | date) : 'N/A' }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ item.unitprice | currency:'USD' }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ item.extprice | currency:'USD' }}</span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="item.comments || item.instructions" [ngClass]="{ 'row-border-bottom': isLast }">
+                        <td colspan="2"></td>
+                        <td class="pr-0 pl-10" colspan="6">
+                            <div class="row-border-bottom"></div>
+                            <div class="pt-10 pb-10">
+                                <div class="row item m-0 mb-10" *ngIf="item.comments">
+                                    <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                                        <span class="font-500 label">Comments:</span>
+                                        <div class="flex-grow-1">{{ item.comments }}</div>
+                                    </div>
+                                </div>
+                                <div class="row item m-0 mb-10" *ngIf="item.instructions">
+                                    <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                                        <span class="font-500 label">Instructions: </span>
+                                        <div class="flex-grow-1">{{ item.instructions }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </mat-dialog-content>
+</div>

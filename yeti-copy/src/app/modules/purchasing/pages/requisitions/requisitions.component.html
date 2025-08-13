@@ -1,0 +1,96 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <ng-container *ngIf="pageReady">
+    <app-collection [collection]="collection"
+                    [limit]="30"
+                    [searchControl]="searchComponent"
+                    (request)="updateTabs(collection.getSearch()); updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+        <div class="d-flex justify-content-end">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer m-2"
+                  (click)="onExport()">
+            <mat-icon>download</mat-icon>
+          </button>
+          <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+          <mat-cell *matCellDef="let requisition" class="justify-content-center">
+            <app-requisition-status-icon [requisition]="requisition"></app-requisition-status-icon>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="reqno">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+            <span mat-sort-header="_id" arrowPosition="after" class="stack">Req. No. </span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let requisition" class="pl-25">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{ requisition._id }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="reqdate">
+          <mat-header-cell class="flex-column align-items-start justify-content-center" *matHeaderCellDef>
+            <span mat-sort-header="reqby" arrowPosition="after" class="stack">Req By</span>
+            <span mat-sort-header="reqtime" arrowPosition="after" class="stack">Req Date</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let requisition">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{requisition.reqby}}</div>
+              <div class="text-truncate"> on {{ requisition.reqtime * 1000 | date:'MM/dd/yyyy' }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="location">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="receiveto" arrowPosition="after" class="stack">For Location</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let requisition">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"> {{ requisition.receiveto }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="item">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="reqnet" arrowPosition="after" class="stack">Item Value</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let requisition">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"> {{ requisition.reqnet | currency }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="audtuser">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="audttime">Last maintained</mat-header-cell>
+          <mat-cell *matCellDef="let requisition">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{requisition.audtuser}}</div>
+              <div class="text-truncate"> on {{ requisition.audttime * 1000 | date:'MM/dd/yyyy' }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="_actions">
+          <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+          <mat-cell *matCellDef="let requisition">
+            <div class="mat-cell-contents">
+              <div class="row-actions-container">
+                <div class="row-actions">
+                  <button *ngIf="requisition.items.length > 0" mat-icon-button matTooltip="Preview Items"
+                          (click)="$event.stopPropagation(); showItemsPreview(requisition)">
+                    <mat-icon>preview</mat-icon>
+                  </button>
+                    <app-print-button *ngIf="printTemplates && printTemplates.length" resource="requisitions" [identifier]="requisition._id" [printTemplates]="printTemplates" [documentStatus]="requisition.status"></app-print-button>
+                </div>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="['status','reqno','reqdate','location','item','audtuser','_actions']" class="three-levels-header"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: ['status','reqno','reqdate','location','item','audtuser','_actions']; let i = index"
+          [id]="entity._id" (click)="goToRequisition($event, entity._id)" appScrollTo></mat-row>
+      </app-collection-results>
+      <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+  </ng-container>
+</div>

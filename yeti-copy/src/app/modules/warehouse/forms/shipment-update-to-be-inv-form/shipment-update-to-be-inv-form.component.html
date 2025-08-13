@@ -1,0 +1,271 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Ship Via</mat-label>
+        <mat-select formControlName="shipvia">
+          <mat-option *ngFor="let method of shipMethods | arrayFilter:_filterShipMethods.bind(this)" [value]="method._id">{{ method._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('shipvia')" controlFriendlyName="Ship Via" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Ship Via Desc.</mat-label>
+        <input matInput formControlName="shipviadesc">
+        <app-form-control-error [control]="formGroup.get('shipviadesc')" controlFriendlyName="Ship Via Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <ng-container *ngIf="showParcelForm">
+    <div formGroupName="freightBilling">
+      <div class="row">
+        <div class="col-36">
+          <mat-form-field class="w-100">
+            <mat-label>Freight Billing Account</mat-label>
+            <mat-select formControlName="freightBillingAcct">
+              <mat-option value="DEFAULT">Default</mat-option>
+              <mat-option *ngIf="customerAccountExists" value="customer">Customer Account</mat-option>
+              <mat-option value="MANUAL">Manual Entry</mat-option>
+            </mat-select>
+            <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingAcct')" controlFriendlyName="Freight Billing Account" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <ng-container *ngIf="formGroup.get('freightBilling.freightBillingAcct').value === 'MANUAL'">
+        <div class="row">
+            <div class="col-36">
+              <mat-form-field class="w-100">
+                <mat-label>Account Number</mat-label>
+                <input matInput formControlName="freightBillingAcctNo">
+                <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingAcctNo')" controlFriendlyName="Account Number" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Zip Code</mat-label>
+                <input matInput formControlName="freightBillingZip">
+                <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingZip')" controlFriendlyName="Freight Billing Zip Code" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Country</mat-label>
+                <mat-select formControlName="freightBillingCountry">
+                  <mat-option *ngFor="let country of countries" [value]="country.iso3">{{ country.countryName }}</mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingCountry')" controlFriendlyName="Freight Billing Country" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Reference 1</mat-label>
+                <input matInput formControlName="freightBillingRef1">
+                <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingRef1')" controlFriendlyName="Freight Billing Reference 1" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Reference 2</mat-label>
+                <input matInput formControlName="freightBillingRef2">
+                <app-form-control-error [control]="formGroup.get('freightBilling.freightBillingRef2')" controlFriendlyName="Freight Billing Reference 2" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="!showParcelForm">
+    <div formGroupName="bol">
+      <div class="row mt-4">
+        <div class="col-36">
+          <h4>Shipment Cost</h4>
+        </div>
+        <div class="col-18">
+          <mat-form-field class="w-100">
+            <mat-label>Quote Number</mat-label>
+            <input matInput formControlName="quote">
+            <app-form-control-error [control]="formGroup.get('bol.quote')" controlFriendlyName="Quote Number" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-18">
+          <mat-form-field class="w-100">
+            <mat-label>Price</mat-label>
+            <input matInput type="number" formControlName="qprice" appInputPatternOnly="[\d.]">
+            <app-form-control-error [control]="formGroup.get('bol.qprice')" controlFriendlyName="Quote Price" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row mt-4">
+        <div class="col-36 d-flex align-items-end">
+          <div class="w-100">
+            <mat-label class="pr-3">Create Bill of Lading</mat-label>
+            <mat-slide-toggle formControlName="bolrequired"></mat-slide-toggle>
+            <app-form-control-error [control]="formGroup.get('bol.bolrequired')" controlFriendlyName="Create Bill of Lading" matSuffix></app-form-control-error>
+          </div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="showBolForm">
+        <div class="row mt-4">
+          <div class="col-36">
+            <h4>Carrier Information</h4>
+          </div>
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>Class</mat-label>
+              <input type="text" matInput formControlName="itemclass" [matAutocomplete]="itemClass">
+              <mat-autocomplete #itemClass="matAutocomplete" >
+                <mat-option class="d-none"></mat-option>
+                <mat-option *ngFor="let itemClass of  itemClassOptions" [value]="itemClass.value">
+                  <div class="d-flex justify-content-between">
+                    <div class="text-align-left">
+                      <span class="d-flex align-items-center">
+                        {{ itemClass.label }}
+                      </span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-autocomplete>
+              <app-form-control-error [control]="formGroup.get('bol.itemclass')" controlFriendlyName="Item Class" matSuffix></app-form-control-error>
+              <mat-icon matSuffix>arrow_drop_down</mat-icon>
+            </mat-form-field>
+          </div>
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>NMFC No.</mat-label>
+              <input type="text" matInput formControlName="nmfc" [matAutocomplete]="nmfc">
+              <mat-autocomplete #nmfc="matAutocomplete" >
+                <mat-option class="d-none"></mat-option>
+                <mat-option *ngFor="let  nmfc of nmfcOptions" [value]="nmfc.value">
+                  <div class="d-flex justify-content-between">
+                    <div class="text-align-left">
+                      <span class="d-flex align-items-center">
+                        {{ nmfc.label }}
+                      </span>
+                    </div>
+                  </div>
+                </mat-option>
+              </mat-autocomplete>
+              <app-form-control-error [control]="formGroup.get('bol.nmfc')" controlFriendlyName="NMFC No." matSuffix></app-form-control-error>
+              <mat-icon matSuffix>arrow_drop_down</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row mt-4">
+          <div class="col-36">
+            <h4>Freight Charge Terms</h4>
+          </div>
+          <div class="col-36 mt-4">
+            <mat-radio-group aria-label="Select an option" formControlName="freightterms" class="d-flex">
+              <div class="w-100 text-left mb-1">
+                <mat-radio-button value="Prepaid">Prepaid</mat-radio-button>
+              </div>
+              <div class="w-100 text-left mb-1">
+                <mat-radio-button value="Collect">Collect</mat-radio-button>
+              </div>
+              <div class="w-100 text-left mb-1">
+                <mat-radio-button value="3rd Party">3rd Party</mat-radio-button>
+              </div>
+            </mat-radio-group>
+          </div>
+        </div>
+        <div class="row mt-4">
+          <div class="col-36">
+            <h4>Customer Order Information</h4>
+          </div>
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>Qty (pallets)</mat-label>
+              <input type="number" matInput formControlName="pallets">
+              <app-form-control-error [control]="formGroup.get('bol.pallets')" controlFriendlyName="Qty (pallets)" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>Weight (lbs)</mat-label>
+              <input type="number" matInput formControlName="weight">
+              <app-form-control-error [control]="formGroup.get('bol.weight')" controlFriendlyName="Weight (lbs)" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-36">
+            <mat-form-field class="w-100">
+              <mat-label>Additional Shipper Information</mat-label>
+              <input matInput formControlName="info">
+              <app-form-control-error [control]="formGroup.get('bol.info')" controlFriendlyName="Additional Shipper Information" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-36">
+            <mat-form-field class="w-100">
+              <mat-label>Third Party Freight Charges Bill To</mat-label>
+              <input matInput formControlName="billto">
+              <app-form-control-error [control]="formGroup.get('bol.billto')" controlFriendlyName="Third Party Freight Charges Bill To" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-36">
+            <mat-form-field class="w-100">
+              <mat-label>PO Number</mat-label>
+              <input matInput formControlName="ponumber">
+              <app-form-control-error [control]="formGroup.get('bol.ponumber')" controlFriendlyName="PO Number" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!showBolForm">
+        <div class="row mt-3">
+          <div class="col-36">
+            <mat-form-field class="w-100">
+              <mat-label>BOL Number</mat-label>
+              <input matInput formControlName="bolnumber">
+              <app-form-control-error [control]="formGroup.get('bol.bolnumber')" controlFriendlyName="BOL Number" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <div *ngIf="!showBolForm">
+      <div class="row mt-4">
+        <div class="col-36 d-flex align-items-end">
+          <div class="w-100">
+            <mat-label class="pr-3">Customer Provided Labels</mat-label>
+            <mat-slide-toggle formControlName="customerlabels"></mat-slide-toggle>
+            <app-form-control-error [control]="formGroup.get('customerlabels')" controlFriendlyName="Customer Provided Labels" matSuffix></app-form-control-error>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="formGroup.get('customerlabels').value === true">
+        <ng-container *ngIf="formGroup.get('shipunits').enabled">
+          <div *ngFor="let unitForm of formGroup.get('shipunits').controls" class="mt-4">
+            <div [formGroup]="unitForm" class="row">
+              <div class="col-36">
+                <mat-label class="w-100">SSCC Box {{ unitForm.get('unit').value }} - {{ unitForm.get('items').controls.length }} <span *ngIf="unitForm.get('items').controls.length > 1">items</span><span *ngIf="unitForm.get('items').controls.length <= 1">item</span></mat-label>
+                <mat-form-field class="w-100">
+                  <input matInput type="string" formControlName="sscc" >
+                  <app-form-control-error [control]="unitForm.get('sscc')" controlFriendlyName="SSCC" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="formGroup.get('pallets').enabled">
+          <div *ngFor="let unitForm of formGroup.get('pallets').controls" class="mt-4">
+            <div [formGroup]="unitForm" class="row">
+              <div class="col-36">
+                <mat-label class="w-100">SSCC Pallet {{ unitForm.get('unit').value }} - {{ unitForm.get('boxes').value.length }} <span *ngIf="unitForm.get('boxes').value.length > 1">boxes</span><span *ngIf="unitForm.get('boxes').value.length <= 1">box</span></mat-label>
+                <mat-form-field class="w-100">
+                  <input matInput type="string" formControlName="sscc" >
+                  <app-form-control-error [control]="unitForm.get('sscc')" controlFriendlyName="SSCC" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+  </ng-container>
+  
+</form>

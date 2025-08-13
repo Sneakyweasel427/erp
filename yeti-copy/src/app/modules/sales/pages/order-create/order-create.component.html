@@ -1,0 +1,211 @@
+<app-order-create-loading-skeleton  *ngIf="loading"></app-order-create-loading-skeleton>
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+  <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div *ngIf="!loading" [hidden]="saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-stepper #stepper linear (selectionChange)="onStepChanged($event)">
+    <app-step [hasError]="formBilling.invalid" [completed]="formBilling.valid" label="Billing Information" icon="receipt">
+      <div class="mt-5">
+        <h4>Bill To</h4>
+      </div>
+
+      <div class="row">
+        <div class="col" [formGroup]="formBilling">
+          <mat-form-field class="w-100">
+            <input type="text" formControlName="custname" matInput #searchInput placeholder="Company Name" [value]="customer? customer.custname : searchInput.value" required (keyup.enter)="searchCustomers(customersList, searchInput.value)" [disabled]="customerSearch">
+            <mat-icon *ngIf="!customerSearch && !customer" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchCustomers(customersList, searchInput.value)">search</mat-icon>
+            <mat-icon *ngIf="customer" matTooltip="Clear Customer" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); removeCustomer()">close</mat-icon>
+            <mat-spinner *ngIf="customerSearch" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+            <app-form-control-error [control]="formBilling.get('custname')" controlFriendlyName="Existing Customer" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <app-order-bill-to-form [formGroup]="formBilling" [countries]="countries"></app-order-bill-to-form>
+
+      <div class="mt-5">
+        <h4>Billing Contact</h4>
+      </div>
+      <app-order-bill-contact-form [formGroup]="formBilling" [addressBook]="customer? customer.addressbook :  []"></app-order-bill-contact-form>
+
+      <footer>
+        <div class="row">
+          <div class="col-9">
+            <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancelOrderCreate()">Cancel</button>
+          </div>
+          <div class="col-9 offset-18">
+            <button mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" (click)="checkCustomerAndContinue(stepper)" [disabled]="formBilling.disabled">Continue</button>
+          </div>
+        </div>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="formShipping" label="Shipping Information" icon="local_shipping">
+      <div class="mt-5">
+        <h4>Ship To</h4>
+      </div>
+      <mat-checkbox class="example-margin" [(ngModel)]="sameShippingAsBilling" (change)="setSameShippingAsBilling($event.checked)">Same as billing</mat-checkbox>
+      <app-order-ship-to-form [formGroup]="formShipping" [countries]="countries" [addressBook]="customer? customer.addressbook : []"></app-order-ship-to-form>
+
+      <div class="mt-5">
+        <h4>Shipping Contact</h4>
+      </div>
+      <app-order-ship-contact-form [formGroup]="formShipping" [addressBook]="customer? customer.addressbook : []"></app-order-ship-contact-form>
+
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formShipping }"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="formSettings" label="Settings" icon="settings">
+      <app-order-settings-form [formGroup]="formSettings"
+                               [shipmentOptions]="shipmentOptions"
+                               [shipmentMethods]="shipmentMethods"
+                               [priceLists]="priceLists"
+                               [paymentTerms]="paymentTerms"
+                               [originByOptions]="originByOptions"
+                               [originSourceOptions]="originSourceOptions"
+                               [salesReps]="saleReps"
+                               [users]="users"
+                               [tags]="tags"
+                               [extraSettingsToggle]="extraSettingsToggle"
+                               [customer]="customer"
+                               [customerGroups]="customerGroups"></app-order-settings-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formSettings }"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="formItemsAndMisc" label="Items" icon="shopping_cart">
+      <app-order-items-and-miscs [formGroup]="formItemsAndMisc"
+                                 [order]="order"
+                                 [itemLocations]="itemLocations"
+                                 [priceLists]="priceLists"></app-order-items-and-miscs>
+
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formItemsAndMisc }"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="formCreditCard" label="Add Credit Card" icon="credit_card">
+      <app-order-credit-card-form [formGroup]="formCreditCard" [creditCards]="creditCards"></app-order-credit-card-form>
+
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formCreditCard }"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step *ngIf="authService.isAllowed(['orders.properties.salereps.commission.update', 'orders.properties.salereps.reps.update'])" [stepControl]="formSaleReps" label="Sale Reps" icon="person">
+      <app-order-sales-reps-form [formGroup]="formSaleReps.get('salereps')" [salesReps]="saleReps" [commissionPlans]="commissionPlans" [commissionType]="saleRepsCommissionType"></app-order-sales-reps-form>
+
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formSaleReps }"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="formOrderType" label="Submit As" icon="check_circle">
+      <app-order-type-form [formGroup]="formOrderType" [orderTypesList]="orderTypesList" [orderTerms]="{terms: order.terms, cchattached: {existingCreditCardId: order.existingCreditCardId || '', newCreditCard: order.newCreditCard?.internalref || ''}}" [ccattached]="order.ccattached?.number"></app-order-type-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formOrderType, isLast: true }"></ng-container>
+      </footer>
+    </app-step>
+
+    <ng-template #stepButtons let-form="form" let-isLast="isLast" let-isFirst="isFirst">
+      <div class="row">
+        <div class="col-9">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancelOrderCreate()">Cancel</button>
+        </div>
+        <div class="col-9 offset-9" *ngIf="stepper.selectedIndex > 0">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+        </div>
+        <div class="col-9" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+          <button *ngIf="!isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" cdkStepperNext (click)="form.markAllAsTouched()" [disabled]="form.disabled">Continue</button>
+          <button *ngIf="isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" (click)="handleSave()">Create</button>
+        </div>
+      </div>
+    </ng-template>
+  </app-stepper>
+</div>
+
+<ng-template #customersList>
+  <mat-spinner *ngIf="!customerSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="customerSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="customerSearchResults">
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Status </th>
+        <td mat-cell *matCellDef="let customer">
+          <app-customer-status-icon [customer]="customer"></app-customer-status-icon>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name </th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.custname }} </td>
+      </ng-container>
+      <ng-container matColumnDef="custno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. # </th>
+        <td mat-cell *matCellDef="let customer"> {{ customer._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City </th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.city }} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State </th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.state }} </td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country </th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.country }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row  *matHeaderRowDef="['status', 'custname', 'custno', 'city', 'state', 'country']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['status', 'custname', 'custno', 'city', 'state', 'country']; let customerIndex=index"
+          (click)="selectCustomer(customerSearchResults[customerIndex])"></tr>
+    </table>
+  </div>
+</ng-template>
+
+<ng-template #collidedCustomers>
+  <div class="container px-0" *ngIf="customerCollisions">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="customerCollisions">
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Customer name </th>
+        <td mat-cell *matCellDef="let item" class="pl-4">
+          <a [routerLink]="['/customers', 'customers', 'list', item._id]" class="w-100 alt-btn mat-elevation-z text-accent-300" target="_blank">
+            {{item.custname}}
+          </a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="_id">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. # </th>
+        <td mat-cell *matCellDef="let item"> {{item._id}} </td>
+      </ng-container>
+      <ng-container matColumnDef="custWeight">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Collision Weight </th>
+        <td mat-cell *matCellDef="let item"> {{item.custWeight}} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State </th>
+        <td mat-cell *matCellDef="let item"> {{item.billing.state}}</td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City </th>
+        <td mat-cell *matCellDef="let item"> {{item.billing.city}}</td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country </th>
+        <td mat-cell *matCellDef="let item"> {{item.billing.country}}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"></th>
+        <td mat-cell *matCellDef="let item">
+          <a mat-flat-button (click)="selectCollidedCustomer(item)" class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000">Select</a>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="['custname', '_id', 'custWeight', 'city', 'state', 'country', 'actions']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['custname', '_id', 'custWeight', 'city', 'state', 'country', 'actions'];"></tr>
+    </table>
+  </div>
+</ng-template>

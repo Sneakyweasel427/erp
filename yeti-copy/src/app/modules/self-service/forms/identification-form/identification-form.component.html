@@ -1,0 +1,24 @@
+<h2>Request Validation</h2>
+<p *ngIf="showId">Please provide the id and code that were sent to your email.</p>
+<p *ngIf="!showId">Please provide the code from your email.</p>
+
+<form [formGroup]="formGroup">
+    <div class="row" *ngIf="showId">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>ID</mat-label>
+                <input matInput required formControlName="id">
+                <app-form-control-error [control]="formGroup.get('id')" controlFriendlyName="ID" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Code</mat-label>
+                <input matInput required formControlName="code">
+                <app-form-control-error [control]="formGroup.get('code')" controlFriendlyName="Code" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+</form>

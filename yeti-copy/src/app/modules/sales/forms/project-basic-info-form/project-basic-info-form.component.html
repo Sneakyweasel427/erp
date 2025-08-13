@@ -1,0 +1,57 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="name" placeholder="Project Name" required>
+        <app-form-control-error [control]="formGroup.get('name')" controlFriendlyName="Project name" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div formGroupName="description">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="installdate" placeholder="Install Date" [matDatepicker]="installDatePicker" (focus)="installDatePicker.open()" [min]="today">
+          <mat-datepicker-toggle matSuffix [for]="installDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #installDatePicker></mat-datepicker>
+          <app-form-control-error [control]="formGroup.get('description.installdate')" controlFriendlyName="Install Date" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col" formGroupName="projecttype">
+        <mat-form-field class="w-100">
+          <mat-label>Project Type</mat-label>
+          <mat-select formControlName="type" (selectionChange)="onTypeChange($event)">
+            <mat-option *ngFor="let projectType of projectSettings?.projecttype" [value]="projectType.type">{{ projectType.type === 'OTHER' ? 'Other' : projectType.description }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('description.projecttype.type')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col" *ngIf="this.formGroup.get('description.projecttype.type').value === 'OTHER'" formGroupName="projecttype">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="description" placeholder="Description">
+          <app-form-control-error [control]="formGroup.get('description.projecttype.description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Used In</mat-label>
+          <mat-select formControlName="usage">
+            <mat-option *ngFor="let usage of  projectSettings?.usage" [value]="usage">{{ usage | titlecase }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('description.usage')" controlFriendlyName="Used In" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col pt-3">
+        <div class="w-100">
+          <mat-checkbox class="pr-3" formControlName="repservicing">Serviced by reps</mat-checkbox>
+          <app-form-control-error [control]="formGroup.get('description.repservicing')" controlFriendlyName="Serviced by reps" matSuffix></app-form-control-error>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

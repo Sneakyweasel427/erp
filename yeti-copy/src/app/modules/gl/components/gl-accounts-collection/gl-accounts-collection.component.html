@@ -1,0 +1,94 @@
+<div *ngIf="isReady">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchControl"
+                  (request)="onRequest(); addExtraFilter()"
+                  (response)="onResponse()"
+                  (errors)="onErrors()">
+
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+      </div>
+    </div>
+    <app-collection-results matSort>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let account" class="justify-content-center">
+          <mat-icon *ngIf="account.status ===  'ACTIVE' " aria-hidden="false" aria-label="Active" class="text-success">check_circle</mat-icon>
+          <mat-icon *ngIf="account.status === 'INACTIVE'" aria-hidden="false" aria-label="Inactive" class="">highlight_off</mat-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_id">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="_id" arrowPosition="after">Account</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let account">
+          <div class="mat-cell-contents">
+            <div class="text-truncate {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">{{ account._id }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="description">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="desc" arrowPosition="after">Description</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let account">
+          <div class="mat-cell-contents">
+            <div class="text-truncate {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">{{account.desc}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="type" arrowPosition="after">Type</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let account">
+          <div class="mat-cell-contents">
+            <div class="text-truncate {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">{{ account.type }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="report">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="report" arrowPosition="after">Report</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let account">
+          <div class="mat-cell-contents">
+            <div class="text-truncate {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">{{account.report}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="default">
+        <mat-header-cell *matHeaderCellDef class="">
+          <span mat-sort-header="default" arrowPosition="after">Default</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let account" class="justify-content-center">
+          <div class="mat-cell-contents">
+            <div class="text-truncate {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">{{account.default}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let account">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="{{account._id}} Details" (click)="$event.stopPropagation(); openAccountDetailsModal(account)">
+                  <mat-icon class=" {{account.status === 'INACTIVE' ? 'text-primary-600' : ''}}">preview</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" class=""></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+               (click)="openAccountDetailsModal(entity)" appScrollTo></mat-row>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]"
+                              class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>

@@ -1,0 +1,36 @@
+<form class="search-vendor"
+      [formGroup]="form">
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="search"
+               (keyup.enter)="searchVendors()"
+               [placeholder]="label">
+
+        <app-form-control-error [control]="form.get('search')"
+                                *ngIf="showSearchInputErrors"
+                                controlFriendlyName="Vendor"
+                                matSuffix>
+        </app-form-control-error>
+
+        <mat-icon *ngIf="!loading && !selectedVendorId"
+                  class="cursor-pointer text-grey-1000"
+                  (click)="searchVendors()"
+                  matSuffix>search</mat-icon>
+
+        <mat-icon *ngIf="!loading && selectedVendorId"
+                  class="cursor-pointer text-grey-1000"
+                  (click)="removeSelectedVendor()"
+                  matSuffix>cancel</mat-icon>
+
+        <mat-spinner class="example-margin"
+                     *ngIf="loading"
+                     diameter="20"
+                     matSuffix>
+        </mat-spinner>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

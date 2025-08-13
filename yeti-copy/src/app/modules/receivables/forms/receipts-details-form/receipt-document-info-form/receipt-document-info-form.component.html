@@ -1,0 +1,50 @@
+<div *ngIf="!loading" [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+  <div class="row m-0  flex-nowrap">
+    <div class="col-36 px-0">
+      <div class="row m-0">
+        <div class="col-9 align-self-center">
+          <span class="d-block w-100 pt-15">
+            {{type === 'invoice' ? formGroup.get('invno').value :
+              type === 'credit' ? formGroup.get('crdno').value :
+              type === 'order' ? formGroup.get('ordno').value :
+              type === 'payment' ? formGroup.get('recno').value : 'N/A'}}
+          </span>
+        </div>
+        <div class="col-6 align-self-center">
+          <span class="d-block w-100 pt-15">
+            {{document?.ponumber ? document?.ponumber : 'N/A'}}
+          </span>
+        </div>
+        <div class="col-6 align-self-center">
+          <span class="d-block w-100 pt-15">
+            {{type === 'invoice' ? (document.invoicenet | currency) :
+              type === 'credit' ? (document.creditnet | currency) :
+              type === 'order' ? (document.ordernet | currency) :
+              type === 'payment' ? (document.amounttotal | currency) : 'N/A'}}
+          </span>
+        </div>
+        <div class="col-6 align-self-center">
+          <span class="d-block w-100 pt-15">
+            {{type === 'invoice' ? (document.amtbaldue | currency) :
+            type === 'credit' ? (document.amtbalavail | currency) :
+              type === 'order' ? (document.ordertotal | currency) :
+              type === 'payment' ? (document.unapplied | currency) : 'N/A'}}
+          </span>
+        </div>
+        <div class="col-6 align-self-center">
+          <mat-form-field class="w-100">
+            <input (change)="onAmountChange(formGroup)" matInput type="number" formControlName="amount" required>
+            <app-form-control-error [control]="formGroup.get('amount')" controlFriendlyName="Amount"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-3 align-self-center pr-0">
+          <div class="pt-3 pl-2 text-right">
+            <button *ngIf="!formGroup.disabled" mat-icon-button type="button" matTooltip="Remove document"
+                    class="icon-close" (click)="onRemove();"><mat-icon>close</mat-icon></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,246 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "src/assets/style/material/variables";
+
+.address-book {
+  list-style: none;
+  padding-left: 0px;
+
+  .address {
+    width: 100%;
+    display: flex;
+    cursor: pointer;
+    background: #fff;
+    border-bottom: 2px solid map.get($grey-palette, 300);
+    padding: 15px;
+    color: map.get($grey-palette, A200);
+
+    .info {
+      display: flex;
+
+      .badge {
+        flex-grow: 2;
+        max-width: 50px;
+
+        i {
+          color: map.get($grey-palette, A100);
+          font-size: 25px;
+        }
+      }
+
+      .contact-info {
+        flex-grow: 5;
+      }
+    }
+
+    p {
+      margin: 0px;
+      font-size: 13px;
+    }
+
+    .contact-info {
+      .name {
+        font-weight: bold;
+      }
+    }
+
+    .mobile-phones {
+      display: flex;
+      flex-direction: column;
+
+      .phone {
+        display: inline-flex;
+        align-items: center;
+        margin: 5px 0px;
+
+        mat-icon {
+          font-size: 25px;
+          margin-right: 15px;
+        }
+      }
+    }
+
+    .email-addresses {
+      margin-top: 15px;
+    }
+  }
+}
+
+.mat-expansion-panel {
+  box-shadow: none !important;
+  border: 1px solid;
+  border-radius: 4px !important;
+  &:hover,
+  &.mat-expanded {
+    background: mat.get-color-from-palette($grey-palette, 100);
+  }
+
+  &.mat-expanded {
+    .text-truncate {
+      word-break: break-all;
+      text-overflow: unset;
+      white-space: unset;
+    }
+  }
+  .panel-content-wrapper  {
+      padding: 19px 10px 19px 50px;
+      cursor: default;
+    &>.d-flex {
+      justify-content: space-between;
+      align-items: center;
+    }
+    .info-gr {
+      line-height: 18px;
+    }
+    .label {
+      display: none;
+      font-size: 12px;
+      line-height: 12px;
+      margin-bottom: 5px;
+      color: mat.get-color-from-palette($grey-palette, 750);
+      font-weight: 500;
+    }
+    .value {
+      font-size: 14px;
+      line-height: 18px;
+      color: mat.get-color-from-palette($grey-palette, A100);
+    }
+    .sm-locations-list,
+    .sm-email-list {
+      display: none;
+      @media(max-width: 1360px) {
+        display: block;
+      }
+    }
+    .icon-wrapper {
+      width: 40px;
+    }
+    .contact-info-wrapper {
+      max-width: 190px;
+      width: 10%;
+      word-break: break-word;
+      flex: 1;
+    }
+    .email-wrapper{
+      max-width: 250px;
+      width: 20%;
+      @media(max-width: 1360px) {
+        display: none !important;
+      }
+    }
+    .phone-wrapper {
+      max-width: 160px;
+      width: 10%;
+      @media(max-width: 1360px) {
+        width: 30%;
+      }
+    }
+    .address-wrapper {
+      max-width: 250px;
+      width: 20%;
+      word-break: break-word;
+
+      .value {
+        .icon-wrapper {
+          flex-shrink: 0;
+        }
+      }
+      @media(max-width: 1360px) {
+        display: none;
+      }
+    }
+    .default-wrapper {
+      .default-flag {
+        align-items: center;
+        display:flex;
+        height: 36px;
+        width: 36px;
+      }
+    }
+    .web-account {
+      width: 45px;
+      @media(max-width: 1360px) {
+        display: none;
+      }
+    }
+    .actions-wrapper {
+      max-width: 140px;
+      width: 8%;
+    }
+  }
+
+
+  &.mat-expanded {
+    .panel-content-wrapper  {
+      padding-bottom: 40px;
+      &>.d-flex {
+        align-items: flex-start;
+      }
+      .info-gr {
+        margin-bottom: 10px;
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+      .label {
+        display: block;
+      }
+      .value {
+        line-height: 14px;
+        color: $black;
+      }
+    }
+
+  }
+}
+
+@media (max-width: 1440px) {
+  .mat-expansion-panel {
+    .panel-content-wrapper  {
+      padding: 19px 10px 19px 20px;
+    }
+  }
+}
+
+:host ::ng-deep .mat-expansion-panel .mat-expansion-panel-header:hover,
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded:focus,
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded:hover  {
+  background: none !important;
+}
+:host ::ng-deep .mat-expansion-panel .mat-expansion-panel-content {
+  height: 0px !important;
+  padding: 0;
+  margin: 0;
+}
+:host ::ng-deep .mat-expansion-indicator {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  margin-top: -8px;
+  &:hover {
+      background: mat.get-color-from-palette($grey-palette, 250);
+  }
+}
+
+:host ::ng-deep .mat-expansion-indicator::after {
+  border-width: 0 2px 2px 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -4px 0 0 -4px;
+}
+.mat-expansion-panel-spacing {
+  margin-top: 0 !important;
+}
+:host .mat-expansion-panel {
+  margin-bottom: 10px;
+  border-radius: 4px;
+  overflow: visible;
+}
+
+
+.skelethon-background {
+  margin-top: -15px;
+  background: map.get($grey-palette, 50);
+}

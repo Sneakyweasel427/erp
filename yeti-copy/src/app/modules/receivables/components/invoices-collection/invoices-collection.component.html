@@ -1,0 +1,190 @@
+<ng-container *ngIf="isReady">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchControl"
+                    [limit]="30"
+                    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                    (response)="onResponse()"
+                    (errors)="onErrors()" class="stickyFooterTable stickyHeader">
+        <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+        <div class="d-flex justify-content-between align-items-center">
+            <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+            <div class="d-flex justify-content-between align-items-center">
+                <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+                    <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer" (click)="onExport()">
+                        <mat-icon>download</mat-icon>
+                    </button>
+                    <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+            </div>
+        </div>
+
+        <app-collection-results matSort>
+            <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef > </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                  <app-invoice-status-icon [invoice]="item"></app-invoice-status-icon>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="invno">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="_id">Inv. No.</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><strong>{{ item._id }}</strong></div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="custno">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center  align-items-start">
+                    <span mat-sort-header="custno">Cust. No. </span>
+                    <span mat-sort-header="custname">Name</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                  <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate">
+                            <a [routerLink]="['/', 'customers', 'customers', item.custno]" (click)="$event.stopPropagation(); $event.preventDefault()" *ngIf="authService.isAllowed('customers.methods.read')">{{ item.custno }}</a>
+                            <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ item.custno }}</span>
+                        </div>
+                        <div class="text-truncate">{{ item.custname }}</div>
+                  </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="salereps">
+                <mat-header-cell *matHeaderCellDef  class="flex-column  align-items-start  justify-content-center">
+                    <span mat-sort-header="idgrp" >Group</span>
+                    <span mat-sort-header="salesreps.reps.repcode" >Sale Reps</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="info-block">
+                            <div class="left">
+                              <div class="text-truncate"> {{ item.idgrp }} </div>
+                              <div class="text-truncate"> {{ item.salesreps?.reps | joinArrayProperty: 'repcode' }} </div>
+                            </div>
+                            <div class="right pl-10">
+                              <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="saleReps"></i>
+                            </div>
+                          </div>
+                          <ng-template #saleReps>
+                            <div class="sale-reps-tooltip">
+                              <div class="row">
+                                <div class="col">
+                                  <p class="font-500">Commission:</p>
+                                </div>
+                                <div class="col text-right">
+                                  <p>{{ item.salesreps.commission }}%</p>
+                                </div>
+                              </div>
+                              <div class="row mt-1" *ngIf="item.salesreps.reps.length">
+                                  <div class="col">
+                                    <p class="font-500">Split:</p>
+                                  </div>
+                              </div>
+                              <div class="row" *ngFor="let rep of item.salesreps.reps">
+                                <div class="col-36"> <mat-divider></mat-divider> </div>
+                                <div class="col">
+                                  <p>{{ rep.repcode }}</p>
+                                </div>
+                                <div class="col text-right">
+                                  <p>{{ rep.percentage }}%</p>
+                                </div>
+                              </div>
+                            </div>
+                          </ng-template>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="invdate">
+                <mat-header-cell *matHeaderCellDef>
+                    <span mat-sort-header="invdate">Inv. Date</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ item.invdate * 1000 | date:'MM/dd/yyyy' }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="shpno">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center  align-items-start">
+                    <span mat-sort-header="shpno">Shp. No.</span>
+                    <span mat-sort-header="ordno">Order No.</span>
+                    <span mat-sort-header="ponumber">PO No.</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate" *ngIf="item.shpno; else notAvail">{{ item.shpno }}</div>
+                        <div class="text-truncate" *ngIf="item.ordno; else notAvail">
+                            <a [routerLink]="['/', 'sales', 'orders', item.ordno]" (click)="$event.stopPropagation(); $event.preventDefault()" *ngIf="authService.isAllowed('orders.methods.read')">{{ item.ordno }}</a>
+                            <span *ngIf="!authService.isAllowed('orders.methods.read')">{{ item.ordno }}</span>
+                        </div>
+                        <div class="text-truncate" *ngIf="item.ponumber; else notAvail">{{ item.ponumber }}</div>
+                    </div>
+                    <ng-template #notAvail>
+                        <span class="not-available text-truncate">Not Available</span>
+                    </ng-template>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="amount">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center  align-items-start">
+                    <span mat-sort-header="invoicetotal">Amount</span>
+                    <span mat-sort-header="amtbaldue" *ifAllowed="['invoices.properties.amtbaldue.read']">Bal. Due</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate">{{ item.invoicetotal | currency }}</div>
+                        <div class="text-truncate"  *ifAllowed="['invoices.properties.amtbaldue.read']">{{ item.amtbaldue | currency }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="terms">
+                <mat-header-cell *matHeaderCellDef>
+                    <span mat-sort-header="terms">Terms</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ item.terms }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="shiptrack">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center  align-items-start" style="height: 65px;">
+                    <span mat-sort-header="shiptrack"  *ifAllowed="['invoices.properties.shiptrack.read']">Tracking </span>
+                    <span mat-sort-header="shipviadesc"  *ifAllowed="['invoices.properties.shipviadesc.read']">Ship Via</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate"  *ifAllowed="['invoices.properties.shiptrack.read']">{{ item.shiptrack }}</div>
+                        <div class="text-truncate"  *ifAllowed="['invoices.properties.shipviadesc.read']">{{ item.shipviadesc }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="_actions">
+                <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+                <mat-cell *matCellDef="let invoice">
+                    <div class="mat-cell-contents">
+                        <div class="row-actions-container">
+                            <div class="row-actions">
+                                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(invoice)"  *ifAllowed="['invoices.properties.items.read']">
+                                    <mat-icon>preview</mat-icon>
+                                </button>
+                                <app-print-button *ngIf="printTemplates && printTemplates.length" resource="invoices" [identifier]="invoice._id" [printTemplates]="printTemplates" [documentStatus]="invoice.status"></app-print-button>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <mat-header-row *matHeaderRowDef="tableColumns" class="three-levels-header"></mat-header-row>
+            <mat-row *matRowDef="let entity; columns: tableColumns; let i = index"
+                        [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+        </app-collection-results>
+
+        <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+</ng-container>

@@ -1,0 +1,128 @@
+
+<form [formGroup]="formGroup">
+  <div class="container px-4">
+    <app-item-vendor-select-form [formGroup]="vendorsFormArray.controls[0]" (vendorSelected)="onVendorSelected($event)"></app-item-vendor-select-form>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input formControlName="desc" matInput placeholder="Item name">
+          <app-form-control-error [control]="formGroup.get('desc')" controlFriendlyName="Item Name" matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input formControlName="descspec" matInput placeholder="Item specifier">
+          <app-form-control-error [control]="formGroup.get('descspec')" controlFriendlyName="Item specifier" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-18">
+        <mat-form-field class="w-100" [formGroup]="vendorsFormArray.controls[0]">
+          <input [value]="vendorsFormArray.controls[0].get('cost').value" formControlName="cost" matInput placeholder="Item cost" type="number">
+          <app-form-control-error [control]="vendorsFormArray.controls[0].get('cost')" controlFriendlyName="Item cost" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-18">
+        <mat-form-field class="w-100">
+          <input formControlName="defaultprice" matInput placeholder="Default Price" type="number">
+          <app-form-control-error [control]="formGroup.get('defaultprice')" controlFriendlyName="Default Price" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Tags</mat-label>
+          <app-input-chips formControlName="tags">
+            <mat-option *ngFor="let tag of tags" [value]="tag">{{ tag }}</mat-option>
+          </app-input-chips>
+          <app-form-control-error [control]="formGroup.get('tags')" controlFriendlyName="Select Tags" matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+                <textarea formControlName="notes" matInput [rows]="5" cdkTextareaAutosize
+                          placeholder="Notes"></textarea>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="row mt-3" formGroupName="settings">
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Item is Sellable:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="sellable"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Item is Exclusive:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="exclusive"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Item is Stocking Unit:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="stocking"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Item is One-of-a-kind:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="ook"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Allow backorder:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="allowbo"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-18">
+        <div class="row">
+          <div class="col col-27">
+            <p>Available online:</p>
+          </div>
+          <div class="col text-right">
+            <mat-slide-toggle formControlName="website"></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+

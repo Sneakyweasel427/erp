@@ -1,0 +1,124 @@
+  <ng-container *ngIf="type === 'general' && checkForItems()">
+    <div class="col-36 px-0 mt-4">
+      <table class="items-table">
+        <thead class="row-border-bottom row-border-top">
+        <tr class="mat-header-row">
+          <th class="mat-header-cell"></th>
+          <th class="mat-header-cell">Product Name</th>
+          <th class="mat-header-cell">Qty.</th>
+          <th class="mat-header-cell">Loc.</th>
+          <th class="mat-header-cell">Unit Price</th>
+          <th class="mat-header-cell text-align-right">Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <ng-container *ngFor="let item of itemsForm.get('items').controls; let isLast = last">
+          <tr *ngIf="item.get('qtyinv').value > 0" class="row-border-top">
+            <td class="mat-cell text-center">
+              <img width="80" height="50" [item]="item.get('itemno').value">
+            </td>
+            <td class="mat-cell">
+              <div class="text-black">
+                <span class="mb-1 font-500 d-block">{{ item.get('itemno').value }}<br/></span>
+                <span>{{ item.get('description').value }}</span>
+              </div>
+            </td>
+
+            <td class="mat-cell">
+              <div class="">{{ item.get('qtyinv').value }}</div>
+            </td>
+            <td class="mat-cell">
+              <span>{{item.get('location').value}}</span>
+            </td>
+            <td class="mat-cell font-weight-normal">
+              <div class="d-flex align-items-center">
+                <div class="pl-3">{{ item.get('unitprice').value | currency }}</div>
+              </div>
+            </td>
+            <td class="mat-cell">
+              <div class="text-align-right">{{ (item.get('unitprice').value * item.get('qtyinv').value) | currency }}</div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <ng-container *ngIf="order?.misc.length">
+          <tr *ngFor="let misc of itemsForm.get('misc').controls; let isLast = last" class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+            <td></td>
+            <ng-container>
+              <td class="mat-cell misc-row-cell" colspan="3">
+                <span class="text-black mb-1 font-500 d-block">{{ misc.get('miscno').value ? misc.get('miscno').value : 'N/A' }}</span>
+                <span class="text-black">{{ !misc.get('description').value ? '' : misc.get('description').value.toLowerCase() | titlecase  }}</span>
+              </td>
+            </ng-container>
+            <td></td>
+            <ng-container>
+              <td class="mat-cell misc-row-cell">
+                <div class="text-align-right">{{ misc.get('__newValue').value | currency }} </div>
+              </td>
+            </ng-container>
+          </tr>
+        </ng-container>
+        </tbody>
+      </table>
+      <div *ngIf="order?.misc.length < 1" class="row-border-bottom"></div>
+    </div>
+  </ng-container>
+  
+  <div class="row">
+    <div class="col">
+      <div class="w-100 info">
+        <span class="label">Invoice Amount:</span>
+        <span class="value">{{calculateInvoiceAmt() | currency}}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Discount:</span>
+        <span class="value">{{ (type === 'ar' && distributionForm) ? (distributionForm.get('discper').value + '%') : '0%'}}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Discount Amt:</span>
+        <span class="value">{{ type === 'ar' ? (calculateDiscAmt() | currency) : '$0.00' }}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Invoice Net:</span>
+        <span class="value">{{ calculateInvNet() | currency }}</span>
+      </div>
+      <div class="w-100 info pb-2">
+        <span class="label">Sales Tax:</span>
+        <span class="value">{{ calculateTaxAmt() | currency }}</span>
+      </div>
+      <mat-divider></mat-divider>
+      <div class="w-100 info total">
+        <span class="label text-accent-950 font-700 text-capitalize pr-15">Total:</span>
+        <span class="value currency text-accent-950 font-700 text-right sm-icon"> {{calculateTotal() | currency}}</span>
+      </div>
+    </div>
+    <div class="col">
+      <div *ngIf="order" class="w-100 info">
+        <span class="label">Order #:</span>
+        <span class="value">{{order._id}}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Customer #:</span>
+        <span class="value">{{ customer ? customer._id : order ? order.custno : 'N/A' }}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Customer:</span>
+        <span class="value">{{ customer ? customer.custname : order ? order.custname : 'N/A' }}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Payment:</span>
+        <span class="value">{{customer ? customer.payment.terms : order ? order.terms : 'N/A' }}</span>
+      </div>
+      <div class="w-100 info">
+        <span class="label">Price List:</span>
+        <span class="value">{{ customer ? customer.payment.pricelist : order ? order.pricelist : 'N/A' }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="row py-5">
+    <div class="col">
+      <div class="w-100" [formGroup]="formGroup">
+        <mat-checkbox  formControlName="sendemail" class="fs-16 lh-24 text-grey-1000">Send Confirmation Email to Customer and Sales Rep</mat-checkbox>
+      </div>
+    </div>
+  </div>

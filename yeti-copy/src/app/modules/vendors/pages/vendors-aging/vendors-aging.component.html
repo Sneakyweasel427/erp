@@ -1,0 +1,165 @@
+<ng-container *ngIf="pageReady">
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchComponent"
+                    (request)="updateTabs(collection.getSearch());updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <div class="d-flex justify-content-end">
+        <button matTooltip="Download" mat-icon-button  class="text-primary cursor-pointer" (click)="onExport()">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
+      <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+        <ng-container matColumnDef="billno">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+            <span mat-sort-header="billno" arrowPosition="after" class="stack">Bill No. </span>
+            <span mat-sort-header="_id" arrowPosition="after" class="stack">Bill ID</span>
+          </mat-header-cell>
+          <mat-cell class="pl-25" *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div class="text-truncate">{{item.billno}}</div>
+              <div class="text-truncate">{{item._id}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="vendno">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="vendno" arrowPosition="after" class="stack">Vend. No. </span>
+            <span mat-sort-header="vendname" arrowPosition="after" class="stack">Name</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div *ngIf="item" class="mat-cell-contents cursor-pointer {{item?'text-accent-A600':'text-black'}}">
+              <a *ngIf="item && authService.isAllowed('vendors.properties.vendname.read')" [routerLink]="['/vendors','vendors',item.vendno,'info']">
+                <div class="text-truncate">{{item.vendno}}</div>
+                <div class="text-truncate">{{item.vendname}}</div>
+              </a>
+              <div *ngIf="!authService.isAllowed('vendors.properties.vendname.read')">
+                <div class="text-truncate">{{item.vendno}}</div><br/>
+                <div class="text-truncate">{{item.vendname}}</div>
+              </div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="billdate">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="billdate" arrowPosition="after" class="stack">Bill Date </span>
+            <span mat-sort-header="createdon" arrowPosition="after" class="stack">Entered On</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div class="text-truncate">{{ item.billdate !== 0 ? (item.billdate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+              <div class="text-truncate">{{ item.createdon !== 0 ? (item.createdon * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="ponumber">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="ponumber" arrowPosition="after" class="stack">PO No. </span>
+            <span mat-sort-header="recno" arrowPosition="after" class="stack">Rec. No.</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div class="text-truncate">{{item.ponumber}}</div>
+              <div class="text-truncate">{{item.recno}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="idgrp">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="idgrp" arrowPosition="after" class="stack">Group </span>
+            <span arrowPosition="after" class="stack">Subgroup</span>
+          </mat-header-cell>
+          <mat-cell class="pl-25" *matCellDef="let item">
+            <div *ngIf="item" class="mat-cell-contents">
+              <div class="text-truncate">{{item.idgrp}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="billtotal">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="billtotal">Amount</mat-header-cell>
+          <mat-cell  *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div>{{item.billtotal | currency}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="amtbaldue">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="amtbaldue" class="table-header">Balance Due
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div class="text-truncate">{{item.amtbaldue | currency}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="duedate">
+          <mat-header-cell *matHeaderCellDef class="table-header">Days Overdue
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div *ngIf="item"
+                 class="mat-cell-contents">
+              <div class="text-truncate" *ngFor="let duedate of item.duedates">{{computeDueDays(duedate.duedate)}}</div>
+            </div>
+            <div *ngIf="!item"
+                 class="ghost-placeholder">
+              <div class="line-placeholder"></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="_actions">
+          <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div class="mat-cell-contents">
+              <div class="row-actions-container">
+                <div class="row-actions">
+                  <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(item)">
+                    <mat-icon>preview</mat-icon>
+                  </button>
+                  <button mat-icon-button matTooltip="Print" (click)="$event.stopPropagation(); goToPrintPreview(item)" class="ml-10">
+                    <mat-icon>print</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="['billno','vendno','billdate','ponumber','idgrp','billtotal','amtbaldue','duedate','_actions']" class="three-levels-header"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns:['billno','vendno','billdate','ponumber','idgrp','billtotal','amtbaldue','duedate','_actions']; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)"></mat-row>
+      </app-collection-results>
+      <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+</div>
+</ng-container>

@@ -1,0 +1,59 @@
+@import "src/assets/style/material/variables";
+
+//.flex-header {
+//  flex-direction: column;
+//  //align-items: flex-start;
+//}
+//
+.table-header {
+  min-height: 55px;
+  flex-flow: wrap;
+}
+
+.mat-column-status {
+  padding: 0px 24px;
+}
+
+.status-icon {
+  font-size: 18px;
+  margin: 0 auto;
+}
+
+.ghost-placeholder {
+  &.inline {
+    .line-placeholder {
+      margin-left: 5px;
+      width: 100%;
+      vertical-align: middle;
+    }
+  }
+}
+
+.flex-column {
+  .stack {
+    width: 100%;
+  }
+}
+.cdk-column-status {
+  max-width: 80px;
+  padding: 0px 24px;
+}
+
+.cdk-column-terms {
+  max-width: 100px;
+}
+
+.cdk-column-duedate {
+  max-width: 115px;
+}
+
+.cdk-column-custno {
+  .stack {
+    position:relative;
+    top: 9px;
+  }
+}
+
+.cdk-column-salereps {
+  max-width: 100px;
+}

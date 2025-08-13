@@ -1,0 +1,95 @@
+<div *ngIf="loading" class="pb-4 pt-2">
+  <app-user-applications-loading-skeleton></app-user-applications-loading-skeleton>
+</div>
+
+<div *ngIf="!loading && user && applications" class="pb-4 pt-2">
+  <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <div class="py-4">
+      <div class="container px-0">
+        <div class="d-flex justify-space-between applications-list-wrapper">
+          <div class="filters-wrapper">
+            <form (submit)="$event.preventDefault()">
+              <mat-form-field class="mb-20 w-100">
+                <input matInput placeholder="Search..." #searchKey>
+                <mat-icon matSuffix>search</mat-icon>
+              </mat-form-field>
+              <mat-form-field class="mb-20 w-100">
+                <mat-label class="text-grey-1000">Show Only</mat-label>
+                <mat-select name="filters" #filterType>
+                  <mat-option *ngFor="let tab of typeFilters" [value]="tab.value" >{{ tab.label }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </form>
+          </div>
+          <div class="container">
+            <div class="user-applications-list" *ngIf="applications.length">
+              <ng-container  *ngIf="(applications | arrayFilter:filterUserApp.bind(this):'include' | arrayFilter:applyFilters.bind(this):searchKey.value:filterType.value) as activeApps">
+                <div *ngIf="activeApps.length > 0" class="row">
+                  <div class="mb-10 mt-10">
+                    <span class="w-100 text-black fs-14 lh-18 font-400">Active Apps</span>
+                  </div>
+                </div>
+                <div class="row" *ngFor="let application of applications | arrayFilter:filterUserApp.bind(this):'include' | arrayFilter:applyFilters.bind(this):searchKey.value:filterType.value">
+                  <ng-container [ngTemplateOutlet]="applicationCard" [ngTemplateOutletContext]="{ application: application, action: 'remove' }"></ng-container>
+                </div>
+                <div class="row" *ngIf="activeApps.length == 0">
+                  <div class="mb-20 mt-10">
+                    <span class="w-100 text-black fs-16 lh-18 font-400">No Active Apps</span>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-container *ngIf="(applications | arrayFilter:filterUserApp.bind(this):'exclude' | arrayFilter:applyFilters.bind(this):searchKey.value:filterType.value) as inactiveApps">
+                <div *ngIf="inactiveApps.length > 0" class="row">
+                  <div class="mb-10 mt-10">
+                    <span class="w-100 text-black fs-14 lh-18 font-400">Inactive Apps</span>
+                  </div>
+                </div>
+                <div class="row" *ngFor="let application of inactiveApps | arrayFilter:filterUserApp.bind(this):'exclude' | arrayFilter:applyFilters.bind(this):searchKey.value:filterType.value">
+                  <ng-container [ngTemplateOutlet]="applicationCard" [ngTemplateOutletContext]="{ application: application, action: 'add' }"></ng-container>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #applicationCard let-application="application" let-action="action">
+  <mat-card class="mb-10 application-details w-100 px-0 py-0">
+    <mat-card-content class="w-100 d-flex justify-content-between">
+      <div class="d-flex justify-content-center align-items-center logo-wrapper text-truncate bg-primary-100">
+        <!-- TODO: ADD APP LOGO HERE -->
+      </div>
+      <div class="d-flex justify-content-center align-items-center text-primary flex-column name-version-wrapper">
+        <span class="text-black font-500 w-100 fs-16 lh-20">{{application.name}}</span>
+        <span class="w-100 fs-14 lh-18">{{application.version?.current}}</span></div>
+      <div class="d-flex justify-content-center align-items-center text-primary session-wrapper flex-column">
+        <span class="w-100 text-primary-750 fs-12 lh-18">Last Login:</span>
+        <!-- <span class="w-100 fs-14 lh-18">{{getLastLogin(user) | date: 'M/d/yy'}}</span> -->
+        <span class="w-100 fs-14 lh-18">N/A</span>
+      </div>
+      <div class="d-flex align-items-center text-primary status-wrapper">
+        <ng-container [ngSwitch]="application.status">
+          <i *ngSwitchCase="'RUNNING'" class="pr-2 material-icons text-success">circle</i>
+          <i *ngSwitchCase="'ERROR'" class="pr-2 material-icons text-warning">warning</i>
+        </ng-container>
+        <div class="status-text">
+          <ng-container [ngSwitch]="application.status">
+            <span *ngSwitchCase="'RUNNING'" class="text-black fs-14 lh-18 w-100 d-block">UP & RUNNING</span>
+            <span *ngSwitchCase="'ERROR'" class="text-warning fs-14 lh-18 w-100 d-block">INVESTIGATING ERRORS</span>
+          </ng-container>
+          <span *ngIf="application.statusMessage" class="fs-12 lh-18 w-100 text-black d-block">{{ application.statusMessage }}</span>
+        </div>
+      </div>
+      <div class="d-flex justify-content-center align-items-center text-primary action-wrapper">
+        <button mat-icon-button
+                matTooltip="Grant user access"
+                (click)="addOrRemoveAppFromUser(application)">
+          <mat-icon>{{ action }}_circle</mat-icon>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</ng-template>

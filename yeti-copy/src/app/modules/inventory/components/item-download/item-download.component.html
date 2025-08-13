@@ -1,0 +1,38 @@
+<mat-card  class="modal-content" cdkDrag cdkDragRootElement=".cdk-overlay-pane">
+    <mat-card-header class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex">
+        <mat-card-title>
+            Download {{data}}
+        </mat-card-title>
+        <button mat-icon-button class="close" (click)="close()">
+            <mat-icon>clear</mat-icon>
+          </button>
+    </mat-card-header>
+    <mat-card-content class="ml-n3 mr-n3 p-4 pb-0">
+        <form name="itemPrintForm" [formGroup]="itemPrintForm" id="itemPrintForm" (submit)="save()" novalidate>
+            <div class="w-100">
+                <mat-checkbox formControlName="show_price">
+                    Show price
+                </mat-checkbox>
+            </div>
+            <div class="w-100">
+                <mat-checkbox formControlName="show_msrp">
+                    Show msrp
+                </mat-checkbox>
+            </div>
+            <div class="w-100"> 
+                <mat-checkbox formControlName="show_upc">
+                    Show UPC
+                </mat-checkbox>
+            </div>
+        </form>
+    </mat-card-content>
+    <mat-card-actions>
+        <button mat-button
+                (click)="close()"
+                color="default"  [disabled]="loading">Cancel</button>
+        <button mat-raised-button
+                (click)="save()" 
+                [disabled]="!itemPrintForm.valid || loading"
+                color="accent">Save</button>
+      </mat-card-actions>
+</mat-card>

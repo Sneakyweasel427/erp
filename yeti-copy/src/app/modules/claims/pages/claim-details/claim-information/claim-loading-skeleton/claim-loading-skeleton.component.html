@@ -1,0 +1,43 @@
+<mat-card class="mb-3 document-main-details">
+  <mat-card-header class="bg-primary-100 rounded-top justify-content-between ">
+    <div class="row w-100 justify-content-between">
+      <div class="col-16">
+        <app-skelethon [skelethonConfig]="headerSkeleton"></app-skelethon>
+      </div>
+      <div class="col-16 align-self-center">
+        <app-skelethon [skelethonConfig]="headerActionsSkeleton"></app-skelethon>
+      </div>
+    </div>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="overview-block">
+      <div class="row p-0 m-0 info-col-wrapper">
+        <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+          <div class="row m-0 p-0">
+            <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+              <app-skelethon [skelethonConfig]="claimOverviewSkeleton"></app-skelethon>
+            </div>
+            <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order">
+              <app-skelethon [skelethonConfig]="claimOverviewSkeleton"></app-skelethon>
+            </div>
+          </div>
+          <div class="info-col comments-wrapper ">
+            <app-skelethon [skelethonConfig]="instrunctionOverviewSkeleton"></app-skelethon>
+          </div>
+        </div>
+        <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+          <div class="row m-0 p-0">
+            <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+              <app-skelethon [skelethonConfig]="claimOverviewSkeleton"></app-skelethon>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+        <div class="info-col w-100">
+          <app-skelethon [skelethonConfig]="instrunctionOverviewSkeleton"></app-skelethon>
+        </div>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

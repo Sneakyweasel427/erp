@@ -1,0 +1,56 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Update to Status Shipped</h2>
+      <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">Mark this shipment as shipped</span>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{errorMessage}}
+  </div>
+
+  <mat-dialog-content>
+    <mat-spinner *ngIf="loading" [color]="['accent']"></mat-spinner>
+    <div *ngIf="!loading" class="container px-4 pb-50">
+      <form [formGroup]="formShip">
+        <div class="row">
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>Ship Via</mat-label>
+              <input matInput formControlName="shipvia" placeholder="Ship Via">
+              <app-form-control-error [control]="formShip.get('shipvia')" controlFriendlyName="Ship Via" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-18">
+            <mat-form-field class="w-100">
+              <mat-label>Ship Via Desc.</mat-label>
+              <input matInput formControlName="shipviadesc" placeholder="Ship Via Desc">
+              <app-form-control-error [control]="formShip.get('shipviadesc')" controlFriendlyName="Ship Via Description" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-36">
+            <mat-form-field class="w-100">
+              <mat-label>Tracking No</mat-label>
+              <input matInput required formControlName="shiptrack">
+              <app-form-control-error [control]="formShip.get('shiptrack')" controlFriendlyName="Tracking Number" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </form>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <div class="container">
+      <div class="row">
+        <button [disabled]="loading" mat-flat-button (click)="cancel()" class="bg-primary-100 col">Cancel</button>
+        <button [disabled]="loading" mat-flat-button color="accent" class="col" (click)="markAsShipped()">Save</button>
+      </div>
+    </div>
+  </mat-dialog-actions>
+</div>

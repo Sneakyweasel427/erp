@@ -1,0 +1,50 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <div class="reports-list-controls d-flex">
+    <mat-button-toggle-group>
+      <mat-button-toggle (click)="changeViewMode('grid')" class="grid-view" [ngClass]="{ 'grid-view-selected': viewMode === 'grid' }" value="left" aria-label="Text align left">
+        <mat-icon class="activeToggle">grid_view</mat-icon>
+      </mat-button-toggle>
+      <mat-button-toggle (click)="changeViewMode('list')" class="list-view" [ngClass]="{ 'list-view-selected': viewMode === 'list' }" value="center" aria-label="Text align center">
+        <mat-icon class="activeToggle">list</mat-icon>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <ng-container *ngIf="loading">
+    <p>Loading....</p>
+  </ng-container>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="modules.length === 1" [ngClass]="{ 'list': viewMode === 'list', 'grid': viewMode === 'grid' }" class="reports-list">
+      <div *ngFor="let report of reports" class="report-card">
+        <ng-comtainer *ngTemplateOutlet="reportTpl; context:{report}"></ng-comtainer>
+      </div>
+    </div>
+
+    <div *ngIf="modules.length > 1">
+      <div *ngFor="let module of modules" class="mb-3">
+        <h2 class="pb-2 mb-0 border-bottom module-name text-grey-750">{{ module | titlecase }}</h2>
+        <div [ngClass]="{ 'list': viewMode === 'list', 'grid mt-4': viewMode === 'grid' }" class="reports-list">
+          <div *ngFor="let report of reports | map: filterReportsByModule: module; let isLast= last" class="report-card" [ngClass]="{'border-0 mb-3': viewMode === 'list' && isLast, '':!isLast}">
+            <ng-comtainer *ngTemplateOutlet="reportTpl; context:{report}"></ng-comtainer>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<ng-template #reportTpl let-report="report">
+  <mat-icon class="text-primary">insights</mat-icon>
+  <div class="flex-fill">
+    <div class="text-black fs-16 lh-18 font-400 report-title">
+      {{ report.definition.title }}
+    </div>
+    <div class="fs-12 lh-16 font-400 report-description">
+      {{ report.definition.description }}
+    </div>
+  </div>
+  <div class="stick-to-bottom">
+    <button class="run-button" color="accent" mat-flat-button (click)="run(report)">Run</button>
+  </div>
+</ng-template>

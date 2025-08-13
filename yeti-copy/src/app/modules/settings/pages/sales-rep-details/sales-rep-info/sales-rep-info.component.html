@@ -1,0 +1,175 @@
+<div class="pb-4 pt-2">
+    <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+        <div class="py-4">
+            <div class="container px-0">
+                <!-- <app-customer-loading-skeleton *ngIf="loading"></app-customer-loading-skeleton> -->
+        
+                <mat-card *ngIf="salesRep && !loading" class="mb-3 document-main-details">
+                    <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+                        <mat-card-title>{{ salesRep.firstname }} {{ salesRep.lastname }}</mat-card-title>
+                        <mat-card-subtitle>
+                            <span class="sales-rep-id"> {{ salesRep._id }} </span>
+                        </mat-card-subtitle>
+
+                        <div class="pl-3 ml-auto header-margin-right d-flex">
+                            <div class="sales-rep-status" *ngIf="salesRep.status">
+                                <mat-label class="m-auto">
+                                    <app-sales-rep-status-icon [salesRep]="salesRep" class="mr-2"></app-sales-rep-status-icon>
+                                    <span class="text-primary align-middle">{{ salesRep.status.toLowerCase() | titlecase }}</span>
+                                </mat-label>
+        
+                                <mat-select *ifAllowed="['sales-reps.properties.status.update']" (selectionChange)="changeStatus($event.value)">
+                                    <mat-option *ngFor="let status of statuses | async" [value]="status.status">{{ status.label }}</mat-option>
+                                </mat-select>
+                            </div>
+                        </div>
+
+                        <div class="edit-space row-actions">
+                            <button matTooltip="Edit" *ifAllowed="['sales-reps.methods.update']" class="action text-primary edit cursor-pointer"
+                                    mat-icon-button (click)="$event.stopPropagation(); openSalesRepEditModal()">
+                                <i class="material-icons">edit</i>
+                            </button>
+                        </div>
+                    </mat-card-header>
+        
+                    <mat-card-content>
+                        <div class="overview-block">
+                            <div class="row p-0 m-0 info-col-wrapper">
+
+                                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                                    <div class="row m-0 p-0">
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0">
+                                                    <i class="material-icons">info</i>Name:
+                                                </div>
+                                                <div class="col-sm value text-truncate margin-icon-left">
+                                                    {{ salesRep.firstname }} {{ salesRep.lastname }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                                                    Email:
+                                                </div>
+                                                <div class="col-sm value text-truncate">
+                                                    <a *ngIf="salesRep.email" [href]="'mailto:' + salesRep.email" class="text-accent-A600">{{ salesRep.email }}</a>
+                                                    <span *ngIf="!salesRep.email">N/A</span>
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                                                    Phone:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesRep.phone ? (salesRep.phone | formatPhone) : 'N/A' }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Company:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesRep.company }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Rep Code:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesRep._id }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label  pr-0 pl-0 d-flex">
+                                                    <i class="material-icons">apartment</i>Address:
+                                                </div>
+                                                <div class="col-sm margin-icon-left value lh-18">
+                                                    {{ salesRep.address.address }}<br/>
+                                                    {{ salesRep.address.city }}, {{ salesRep.address.state }}, {{ salesRep.address.zip }}<br/>
+                                                    {{ salesRep.address.country }}
+                                                </div>
+                                            </div>
+                                            <div class="divider"></div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label  pr-0 pl-0 d-flex">
+                                                    <i class="material-icons">event</i>Created At:
+                                                </div>
+                                                <div class="col-sm margin-icon-left value lh-18">
+                                                    {{ salesRep.audit.created.date.timestamp !== 0 ? (salesRep.audit.created.date.timestamp * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}<br/>
+                                                    by {{ salesRep.audit.created.by.user }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                                    <div class="row m-0 p-0">
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm  d-flex label pr-0 pl-0 d-flex">
+                                                    <i class="material-icons">settings</i>Commission Plan ID:
+                                                </div>
+                                                <div class="col-sm margin-icon-left value">
+                                                    {{ salesRep.commplanid | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Target:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesRep.target | currency }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Send Reports:
+                                                </div>
+                                                <div class="col-sm value" [ngClass]="{ 'text-success': salesRep.sendreports, 'text-error': !salesRep.sendreports }">
+                                                    {{ salesRep.sendreports | readableBoolean }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Send Updates:
+                                                </div>
+                                                <div class="col-sm value" [ngClass]="{ 'text-success': salesRep.sendupdates, 'text-error': !salesRep.sendupdates }">
+                                                    {{ salesRep.sendupdates | readableBoolean }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Default:
+                                                </div>
+                                                <div class="col-sm value" [ngClass]="{ 'text-success': salesRep.default, 'text-error': !salesRep.default }">
+                                                    {{ salesRep.default | readableBoolean }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Sub Reps:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    <span *ngIf="salesRep.subreps.length === 0">N/A</span>
+                                                    <ng-container *ngIf="salesRep.subreps.length > 0">
+                                                        <a *ngFor="let subRep of salesRep.subreps" [routerLink]="['/', 'settings', 'sales-reps', subRep]" class="d-block lh-18" target="_blank">{{ subRep }}</a>
+                                                    </ng-container>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    </div>
+</div>
+  

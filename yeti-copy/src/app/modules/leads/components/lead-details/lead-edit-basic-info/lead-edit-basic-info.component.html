@@ -1,0 +1,28 @@
+<div class="dialog-content-wrapper">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Edit Lead Info</h2>
+    </div>
+    <button tabindex="-1" mat-icon-button class="close" [mat-dialog-close]="true">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content class="default-size">
+    <mat-spinner *ngIf="loading" [color]="['accent']"></mat-spinner>
+    <div *ngIf="!loading" class="pb-50">
+      <div class="text-black font-400 pb-3">Detailed Information</div>
+      <app-lead-basic-info-form [formGroup]="form" [salesReps]="saleReps"  [customerGroups]="customerGroups"></app-lead-basic-info-form>
+      <div class="text-black font-400 pb-3">Address Information</div>
+      <app-form-address [formGroup]="addressForm" [countries]="countries"></app-form-address>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <div class="container">
+      <div class="row">
+        <button [disabled]="loading" mat-flat-button mat-dialog-close class="bg-primary-100 col">Cancel</button>
+        <button [disabled]="loading" mat-flat-button (click)="save()" color="accent" class="col">Save</button>
+      </div>
+    </div>
+  </mat-dialog-actions>
+</div>

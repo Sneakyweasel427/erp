@@ -1,0 +1,103 @@
+<div class="w-100">
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input #searchInput matInput required placeholder="Purchase Order No." (keyup.enter)="searchForPurchaseOrders(searchInput.value, poListTpl, poItemsListTpl)">
+                <mat-icon *ngIf="!searching" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForPurchaseOrders(searchInput.value, poListTpl, poItemsListTpl)">search</mat-icon>
+                <mat-spinner *ngIf="searching" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+            </mat-form-field>
+        </div>
+    </div>
+    
+    <div class="container px-0">
+        <form [formGroup]="formGroup">
+            <div formArrayName="items">
+                <div *ngFor="let lineItemForm of lineItemForms; let i = index" class="row">
+                    <div class="col">
+                        <app-ci-lineitem-form [formGroup]="lineItemForm" [locations]="locations" class="d-block py-3 px-0 row-border-bottom"></app-ci-lineitem-form>
+                    </div>
+                    <div class="col-2 align-self-center">
+                        <div class="pt-3 pl-1">
+                            <button *ngIf="!lineItemForm.disabled" mat-icon-button type="button" matTooltip="Remove item" class="icon-close" (click)="removeLineItem(i)"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<ng-template #poListTpl>
+    <div class="container px-0" *ngIf="purchaseOrders">
+        <table mat-table class="small-table-row details-panel-table" [dataSource]="purchaseOrders">
+            <ng-container matColumnDef="check">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                    <mat-checkbox
+                    (change)="selectAllPos($event.checked)"
+                    matTooltip="Mark all POs"></mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let purchaseOrder" (click)="$event.stopPropagation()">
+                    <mat-checkbox
+                                [checked]="selectedPos.isSelected(purchaseOrder)"
+                                (change)="selectPo(purchaseOrder, $event.checked)"
+                                matTooltip="Select PO"></mat-checkbox>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="pono">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">PO #</th>
+                <td mat-cell *matCellDef="let purchaseOrder">
+                    {{ purchaseOrder.ponumber }}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="vendor">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Vend. No. <br /> Vendor</th>
+                <td mat-cell *matCellDef="let purchaseOrder">
+                    {{ purchaseOrder.vendno }} <br />
+                    {{ purchaseOrder.vendname }} <br />
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="podate">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Order No<br /> Customer Name</th>
+                <td mat-cell *matCellDef="let purchaseOrder">
+                    {{ purchaseOrder.orderno }} <br />
+                   <span class="text-truncate d-block">{{purchaseOrder.custname}}</span> 
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="lastmantained">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Last Maintained</th>
+                <td mat-cell *matCellDef="let purchaseOrder">
+                    {{ purchaseOrder.audtuser }} <br />
+                    on {{ purchaseOrder.podate * 1000 | date: 'MM/dd/yyyy' }}
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="value">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">PO Value</th>
+                <td mat-cell *matCellDef="let purchaseOrder">
+                    {{ purchaseOrder.itemtotal | currency }}
+                </td>
+            </ng-container>
+            <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="5">No matching records were found</td>
+            </tr>
+            <tr mat-header-row *matHeaderRowDef="['check','pono','vendor','podate','lastmantained','value']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['check', 'pono','vendor','podate','lastmantained','value']; let i = index"></tr>
+        </table>
+    </div>
+    
+</ng-template>
+
+<ng-template #poItemsListTpl>
+    <div class="container" *ngIf="poItemForms.length > 0">
+            <div class="mt-10 mb-10 pr-3 py-3">
+                <mat-checkbox (change)="selectAllItems($event.checked)"><span class="fs-14 lh-22 pl-10">Select all items</span></mat-checkbox>
+            </div>
+            <div *ngFor="let itemForm of poItemForms" class="row">
+                <div class="col-2 align-self-center">
+                    <mat-checkbox (change)="checkOrUncheckPOItemForm(itemForm, $event.checked)" [checked]="itemIsSelected(itemForm)"></mat-checkbox>
+                </div>
+                <div class="col">
+                    <app-ci-lineitem-form [formGroup]="itemForm" [locations]="locations" class="d-block py-3 px-0 row-border-bottom"></app-ci-lineitem-form>
+                </div>
+            </div>
+    </div>
+</ng-template>

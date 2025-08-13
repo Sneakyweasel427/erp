@@ -1,0 +1,117 @@
+<div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600" [ngClass]="{'canceled': statusDetails._id === 'canceled'}">
+  <div class="row py-3 flex-nowrap">
+    <div class="col-2 d-flex justify-content-center  align-items-start">
+      <div class="pt-3 d-flex align-items-center">
+        <span>
+          <i [matTooltip]="statusDetails.tooltip" class="material-icons {{ statusDetails.cssColorClass }}">{{ statusDetails.matIcon }}</i>
+        </span>
+      </div>
+    </div>
+
+    <div class="col-5 d-flex align-items-start">
+      <img [item]="formGroup.get('itemno').value" class="img-fluid" width="140"/>
+    </div>
+
+    <div class="col-24">
+      <div class="row">
+        <div class="col-17">
+          <mat-form-field class="w-100">
+            <mat-label>{{ formGroup.get('itemno').value }}</mat-label>
+            <input matInput formControlName="description">
+            <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col-10 d-flex">
+          <mat-form-field *ngIf="formGroup.get('lineno').value" class="w-75">
+            <mat-label>B/O Qty.</mat-label>
+            <input matInput formControlName="qtybackord" type="number" appInputPatternOnly="[\d.]"  (change)="updateStatus()" required>
+            <app-form-control-error [control]="formGroup.get('qtybackord')" controlFriendlyName="B/O Qty." matSuffix></app-form-control-error>
+          </mat-form-field>
+          <mat-form-field *ngIf="!formGroup.get('lineno').value" class="w-75">
+            <mat-label>Qty.</mat-label>
+            <input matInput formControlName="qtyorder" type="number" appInputPatternOnly="[\d.]" (change)="updateStatus()" required>
+            <app-form-control-error [control]="formGroup.get('qtyorder')" controlFriendlyName="Qty." matSuffix></app-form-control-error>
+          </mat-form-field>
+          <div class="w-25 align-self-center">
+            <button matTooltip="Inventory info" mat-icon-button (click)="openItemInventoryModal(formGroup.get('itemno').value)">
+              <i class="material-icons text-primary">info</i>
+            </button>
+          </div>
+        </div>
+        <div class="col-9">
+          <mat-form-field class="w-100">
+            <mat-label>Unit Price</mat-label>
+            <input matInput type="number"  formControlName="unitprice" required>
+            <app-form-control-error [control]="formGroup.get('unitprice')" controlFriendlyName="Unit Price" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="row align-items-end">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Ship From</mat-label>
+            <mat-select formControlName="location" required>
+              <mat-option *ngFor="let itemLocation of itemLocations" [value]="itemLocation._id">{{itemLocation._id}}</mat-option>
+            </mat-select>
+            <app-form-control-error [control]="formGroup.get('location')" controlFriendlyName="Ship From" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div *ngIf="showLeadTimeInput" class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Lead Time</mat-label>
+            <input matInput formControlName="leadtime">
+            <mat-icon matSuffix class="cursor-pointer mr-10 text-primary" (click)="calculateLeadTime();">refresh</mat-icon>
+            <mat-icon matSuffix class="cursor-pointer text-primary" (click)="formGroup.get('leadtime').setValue(''); showLeadTimeInput = !showLeadTimeInput;">clear</mat-icon>
+            <app-form-control-error [control]="formGroup.get('leadtime')" controlFriendlyName="Lead Time" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div *ngIf="!showLeadTimeInput && !formGroup.disabled" class="col mb-2 d-flex text-accent-300">
+          <span class="cursor-pointer" (click)="showLeadTimeInput = !showLeadTimeInput; calculateLeadTime()">Add Lead Time</span>
+        </div>
+      </div>
+      <div *ngIf="showCommentsInput" class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Comments</mat-label>
+            <input matInput formControlName="comments" placeholder="Visible to customers">
+            <mat-icon matSuffix matTooltip="Copy to Instructions" class="mr-10 text-primary cursor-pointer" (click)="formGroup.get('instructions').setValue(formGroup.get('comments').value); showInstructionsInput = true">content_copy</mat-icon>
+            <mat-icon matSuffix class="cursor-pointer text-primary" (click)="formGroup.get('comments').setValue(''); showCommentsInput = !showCommentsInput;">clear</mat-icon>
+            <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row">
+        <div *ngIf="showInstructionsInput" class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Instructions</mat-label>
+            <input matInput formControlName="instructions" placeholder="Only visible internally">
+            <mat-icon matSuffix class="cursor-pointer text-primary" (click)="formGroup.get('instructions').setValue(''); showInstructionsInput = !showInstructionsInput;">clear</mat-icon>
+            <app-form-control-error [control]="formGroup.get('instructions')" controlFriendlyName="Instructions" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="row mt-3 text-accent-300">
+        <div *ngIf="!showCommentsInput && !formGroup.disabled" class="col-auto d-flex">
+          <span class="cursor-pointer" (click)="showCommentsInput = !showCommentsInput">Add Comments</span>
+        </div>
+        <div *ngIf="!showInstructionsInput && !formGroup.disabled" class="col-auto d-flex">
+          <span class="cursor-pointer" (click)="showInstructionsInput = !showInstructionsInput">Add Instructions</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-5 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+      <div class="pt-3 text-left">
+        <button *ngIf="!formGroup.disabled && !!formGroup.get('cookbookid').value && formGroup.get('qtyshipped').value === 0" mat-icon-button type="button" matTooltip="Customise item" (click)="onCustomise();">
+          <mat-icon class="text-primary">settings</mat-icon>
+        </button>
+        <button *ngIf="!formGroup.disabled" mat-icon-button type="button" matTooltip="Remove item from order" (click)="onRemove();">
+          <mat-icon class="text-primary">close</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

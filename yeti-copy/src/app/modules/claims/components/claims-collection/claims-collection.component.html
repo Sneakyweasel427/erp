@@ -1,0 +1,143 @@
+<ng-container *ngIf="isReady">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchControl"
+                    [limit]="30"
+                    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                    (response)="onResponse()"
+                    (errors)="onErrors()" class="stickyFooterTable stickyHeader">
+        <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+        <div class="d-flex justify-content-between align-items-center">
+            <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+            <div class="d-flex justify-content-between align-items-center">
+                <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+            </div>
+        </div>
+
+        <app-collection-results matSort>
+            <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef> </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                  <app-claim-status-icon [claim]="claim"></app-claim-status-icon>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="claimno">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="_id">Claim. No.</mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><strong>{{ claim._id }}</strong></div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="customer">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center align-items-start">
+                    <span mat-sort-header="custno">Cust. No. </span>
+                    <span mat-sort-header="custname">Cust. Name</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                  <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate">
+                            <a *ngIf="authService.isAllowed('customers.methods.read')" [routerLink]="['/', 'customers', 'customers', claim.custno]" (click)="$event.stopPropagation(); $event.preventDefault()">{{ claim.custno }}</a>
+                            <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ claim.custno }}</span>
+                        </div>
+                        <div class="text-truncate">{{ claim.custname }}</div>
+                  </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="audit_created">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center align-items-start">
+                    <span mat-sort-header="audit.created.date.timestamp">Date</span>
+                    <span mat-sort-header="audit.created.by.user">Entered By</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ claim.audit.created.date.timestamp !== 0 ? (claim.audit.created.date.timestamp * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+                        <div class="text-truncate">{{ claim.audit.created.by.user }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="invno">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center align-items-start">
+                    <span mat-sort-header="linked.invoice.id">Inv. No.</span>
+                    <span mat-sort-header="linked.replacement.ponumber">PO No.</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate" *ngIf="claim.linked.invoice; else notAvail">
+                            <a *ngIf="authService.isAllowed('invoices.methods.read')" [routerLink]="['/', 'receivables', 'invoices', 'list', claim.linked.invoice.id]" (click)="$event.stopPropagation(); $event.preventDefault()">
+                                {{ claim.linked.invoice.id }}
+                            </a>
+                        </div>
+                        <div class="text-truncate" *ngIf="claim.linked.replacement; else notAvail">{{ claim.linked.replacement.ponumber }}</div>
+                    </div>
+                    <ng-template #notAvail>
+                        <span class="not-available text-truncate">N/A</span>
+                    </ng-template>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="salereps">
+                <mat-header-cell *matHeaderCellDef class="flex-column  align-items-start justify-content-center">
+                    <span mat-sort-header="idgrp">Group</span>
+                    <span mat-sort-header="salesreps.reps.repcode">Sale Reps</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents">
+                        <div class="info-block">
+                            <div class="left">
+                                <div class="text-truncate">{{ claim.idgrp }}</div>
+                                <div class="text-truncate">{{ claim.salesreps.reps | joinArrayProperty: 'repcode' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="value">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center align-items-start">
+                    <span mat-sort-header="itemtotal">Value</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents flex-column">
+                        <div class="text-truncate">{{ claim.itemtotal | currency }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="last_update">
+                <mat-header-cell *matHeaderCellDef class="flex-column justify-content-center align-items-start">
+                    <span mat-sort-header="audit.updated.date.timestamp">Last Maintained</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ claim.audit.updated.date.timestamp !== 0 ? (claim.audit.updated.date.timestamp * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+                        <div class="text-truncate">{{ claim.audit.updated.by.user }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="_actions">
+                <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+                <mat-cell *matCellDef="let claim">
+                    <div class="mat-cell-contents">
+                        <div class="row-actions-container">
+                            <div class="row-actions">
+                                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(claim)">
+                                    <mat-icon>preview</mat-icon>
+                                </button>
+                                <app-print-button *ngIf="printTemplates && printTemplates.length" resource="claims" [identifier]="claim._id" [printTemplates]="printTemplates" [documentStatus]="claim.status"></app-print-button>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <mat-header-row *matHeaderRowDef="tableColumns" class="three-levels-header"></mat-header-row>
+            <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+        </app-collection-results>
+
+        <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+</ng-container>

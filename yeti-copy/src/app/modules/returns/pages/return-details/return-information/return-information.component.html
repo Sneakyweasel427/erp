@@ -1,0 +1,408 @@
+<div class="py-4">
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-return-loading-skeleton *ngIf="loading"></app-return-loading-skeleton>
+    <mat-card *ngIf="rma && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{ rma._id }}</mat-card-title>
+        <mat-card-subtitle>
+          <span *ngIf="!authService.isAllowed('customers.methods.read')" class="font-500">
+            <span>{{ rma.custname }}</span>
+          </span>
+          <span *ngIf="authService.isAllowed('customers.methods.read')" class="font-500 text-accent-A600">
+             <a [routerLink]="['/customers/customers', rma.custno]" target="_blank">{{ rma.custname }}</a>
+          </span>
+        </mat-card-subtitle>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status">
+            <mat-label class="m-auto">
+              <app-return-status-icon [rma]="rma" class="mr-2"></app-return-status-icon>
+              <span class="text-primary align-middle">{{ rma.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="row-actions">
+          <ng-container *ngIf="rma.status === 'PENDING' || rma.status === 'NEW'">
+            <button mat-icon-button (click)="approveReturn()" *ifAllowed="['returns.methods.update']">
+              <i matTooltip="Approve Return" class="text-primary material-icons">check_circle</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="rma.status === 'PENDING' || rma.status === 'NEW' || rma.status === 'APPROVED'">
+            <button mat-icon-button (click)="cancelReturn()" *ifAllowed="['returns.methods.update']">
+              <i matTooltip="Cancel Return" class="text-primary material-icons">cancel</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="rma.status === 'CANCELED'">
+            <button mat-icon-button (click)="reopenReturn()" *ifAllowed="['returns.methods.update']">
+              <i matTooltip="Reopen Return" class="text-primary material-icons">folder_open</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="rma.status === 'APPROVED'">
+            <button mat-icon-button (click)="receiveReturn()" *ifAllowed="['returns.methods.update']">
+              <i matTooltip="Receive Return" class="text-primary material-icons">download_done</i>
+            </button>
+          </ng-container>
+        </div>
+        <div class="edit-space row-actions"  *ifAllowed="['print.methods.read']">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="returns" [identifier]="rma._id" [printTemplates]="printTemplates" [documentStatus]="rma.status"></app-print-button>
+        </div>
+        <ng-container *ngIf="rma | map:_hasEdit.bind(this)">
+          <div class="edit-space row-actions">
+            <button matTooltip="Edit" *ifAllowed="['returns.methods.update']" mat-icon-button (click)="openRmaEditBasicInfoModal()" class="action text-primary edit cursor-pointer">
+              <i class="material-icons">edit</i>
+            </button>
+          </div>
+        </ng-container>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0" *ifAllowed="['returns.properties.custno.read']">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">person</i>Customer No:
+                    </div>
+                    <div class="col-sm value text-truncate margin-icon-left">
+                      <span *ngIf="!authService.isAllowed('customers.methods.read') || !rma.custno" class="font-500">
+                        <span>{{ rma.custno | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('customers.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/customers/customers', rma.custno]" target="_blank">{{ rma.custno }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['returns.properties.custcontact.name.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Customer Contact:
+                    </div>
+                    <div class="col-sm value text-truncate line-height-address">
+                      <span *ngIf="authService.isAllowed('returns.methods.read')">
+                        <span>{{ rma.custcontact.name }}</span><br/>
+                        <a [href]="'mailto:' + rma.custcontact.email">{{rma.custcontact.email}}</a><br/>
+                        <span>{{ rma.custcontact.phone }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div *ngIf="rma.freightcharges === 'VENDOR'" class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Pickup Address:
+                    </div>
+                    <div class="col-sm value line-height-address">
+                      <span *ngIf="rma.pickup.address.address || rma.pickup.address.city || rma.pickup.address.state || rma.pickup.address.zip">
+                        <i *ngIf="rma.pickup.address.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                        <i *ngIf="rma.pickup.address.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                        <i *ngIf="rma.pickup.address.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                        <span>{{ rma.pickup.address.address }}</span><br/>
+                        <span class="d-block" [innerHTML]="rma.pickup.address.notes | preserveNewLine"></span>
+                        <span>{{ rma.pickup.address.city }},</span><span *ngIf="rma.pickup.address.city && rma.pickup.address.state"> {{ rma.pickup.address.state }}, {{ rma.pickup.address.zip }}</span><br/>
+                        <span>{{ countriesService.getCountryByIso3(rma.pickup.address.country)?.countryName }}</span>
+                      </span>
+                      <div *ngIf="!(rma.pickup.address.address && rma.pickup.address.city && rma.pickup.address.state && rma.pickup.address.zip)">
+                        <span>N/A</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Pickup Contact:
+                    </div>
+                    <div class="col-sm value line-height-address">
+                      <span>{{ rma.pickup.contact.name | notAvailableInfo }}</span><br/>
+                      <a *ngIf="rma.pickup.contact.email" [href]="'mailto:' + rma.pickup.contact.email">{{ rma.pickup.contact.email }}</a>
+                      <span *ngIf="!rma.pickup.contact.email">N/A</span><br/>
+                      <span>{{ rma.pickup.contact.phone | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Pickup Days:
+                    </div>
+                    <div class="col-sm value line-height-address">
+                      <span>{{ rma.pickup.days | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Pickup Hours:
+                    </div>
+                    <div class="col-sm value line-height-address">
+                      <span>{{ rma.pickup.time | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR' && (rma.pickup.onpallet || rma.pickup.liftgaterequired || rma.pickup.havedock)">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Pickup Details:
+                    </div>
+                    <div class="col-sm value line-height-address">
+                      <span *ngIf="rma.pickup.onpallet" class="d-block w-100">Boxes on pallet/crate</span>
+                      <span *ngIf="rma.pickup.liftgaterequired" class="d-block w-100">Lift gate service required</span>
+                      <span *ngIf="rma.pickup.havedock" class="d-block w-100">Pickup location has dock</span>
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{ showMidColumn ? 'expand_less' : 'more_horiz' }}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label px-0">
+                      Type:
+                    </div>
+                    <div class="col-sm value">
+                      {{ rma.type | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Return Location:</div>
+                    <div class="col-sm  value">
+                      {{ rma.return_location | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Freight Charges:
+                    </div>
+                    <div class="col-sm value">
+                      <span>{{ rma.freightcharges }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship Via:
+                    </div>
+                    <div class="col-sm value">
+                      {{ rma.shipping?.shipvia | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship Desc:
+                    </div>
+                    <div class="col-sm value">
+                      {{ rma.shipping?.shipviadesc | notAvailableInfo}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="rma.freightcharges === 'VENDOR'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship Tracking:
+                    </div>
+                    <div class="col-sm value">
+                      {{ rma.shipping?.shiptrack | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">settings</i>Created By:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      <span>{{ rma.audit.created.by.user }}<br/><span>on {{ rma.audit.created.date.timestamp !== 0 ? (rma.audit.created.date.timestamp * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span></span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Last updated:
+                    </div>
+                    <div class="col-sm value">
+                      <span>{{ rma.audit.updated.by.user }}<br/><span>on {{ rma.audit.updated.date.timestamp !== 0 ? (rma.audit.updated.date.timestamp * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      RMA Date:
+                    </div>
+                    <div class="col-sm value margin-icon-left text-right">
+                      {{ rma.dates.document.absolute }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Order No:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span *ngIf="!authService.isAllowed('returns.methods.read') || !rma.linked.order.id" class="font-500">
+                        <span>{{ rma.linked.order.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('returns.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/sales/orders', rma.linked.order.id]" target="_blank">{{ rma.linked.order.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Order Date:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span class="font-500">
+                        <span>{{ rma.linked.order.date.absolute | notAvailableInfo }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Invoice No:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span *ngIf="!authService.isAllowed('returns.methods.read') || !rma.linked.invoice.id" class="font-500">
+                        <span>{{ rma.linked.invoice.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('returns.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/receivables/invoices', rma.linked.invoice.id]" target="_blank">{{ rma.linked.invoice.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Invoice Date:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span class="font-500">
+                        <span>{{ rma.linked.invoice.date.absolute | notAvailableInfo }}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <mat-accordion *ngIf="rma && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Items</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit items on this return</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0" *ifAllowed="['returns.properties.items.qtyreturn.update']">
+            <ng-container *ngIf="rma | map:_hasEdit.bind(this)">
+              <button mat-icon-button matTooltip="Edit" class="d-inline-block" (click)="$event.stopPropagation(); openRmaEditItems()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </ng-container>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+            <table class="items-table">
+              <thead class="row-border-bottom row-border-top">
+              <tr class="mat-header-row">
+                <th></th>
+                <th class="mat-header-cell"><span>SKU<br/></span>Product Name</th>
+                <th class="mat-header-cell">Qty. Returned</th>
+                <th class="mat-header-cell">Qty. Received</th>
+                <th class="mat-header-cell">Unit Price</th>
+                <th class="mat-header-cell">Total</th>
+              </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let item of rma.items; let isLast = last">
+                  <ng-container *ngIf="item.qtyreturn">
+                    <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !item.description }">
+                      <td class="mat-cell text-center">
+                        <img width="80" height="50" [item]="item.itemno">
+                      </td>
+                      <td class="mat-cell">
+                        <div class="text-black">
+                          <span class="mb-1 font-500 d-block">{{ item.itemno | notAvailableInfo }}<br/></span>
+                          <span>{{ item.description }}</span>
+                        </div>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{ item.qtyreturn }}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{ item.qtyreceived }}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{ item.unitprice | currency }}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <ng-container *ngIf="rma.status !== 'RECEIVED'">
+                          <span>{{ item.unitprice * item.qtyreturn | currency }}</span>
+                        </ng-container>
+                        <ng-container *ngIf="rma.status === 'RECEIVED'">
+                          <span>{{ item.unitprice * item.qtyreceived | currency }}</span>
+                        </ng-container>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+    <mat-accordion *ngIf="rma && rma.freightcharges === 'VENDOR' && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Packages</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit packages on this return</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0" *ifAllowed="['returns.properties.shipunits.unit.update']">
+            <ng-container *ngIf="rma | map:_hasEdit.bind(this)">
+              <button mat-icon-button matTooltip="Edit" class="d-inline-block" (click)="$event.stopPropagation(); openRmaEditShipUnits()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </ng-container>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4 mb-3">
+            <table class="items-table">
+              <thead class="row-border-bottom row-border-top">
+              <tr class="mat-header-row">
+                <th class="mat-header-cell col-small-screen">Unit</th>
+                <th class="mat-header-cell">Width (in)</th>
+                <th class="mat-header-cell">Length (in)</th>
+                <th class="mat-header-cell">Height (in)</th>
+                <th class="mat-header-cell">Weight (lbs)</th>
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container *ngFor="let item of rma.shipunits; let isLast = last">
+                <tr class="row-border-top" [ngClass]="{ 'border-bottom': isLast }">
+                  <td class="mat-cell">
+                    <span>{{ item.unit }}</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.width }}"</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.length }}"</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.height }}"</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.weight }}</span>
+                  </td>
+                </tr>
+              </ng-container>
+              <tr class="no-border mat-row" *ngIf="!rma.shipunits.length">
+                <td colspan="5" class="mat-cell">No packages have been added</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<nav mat-tab-nav-bar class="bg-white tabs-navigation container stickyNav px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <div class="container px-0">
+    <a mat-tab-link
+       *ngFor="let link of navLinks"
+       [routerLink]="[link.path]"
+       routerLinkActive #rla="routerLinkActive"
+       [active]="rla.isActive"
+       class="text-primary-700">
+      {{link.label}}
+    </a>
+  </div>
+</nav>
+<router-outlet *ngIf="!notFound"></router-outlet>
+<app-not-found *ngIf="notFound" message="Project not found"></app-not-found>

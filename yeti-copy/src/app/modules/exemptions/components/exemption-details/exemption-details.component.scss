@@ -1,0 +1,35 @@
+.label {
+    color: #b1b1b1;
+    i {
+        font-size: 24px;
+        color: #b1b1b1;
+        margin: -6px 22px -4px 0 !important;
+        vertical-align: middle;
+    }
+}
+.label,
+.value {
+    padding: 7px 0;
+}
+.margin-icon-left {
+    padding-left: 46px !important;
+}
+.mat-dialog-content {
+    padding: 22px 30px;
+}
+.table-label {
+    line-height: 13px;
+    display: inline-block;
+    margin-bottom: 5px;
+}
+.mat-column-action {
+    max-width: 140px;
+}
+.mat-column-state {
+    max-width: 100px;
+}
+.secondary-states-label {
+    white-space: nowrap;
+    padding-right: 10px;
+    color: #b1b1b1;
+}

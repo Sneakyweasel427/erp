@@ -1,0 +1,24 @@
+<div class="dialog-content-wrapper">
+    <div class="bg-primary-100 rounded-top d-flex border-bottom border-primary-600" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">{{ cookbook ? cookbook.name : 'Item Builder' }}</h2>
+            <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">{{ cookbook ? cookbook.description : 'Build or customize existing items' }}</span>
+        </div>
+        <button mat-icon-button tabindex="-1" class="close" (click)="close()">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content>
+        <app-item-builder #itemBuilder [startFrom]="data.startFrom" [pricelist]="data.pricelist" (change)="onBuilderChange($event)"></app-item-builder>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+        <div class="container">
+            <div class="row">
+                <button mat-flat-button (click)="close()" [disabled]="['LOADING', 'SEARCHING_COMPONENTS', 'BUILDING_ITEM'].includes(itemBuilder.viewState)" class="bg-primary-100 col">Cancel</button>
+                <button mat-flat-button (click)="save()" [disabled]="['LOADING', 'SEARCHING_COMPONENTS', 'BUILDING_ITEM'].includes(itemBuilder.viewState) || !builtItem?._id" class="col" color="accent">Save</button>
+            </div>
+        </div>
+    </mat-dialog-actions>
+</div>

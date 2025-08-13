@@ -1,0 +1,7 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div *ngFor="let input of inputs" class="col-{{ 36 / cols }}">
+      <app-input-dynamic [inputConfig]="input" (init)="addFormControl(input.name, $event.control)"></app-input-dynamic>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,55 @@
+<form [formGroup]="formGroup">
+  <div formGroupName="shipcontact">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Shipping Contact</mat-label>
+          <input type="text" matInput formControlName="name" [matAutocomplete]="shipContact">
+          <mat-autocomplete #shipContact="matAutocomplete" (optionSelected)="populateShipContactForm($event.option.value)">
+            <mat-option class="d-none"></mat-option>
+            <mat-option *ngFor="let contact of addressBook | arrayFilter: _typeFilter:'CONTACT'" [value]="contact">
+              <div class="d-flex justify-content-between">
+                <div class="col-12 text-truncate">
+                  <span *ngIf="contact.firstname || contact.lastname" class="d-flex align-items-center">
+                    <i [ngClass]="contact.type | map:_computeIconClass" class="text pr-1">{{ contact.type | map:_computeIconString }}</i>
+                    {{ contact.firstname + ' ' + contact.lastname | titlecase }}
+                  </span>
+                </div>
+                <div class="col-12 text-truncate text-align-left">
+                  <span *ngIf="contact.email.length" class="d-flex align-items-center">
+                    <i class="material-icons pr-1">email</i>
+                    {{ contact.email[0].value }}
+                  </span>
+                </div>
+                <div class="col-12 text-truncate">
+                  <span *ngIf="contact.phone.length" class="d-flex align-items-center justify-content-end">
+                    <i class="material-icons pr-1">phone</i>
+                    {{ contact.phone[0].value }}
+                  </span>
+                </div>
+              </div>
+            </mat-option>
+          </mat-autocomplete>
+          <app-form-control-error [control]="formGroup.get('shipcontact').get('name')" controlFriendlyName="Customer Name" matSuffix></app-form-control-error>
+          <mat-icon matSuffix>arrow_drop_down</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onPhoneCountryChange($event, formGroup.get('shipcontact').get('phone'))"></app-phone-input>     
+      </div>
+      <div class="col">
+        <app-phone-input formControlName="fax" label="Fax" class="w-100" (countryChange)="onFaxCountryChange($event, formGroup.get('shipcontact').get('fax'))"></app-phone-input>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="email" placeholder="Email">
+          <app-form-control-error [control]="formGroup.get('shipcontact').get('email')" controlFriendlyName="Email" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+</form>

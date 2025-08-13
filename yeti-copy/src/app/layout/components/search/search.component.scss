@@ -1,0 +1,60 @@
+@use '@angular/material' as mat;
+@import 'src/assets/style/material/variables';
+
+:host {
+    display: inline-block;
+    width: 340px;
+    position: relative;
+
+    @media (max-width: 1279px) {
+        width: 140px;
+    }
+}
+
+input {
+    height: 32px;
+    padding-left: 45px;
+    border-radius: 19px;
+    box-sizing: border-box;
+    color: mat.get-color-from-palette($Yeti-primary, 750);
+    font-size: 16px;
+    border-color: mat.get-color-from-palette($Yeti-primary, 400);
+    background: mat.get-color-from-palette($Yeti-primary, 400);
+
+    &:focus {
+        color: mat.get-color-from-palette($Yeti-primary, 750);
+        border-color: mat.get-color-from-palette($Yeti-primary, 400);
+        background: mat.get-color-from-palette($Yeti-primary, 400);
+        box-shadow: none;
+    }
+    @media (max-width: 1279px) {
+        padding-left: 32px;
+    }
+}
+
+.icon-search {
+    position: absolute;
+    top: 8px;
+    left: 15px;
+    font-size: 16px;
+    pointer-events: none;
+    @media (max-width: 1279px) {
+        left: 10px;
+    }
+}
+
+.icon-close {
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    font-size: 16px;
+    cursor: pointer;
+    @media (max-width: 1279px) {
+        right: 10px;
+    }
+}
+
+input::-webkit-input-placeholder {color: mat.get-color-from-palette($Yeti-primary, 750);}
+input:-moz-placeholder           {color: mat.get-color-from-palette($Yeti-primary, 750);}
+input::-moz-placeholder          {color: mat.get-color-from-palette($Yeti-primary, 750);}
+input:-ms-input-placeholder      {color: mat.get-color-from-palette($Yeti-primary, 750);}

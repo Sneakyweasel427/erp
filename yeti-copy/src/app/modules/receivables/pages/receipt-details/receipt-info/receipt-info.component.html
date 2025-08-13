@@ -1,0 +1,319 @@
+<div class="pb-4 pt-2">
+  <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+    <div class="py-4">
+      <div class="container px-0">
+        <mat-card class="mb-3 document-main-details" *ngIf="receipt && !loading">
+          <mat-card-header
+            class="bg-primary-100 rounded-top d-flex align-items-center justify-content-between">
+            <mat-card-title>
+              {{receipt._id}}
+            </mat-card-title>
+            <mat-card-subtitle>
+              <a [routerLink]="['/', 'customers', 'customers', receipt.customer]">{{ receipt.customer }}</a>
+            </mat-card-subtitle>
+            <div class="pl-3 ml-auto d-flex">
+              <div class="receipt-type">
+                <i class="material-icons" *ngIf="receipt.type === 'PAYMENT'">receipt</i>
+                <i class="material-icons" *ngIf="receipt.type === 'REFUND'">reply</i>
+                <i class="material-icons " *ngIf="receipt.type === 'APPLY'">sync_alt</i>
+                <i class="material-icons" *ngIf="receipt.type === 'CANCELED'">cancel</i>
+                <p class="text-primary" *ngIf="receipt.type === 'PAYMENT'">Payment</p>
+                <p class="text-primary" *ngIf="receipt.type === 'APPLY'">Apply</p>
+                <p class="text-primary" *ngIf="receipt.type === 'REFUND'">Refund</p>
+                <p class="text-primary" *ngIf="receipt.type === 'CANCELED'">Canceled</p>
+              </div>
+
+              <div class="row-actions">
+                <app-print-button *ngIf="receipt.type === 'PAYMENT'  && printTemplates && printTemplates.length" resource="receipts" [identifier]="receipt._id" [printTemplates]="printTemplates" [documentStatus]="receipt.status"></app-print-button>
+                <button matTooltip="Cancel" mat-icon-button (click)="cancelUnaplied()"
+                        *ngIf="receipt.method !== 'CREDITCARD' && receipt.type !== 'CANCELED'" >
+                        <i class="text-primary material-icons">not_interested</i></button>
+              </div>
+            </div>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="overview-block">
+              <div class="row p-0 m-0 info-col-wrapper">
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+                  <div class="row m-0 p-0">
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col px-0">
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label pr-0 pl-0">
+                          <i class="material-icons">receipt</i>Method:
+                        </div>
+                        <div class="col-sm value margin-icon-left">
+                          {{receipt.method ? (receipt.method | titlecase) : 'N/A'}} </div>
+                      </div>
+
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Bank:</div>
+                        <div class="col-sm value">
+                          {{receipt.bankid ? receipt.bankid : 'N/A' }}</div>
+                      </div>
+
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Date:</div>
+                        <div class="col-sm value">
+                          {{receipt.date ? (receipt.date * 1000 | date:'MM/dd/yyyy') : 'N/A' }}</div>
+                      </div>
+
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Added by:</div>
+                        <div class="col-sm value">
+                          <span class="line-height-address"
+                                *ngIf="receipt.createdby || receipt.createdon">{{receipt.createdby}}
+                            <br/><span>on {{receipt.createdon * 1000 | date: 'MM/dd/yyy'}}</span></span>
+                          <span *ngIf="!receipt.createdby && !receipt.createdon">N/A</span>
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Document No.:</div>
+                        <div class="col-sm value">
+                          {{receipt.document ? receipt.document : 'N/A' }}</div>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Customer No.:</div>
+                        <div class="col-sm value text-accent">
+                          <a *ngIf="receipt.customer" class="text-accent-A600"
+                             [routerLink]="['/', 'customers', 'customers', receipt.customer]"> {{receipt.customer}}</a>
+                          <span *ngIf="!receipt.customer" class="text-black"> N/A</span></div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Reference:</div>
+                        <div class="col-sm value">
+                          {{receipt.reference ? receipt.reference : 'N/A' }}</div>
+                      </div>
+
+                      <div class="divider"></div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label pr-0 pl-0"><i
+                          class="material-icons">calculate</i>Amount:
+                        </div>
+                        <div class="col-sm value text-right">
+                          {{receipt.amount | currency}}</div>
+                      </div>
+
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Discount:</div>
+                        <div class="col-sm value text-right"> - {{receipt.discamt | currency }} ({{receipt.discper}}%)
+                        </div>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="row item  mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-weight-bold">Paid:
+                        </div>
+                        <div
+                          class="col-sm value xs-icon text-right text-accent-950
+                          large-text-font-size font-weight-bold">{{receipt.amounttotal | currency}} </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">Unapplied Cash:</div>
+                        <div class="col-sm value text-right">
+                          <i *ngIf="hasRefund(receipt)" matTooltip="Refund Payment" class="text-primary material-icons cursor-pointer" (click)="openReceiptRefundModal()">reply</i>
+                          {{receipt.unapplied - ordersUnaplied() | currency}}</div>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label pr-0 pl-0"><i class="material-icons text-primary-750">textsms</i>Notes:
+                        </div>
+                        <div class="col-sm value margin-icon-left multi-line">
+                          {{receipt.notes ? receipt.notes : 'N/A'}}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                  <div class="row m-0 p-0">
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 info-col px-0">
+                      <div class="table-space" *ngIf="receipt.unapplied > 0 && receiptPrepayments.length>0">
+                        <span>Prepayment for:</span>
+                        <table mat-table
+                               class="mt-2 small-screen-table {{receiptPrepayments.length === 1?'no-border':''}}"
+                               [dataSource]="getTableDataDependingOnLoading(receiptPrepayments,loadMoreOrder)">
+                          <ng-container matColumnDef="ord.number">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal pl-4 text-primary"> Order.Nr
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item"
+                                class="pl-4 text-accent"><a
+                              *ngIf="item.ordno"
+                              [routerLink]="['/', 'sales', 'orders', item.ordno]">{{item.ordno}}</a>
+                              <span *ngIf="!item.ordno">N/A</span>
+                            </td>
+                          </ng-container>
+                          <ng-container matColumnDef="ord.amount">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal text-primary">
+                              <div class="text-align-right">Amount</div>
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item">
+                              <div class="text-align-right">{{item.unapplied | currency }}</div>
+                            </td>
+                          </ng-container>
+                          <ng-container matColumnDef="action">
+                            <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4 text-right"></th>
+                            <td mat-cell *matCellDef="let item; let i = index;"
+                                class="pl-4 py-0 text-right text-grey-1000">
+                              <button matTooltip="Releas Prepayment" mat-icon-button (click)="releasPrepayment(item.ordno)">
+                                <span class="material-icons text-primary-750">cancel</span>
+                              </button>
+                            </td>
+                          </ng-container>
+                          <tr mat-header-row
+                              *matHeaderRowDef="['ord.number', 'ord.amount','action']">
+                          </tr>
+                          <tr mat-row
+                              *matRowDef="let row; columns: ['ord.number', 'ord.amount','action'];">
+                          </tr>
+                        </table>
+                        <div *ngIf="receiptPrepayments.length >5" class="load-more-button mt-3 mb-3 text-center"
+                             (click)="loadMoreOrders()">
+                          <span
+                            class="material-icons text-primary">{{loadMoreOrder ? 'expand_less' : 'more_horiz'}}</span>
+                        </div>
+                      </div>
+                      <div class="table-space {{receiptPrepayments.length > 0 ? 'pt-5' : ''}}" *ngIf="allInvoices.length>0">
+                        <span>Applied For:</span>
+                        <table mat-table
+                               class="small-screen-table mt-2 {{allInvoices.length === 1?'no-border':''}}"
+                               [dataSource]="getTableDataDependingOnLoading(allInvoices,loadMoreInvoice)">
+                          <ng-container matColumnDef="inv.doc">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal pl-4 text-primary">Doc. Number
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item"
+                                class="pl-4 text-accent"><a
+                              *ngIf="item.invno"
+                              [routerLink]="['/', 'receivables', 'invoices', item.invno]">{{item.invno}}</a>
+                              <a
+                                *ngIf="item.recno"
+                                [routerLink]="['/', 'receivables', 'receipts', item.recno]">{{item.recno}}</a>
+                            </td>
+                          </ng-container>
+                          <ng-container matColumnDef="inv.amount">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal text-primary">
+                              <div class="text-align-right">Amount</div>
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item">
+                              <div class="text-align-right">{{item.amount | currency }}</div>
+                            </td>
+                          </ng-container>
+                          <tr mat-header-row
+                              *matHeaderRowDef="['inv.doc', 'inv.amount']">
+                          </tr>
+                          <tr mat-row
+                              *matRowDef="let row; columns: ['inv.doc', 'inv.amount'];">
+                          </tr>
+                        </table>
+                        <div *ngIf="allInvoices.length >5" class="load-more-button mt-3 mb-3 text-center"
+                             (click)="loadMoreInvoices()">
+                          <span
+                            class="material-icons text-primary">{{loadMoreInvoice ? 'expand_less' : 'more_horiz'}}</span>
+                        </div>
+                      </div>
+                      <div class="table-space {{(receiptPrepayments.length > 0 || allInvoices.length > 0) ? 'pt-5' : ''}}" *ngIf="receipt.credits.length >0">
+                        <span>Credits Applied:</span>
+                        <table mat-table
+                               class="mt-2 small-screen-table {{receipt.credits.length === 1?'no-border':''}}"
+                               [dataSource]="getTableDataDependingOnLoading(receipt.credits,loadMoreCredit)">
+                          <ng-container matColumnDef="doc.number">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal pl-4 text-primary"> Doc. Number
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item"
+                                class="pl-4 {{item.crdno?'text-accent':'text-primary'}}">
+                              <a *ngIf="item.crdno"
+                                 [routerLink]="['/', 'receivables', 'credits', item.crdno]"> {{item.crdno}}</a>
+                              <span *ngIf="!item.crdno">N/A</span>
+                            </td>
+                          </ng-container>
+                          <ng-container matColumnDef="amount">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal text-primary">
+                              <div class="text-align-right">Amount</div>
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item">
+                              <div class="text-align-right">{{item.amount | currency }}</div>
+                            </td>
+                          </ng-container>
+                          <tr mat-header-row
+                              *matHeaderRowDef="['doc.number', 'amount']">
+                          </tr>
+                          <tr mat-row
+                              *matRowDef="let row; columns: ['doc.number', 'amount'];">
+                          </tr>
+                        </table>
+                        <div *ngIf="receipt.credits.length >5" class="load-more-button mt-3 mb-3 text-center"
+                             (click)="loadMoreCredits()">
+                          <span
+                            class="material-icons text-primary">{{loadMoreCredit ? 'expand_less' : 'more_horiz'}}</span>
+                        </div>
+                      </div>
+                      <div class="table-space {{(receiptPrepayments.length > 0 || allInvoices.length > 0 || receipt.credits.length > 0) ? 'pt-5' : ''}}" *ngIf="negativePayments.length >0">
+                        <span>Payments Applied For:</span>
+                        <table mat-table
+                               class="mt-2 small-screen-table  {{negativePayments.length === 1?'no-border':''}}"
+                               [dataSource]="getTableDataDependingOnLoading(negativePayments,loadMorePayment)">
+                          <ng-container matColumnDef="doc.number">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal pl-4 text-primary"> Payment.Nr
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item"
+                                class="pl-4 {{item.recno?'text-accent':'text-primary'}}"><a
+                              *ngIf="item.recno"
+                              [routerLink]="['/', 'sales', 'orders', item.recno]">{{item.recno}}</a>
+                              <span *ngIf="!item.recno">N/A</span></td>
+                          </ng-container>
+                          <ng-container matColumnDef="amount">
+                            <th mat-header-cell
+                                *matHeaderCellDef
+                                class="font-weight-normal text-primary">
+                              <div class="text-align-right">Amount</div>
+                            </th>
+                            <td mat-cell
+                                *matCellDef="let item">
+                              <div class="text-align-right">{{item.amount | currency }}</div>
+                            </td>
+                          </ng-container>
+                          <tr mat-header-row
+                              *matHeaderRowDef="['doc.number', 'amount']">
+                          </tr>
+                          <tr mat-row
+                              *matRowDef="let row; columns: ['doc.number', 'amount'];">
+                          </tr>
+                        </table>
+                        <div *ngIf="negativePayments.length >5" class="load-more-button mt-3 mb-3 text-center"
+                             (click)="loadMorePayments()">
+                          <span
+                            class="material-icons text-primary">{{loadMorePayment ? 'expand_less' : 'more_horiz'}}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <app-receipt-loading-skeleton *ngIf="!receipt || loading"></app-receipt-loading-skeleton>
+      </div>
+    </div>
+  </div>
+</div>
+

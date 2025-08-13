@@ -1,0 +1,134 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Payment Method</mat-label>
+        <mat-select (selectionChange)="onPaymentMethodChange()" formControlName="method" required>
+          <mat-option *ngFor="let paymentMethod of paymentMethods" [value]="paymentMethod._id">{{ paymentMethod._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('method')" controlFriendlyName="Payment Method" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Bank</mat-label>
+        <mat-select formControlName="bankid" required>
+          <mat-option *ngFor="let bank of methodBankOptions" [value]="bank._id">{{ bank.name }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('bankid')" controlFriendlyName="Bank" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+
+  <div class="row my-2">
+    <div class="col mt-3">
+      <mat-slide-toggle #setBillingAddressSlider (change)="setBillingAddress($event.checked)" [checked]="false" class="text-primary" labelPosition="before">Check
+        Address Same as Customer Address
+      </mat-slide-toggle>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="payto" placeholder="Pay To">
+        <app-form-control-error [control]="formGroup.get('payto')" controlFriendlyName="Pay To"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <app-form-address [formGroup]="formGroup.get('billingAddress')" [countries]="countries"></app-form-address>
+    </div>
+  </div>
+
+
+
+
+
+  <div>
+    <div class="row">
+      <ng-container>
+        <div class="col-36" *ngIf="!applyToOrder">
+          <mat-form-field class="w-100">
+            <mat-label>Amount</mat-label>
+            <input matInput required type="number" formControlName="amounttotal">
+            <app-form-control-error [control]="formGroup.get('amounttotal')" controlFriendlyName="Amount" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-36">
+          <mat-form-field class="w-100">
+            <mat-label>Notes</mat-label>
+            <input matInput formControlName="notes">
+            <app-form-control-error [control]="formGroup.get('notes')" controlFriendlyName="Notes" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-36">
+          <mat-form-field class="w-100">
+            <mat-label>Reference</mat-label>
+            <input matInput formControlName="reference">
+            <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Reference" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="applyToOrder">
+        <ng-container>
+          <div class="w-100">
+            <div class="row m-0 pt-4 pb-3 row-border-bottom">
+              <div class="col-12">Prepayment #</div>
+              <div class="col-12">Available Refund Amt.</div>
+              <div class="col-12">Refund Amt</div>
+            </div>
+          </div>
+          <div class="w-100" *ngFor="let orderForm of formGroup.get('orders').controls; let index = index">
+            <div formArrayName="orders">
+              <div *ngIf="!loading" [formGroup]="orderForm" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600 py-2">
+                <div class="row m-0  flex-nowrap">
+                  <div class="col-36 px-0">
+                    <div class="row m-0">
+                      <div class="col-12 align-self-center">
+                        <span class="d-block w-100 pt-15">
+                          {{orderForm.get('ordno').value}}
+                        </span>
+                      </div>
+                      <div class="col-12 align-self-center">
+                        <span class="d-block w-100 pt-15">
+                          {{orderForm.get('unapplied').value | currency}}
+                        </span>
+                      </div>
+                      <div class="col-12 align-self-center" *ngIf="orderForm.get('unapplied').value > 0">
+                        <mat-form-field class="w-100">
+                          <input (change)="onAmountChange(orderForm)" matInput type="number" formControlName="amount" required>
+                          <app-form-control-error [control]="orderForm.get('amount')" controlFriendlyName="Amount"
+                                                  matSuffix></app-form-control-error>
+                        </mat-form-field>
+
+                      </div>
+                      <ng-container *ngIf="orderForm.get('unapplied').value <= 0">
+                        <div class="col-12 align-self-end">
+                          $0.00
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="totals-container col col-xl-8">
+            <div class="row mt-3 py-2">
+              <div class="col">
+                <div class="font-weight-medium mt-2 text-accent-950 font-700 d-flex justify-content-between">
+                  <span class="align-self-center">Refund: </span> <span class="sm-icon">{{refundAmount | currency}}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+
+    </div>
+  </div>
+</form>

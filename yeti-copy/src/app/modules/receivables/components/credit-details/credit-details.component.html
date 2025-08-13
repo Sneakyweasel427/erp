@@ -1,0 +1,765 @@
+<div class="py-4">
+  <div class="container  px-0">
+    <mat-card *ngIf="credit && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title class="font-700">{{credit._id}}</mat-card-title>
+        <mat-card-subtitle>
+          <span *ngIf="credit.custno" class="credit-id font-500">
+            <a *ngIf="authService.isAllowed('customers.methods.read')" [routerLink]="['/', 'customers', 'customers', credit.custno]">{{ credit.custname }}</a>
+            <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ credit.custname }}</span>
+          </span>
+        </mat-card-subtitle>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="credit-status">
+            <i class="material-icons text-success" *ngIf="credit.status  === 'SENT'" matTooltip="Credit sent">mark_email_read</i>
+            <i class="material-icons text-warn" *ngIf="credit.status  === 'NOTSENT'" matTooltip="Credit not sent">pending</i>
+            <i class="material-icons text-primary" *ngIf="credit.status  !== 'NOTSENT' && credit.status !== 'SENT'" matTooltip="{{credit.status}}">help_outline</i>
+            <p *ngIf="credit.status === 'SENT'">Sent</p>
+            <p *ngIf="credit.status === 'NOTSENT'">Not Sent</p>
+            <p *ngIf="credit.status === 'N/A'">{{credit.status}}</p>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button *ngIf="credit" (click)="showSendConfirmationEmailDialog()" mat-icon-button matTooltip="Send Confirmation Email"><i class="text-primary material-icons">send</i></button>
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="credits" [identifier]="credit._id" [printTemplates]="printTemplates" [documentStatus]="credit.status"></app-print-button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">receipt</i>Bill to:
+                    </div>
+                    <div class="col-sm value margin-icon-left line-height-address">
+                      <div
+                        *ngIf="credit.billto.address ||credit.billto.city || credit.billto.state || credit.billto.zip">
+                        <i *ngIf="credit.billto.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                        <i *ngIf="credit.billto.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                        <i *ngIf="credit.billto.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                        <span>{{credit.billto.address}}</span><br/>
+                        <span class="d-block" [innerHTML]="credit.billto.notes | preserveNewLine"></span>
+                        <span>{{credit.billto.city}}, <span
+                          *ngIf="credit.billto.city && credit.billto.state"></span> {{credit.billto.state}}, {{credit.billto.zip}}
+                      </span><br/>
+                        <span>{{countriesService.getCountryByIso3(credit.billto.country)?.countryName}}</span>
+                      </div>
+                      <span
+                        *ngIf="!credit.billto.address && credit.billto.city && credit.billto.state && credit.billto.zip">
+                    N/A
+                  </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Buyer Name:
+                    </div>
+                    <div class="col-sm value text-truncate">
+                      {{credit.billcontact.name ? credit.billcontact.name : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Phone:
+                    </div>
+                    <div class="col-sm value">
+                      {{credit.billcontact.phone ? (credit.billcontact.phone | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Fax:
+                    </div>
+                    <div class="col-sm value">
+                      {{credit.billto.fax ? (credit.billto.fax | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Email:
+                    </div>
+                    <div
+                      class="col-sm {{credit.billcontact.email?'text-accent-A600':'text-black'}} value text-truncate">
+                      <a *ngIf="credit.billcontact && credit.billcontact.email"
+                         [href]="'mailto:' + credit.billcontact.email">{{credit.billcontact.email}}</a>
+                      <span *ngIf="!credit.billcontact.email">N/A</span>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Customer No:
+                    </div>
+                    <div class="col-sm value">
+                      <ng-container *ngIf="authService.isAllowed('customers.methods.read')">
+                        <a *ngIf="credit.custno" class="text-accent-A600" [routerLink]="['/', 'customers', 'customers', credit.custno]"> {{credit.custno}}</a>
+                      </ng-container>
+                      <ng-container *ngIf="!authService.isAllowed('customers.methods.read')">
+                        <span>{{credit.custno}}</span>
+                      </ng-container>
+                       <span *ngIf="! credit.custno" class="text-black"> N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.idgrp.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Group:
+                    </div>
+                    <div class="col-sm value">
+                      {{credit.idgrp ? credit.idgrp : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.pricelist.read']">
+                    <div class="col-sm label  pr-0 pl-0">
+                      <i class="material-icons">monetization_on</i>Price List:
+                    </div>
+                    <div class="col-sm margin-icon-left value">
+                      {{credit.pricelist ? credit.pricelist : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.discper.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Discount:
+                    </div>
+                    <div class="col-sm  value">
+                      {{credit.discper.toPrecision(3)}}%
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0 align-items-center" *ifAllowed="['credits.properties.taxamt.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-truncate">
+                      Exemption Status:
+                    </div>
+                    <div
+                      class="col-sm value text-black d-flex align-items-center {{!credit.exemption.pass && credit.taxamt == 0?'text-error':''}}">
+                      <i *ngIf="!credit.exemption.pass && credit.taxamt === 0" class="text material-icons icon text-error">warning</i>
+                      {{credit.taxamt > 0 ? ' Sales Tax charged' : credit.exemption.msg}}
+                      <button matTooltip="Info" mat-icon-button class="mt-n2 mb-n2 ml-10" *ngIf="credit.exemption.pass || credit.taxamt !== 0"><span class="material-icons text-primary-700">info</span></button>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship to State:
+                    </div>
+                    <div class="col-sm value">
+                      {{credit.shipto.state ? credit.shipto.state : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="setColumnVisibility()">
+                    <span
+                      class="expand material-icons text-primary">{{isColVisible ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': isColVisible,'hidden':!isColVisible}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0"><i class="material-icons">local_shipping</i>Ship
+                      to:
+                    </div>
+                    <div class="col-sm value line-height-address margin-icon-left">
+                  <span
+                    *ngIf="credit.shipto.address ||credit.shipto.city || credit.shipto.state || credit.shipto.zip">
+                    <i *ngIf="credit.shipto.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                    <i *ngIf="credit.shipto.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                    <i *ngIf="credit.shipto.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                    <span>{{credit.shipto.address}}</span><br/>
+                    <span class="d-block" [innerHTML]="credit.shipto.notes | preserveNewLine"></span>
+                    <span>{{credit.shipto.city}},</span><span> {{credit.shipto.state}}, {{credit.shipto.zip}}</span><br/>
+                    <span>{{countriesService.getCountryByIso3(credit.shipto.country)?.countryName}}</span>
+                  </span>
+                      <div
+                        *ngIf="!(credit.shipto.address && credit.shipto.city && credit.shipto.state && credit.shipto.zip)">
+                        <span>N/A</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Address Type:</div>
+                    <div class="col-sm  value">
+                      {{credit.shipto.rdi ? credit.shipto.rdi : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Shipping Contact:</div>
+                    <div class="col-sm value">
+                      {{credit.shipcontact.name ? credit.shipcontact.name : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Phone:</div>
+                    <div class="col-sm value">
+                      {{credit.shipcontact.phone ? (credit.shipcontact.phone| formatPhone) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Fax:</div>
+                    <div class="col-sm value">
+                      {{credit.shipto.fax ? (credit.shipto.fax | formatPhone) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Email:</div>
+                    <div
+                      class="col-sm value  text-truncate {{credit.shipcontact.email?'text-accent-A600':'text-black'}} ">
+                      <a *ngIf="credit.shipcontact.email" [href]="'mailto:' + credit.shipcontact.email">{{credit.shipcontact.email}}</a>
+                      <span *ngIf="!credit.shipcontact.email">N/A</span>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.audtuser.read']">
+                    <div class="col-sm  label pr-0 pl-0"><i class="material-icons">settings</i>Entered
+                      By:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      {{credit.audtuser ? credit.audtuser : 'N/A'}}</div>
+                  </div>
+                  <div class="row item ml-0 mr-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Last maintained:</div>
+                    <div class="col-sm value">
+                      <span class="line-height-address"
+                            *ngIf="credit.audtuser || credit.crddate">{{credit.audtuser}}
+                        <br/><span>on {{credit.crddate * 1000 | date: 'MM/dd/yyy'}}</span></span>
+                      <span *ngIf="!credit.audtuser && !credit.crddate">N/A</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper ">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.comments.read']">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">
+                      textsms</i>Comments:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value  multi-line line-height-address">
+                    {{credit.comments ? credit.comments : 'N/A'}}
+                  </div>
+                </div>
+                <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.instructions.read']">
+                  <div class="col-36 label pr-0 pl-0 margin-icon-left">
+                    Instructions:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value multi-line line-height-address">
+                    {{credit.instructions ? credit.instructions : 'N/A'}}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.crddate.read']">
+                    <div class="col-sm  label pr-0 pl-0">
+                      <i class="material-icons">info</i>Credit Date:
+                    </div>
+                    <div class="col-sm text-uppercase value text-right">
+                      {{credit.crddate ? (credit.crddate * 1000 | date: 'MM/dd/yyy') : 'N/A' }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">Applied To Invoice:</div>
+                    <div class="col-sm value text-right {{credit.applytoinvoice?'text-success':'text-error'}} text-uppercase">
+                      {{ credit.applytoinvoice? 'YES':'NO'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">
+                      Refundable:
+                    </div>
+                    <div class="col-sm value text-right {{credit.refundable?'text-success':'text-error'}} text-uppercase">
+                      {{credit.refundable? 'YES':'NO'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.reference.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Reference:
+                    </div>
+                    <div class="col-sm value text-right">
+                      {{credit.reference ? credit.reference : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">calculate</i>Items Value:
+                    </div>
+                    <div
+                      class="col-sm value text-right">{{credit.itemtotal  | currency}}</div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Discount:
+                    </div>
+                    <div class="col-sm  currency value  text-right">
+                      - {{credit.discamt | currency}}</div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Misc Value:
+                    </div>
+                    <div
+                      class="col-sm value currency text-right"> + {{credit.misctotal | currency}}</div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Credit Net:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      {{credit.creditnet | currency}}
+                    </div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label  margin-icon-left pr-0 pl-0">
+                      Tax:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      + {{credit.taxamt | currency}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value">
+                      Credit Total:
+                    </div>
+                    <div class="col-sm value currency text-accent-950 font-700 text-right sm-icon">
+                      {{(credit.credittotal | currency)}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.amtbalavail.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Amt. Bal. Available:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      {{(credit.amtbalavail | currency) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.comments.read']">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">
+                    textsms</i>Comments:
+                </div>
+                <div class="col-36 margin-icon-left p-0 text-black value multi-line line-height-address">
+                  {{credit.comments ? credit.comments : 'N/A'}}
+                </div>
+              </div>
+              <div class="row item mr-0 ml-0" *ifAllowed="['credits.properties.instructions.read']">
+                <div class="col-36 label pr-0 pl-0 margin-icon-left">
+                  Instructions:
+                </div>
+                <div class="col-36 margin-icon-left p-0 text-black value multi-line line-height-address">
+                  {{credit.instructions ? credit.instructions : 'N/A'}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <app-credit-loading-skeleton *ngIf="!credit || loading"></app-credit-loading-skeleton>
+    <mat-accordion *ngIf="credit  && !loading">
+      <ng-container *ifAllowed="['credits.properties.items.read']">
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="credit.items && credit.items.length">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="82px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Items</span>
+                <span class="panel-subtitle d-block text-primary-A100">View and edit items on credit</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4 mr-5">
+              <table class="items-table">
+                <thead class="row-border-top row-border-bottom">
+                <tr class="mat-header-row">
+                  <th class="mat-header-cell"></th>
+                  <th class="mat-header-cell"></th>
+                  <th class="mat-header-cell font-weight-normal"><span>SKU<br/></span>Product Name</th>
+                  <th class="mat-header-cell font-weight-normal">Loc.</th>
+                  <th class="mat-header-cell font-weight-normal">Qty.Shp.</th>
+                  <th class="mat-header-cell font-weight-normal">Qty.Ret.</th>
+                  <th class="mat-header-cell font-weight-normal">Unit Price</th>
+                  <th class="mat-header-cell font-weight-normal">
+                    <div class="text-align-right">Total</div>
+                  </th>
+                </tr>
+                </thead>
+                <tbody>
+                <ng-container *ngFor="let item of credit?.items">
+                  <tr [ngClass]="{'row-border-bottom': (!item.comments && !item.instructions), 'row-border-top':(item.comments || item.instructions)}">
+                    <ng-container matColumnDef="itemno">
+                      <td class="mat-cell">
+                        <i matTooltip="Return" class="material-icons" *ngIf="item.crdtype==='RETURN'">reply</i>
+                        <i matTooltip="Adjust" class="material-icons" *ngIf="item.crdtype==='ADJUST'">exposure</i>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="image">
+                      <td class="mat-cell text-center">
+                        <img width="80" height="50" [item]="item.itemno"/>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="product">
+                      <td class="mat-cell">
+                        <div class="text-black">
+                          <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A'}}<br/></span>
+                          <span>{{item.description}}</span>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="loc">
+                      <td class="mat-cell">
+                        <span>{{item.location}}</span>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="qty.sh">
+                      <td class="mat-cell">
+                        <div>{{item.qtyshipped ? item.qtyshipped : 'N/A' }}</div>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="qty.ret">
+                      <td class="mat-cell">
+                        <div>{{ item.qtyreturn ? item.qtyreturn : 'N/A' }}</div>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="unitprice">
+                      <td class="mat-cell font-weight-normal">
+                        <div class="d-flex align-items-center">
+                          <div class="pl-3" *ngIf="!item.discamt">{{item.unitprice | currency }}</div>
+                          <div  *ngIf="item.discamt" class="pl-3 d-flex align-items-center">
+                            <div class="pr-2">
+                              <div class="text-decoration-line-through">{{item.unitprice | currency }}
+                                <br/></div><div>{{(item.unitprice - item.discamt) | currency }}</div>
+                            </div>
+                          </div>
+                          <i class="material-icons pl-10" matTooltip="Price Change"  *ngIf="item.priceover">price_change</i>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <ng-container matColumnDef="total">
+                      <td class="mat-cell">
+                        <div
+                          class="text-align-right">{{(item.qtyreturn * (item.unitprice - item.discamt)) | currency }}</div>
+                      </td>
+                    </ng-container>
+                  </tr>
+                  <tr *ngIf="item.comments || item.instructions">
+                    <td colspan="2"></td>
+                    <td class="pr-0 pl-10" colspan="6">
+                      <div class="row-border-bottom"></div>
+                      <div class="pt-10 pb-10">
+                        <div class="row item m-0 mb-10" *ngIf="item.comments">
+                          <div class="d-flex w-100 col-sm label text-primary  pr-0 pl-0">
+                            <span class="font-500 label">Comments:</span>
+                            <div class="flex-grow-1">{{item.comments}}</div>
+                          </div>
+                        </div>
+                        <div class="row item m-0 mb-10" *ngIf="item.instructions">
+                          <div class="d-flex w-100 col-sm label text-primary  pr-0 pl-0">
+                            <span class="font-500 label">Instructions: </span>
+                            <div class="flex-grow-1">{{item.instructions}}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+                <tr *ngFor="let item of credit.misc"
+                    [ngClass]="{'row-border-top':credit.items.length >1,'row-border-bottom': credit.items.length ===1 || credit.items.length <1}">
+                  <ng-container matColumnDef="itemno">
+                    <td class="mat-cell misc-row-cell"></td>
+                  </ng-container>
+                  <ng-container matColumnDef="image col-small-screen">
+                    <td class="mat-cell misc-row-cell"></td>
+                  </ng-container>
+                  <ng-container matColumnDef="sku">
+                    <td class="mat-cell misc-row-cell" colspan="4">
+                      <div class="text-black mb-1 font-500 d-block">{{item.miscno ? item.miscno : 'N/A'}}</div>
+                      <div class="text-black">{{item.description.toLowerCase() | titlecase}}</div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="unitprice">
+                    <td class="mat-cell col-small-screen pt-30 pb-30"></td>
+                  </ng-container>
+                  <ng-container matColumnDef="total">
+                    <td class="mat-cell misc-row-cell">
+                      <div
+                        class="text-align-right">{{item.itemnet | currency }} </div>
+                    </td>
+                  </ng-container>
+                </tr>
+                </tbody>
+              </table>
+              <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+                <div class="row m-0 p-0">
+                  <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+                  <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  mt-3 px-0">
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Items Value:
+                      </div>
+                      <div class="col-sm value text-align-right font-weight-medium">
+                        {{credit.itemtotal  | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Discount:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        - {{credit.discamt | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Misc Value:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        + {{credit.misctotal | currency}}
+                      </div>
+                    </div>
+                    <div class="row-border-bottom"></div>
+                    <div class="row item mr-0 ml-0 mt-1 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Credit Net:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        {{credit.creditnet | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1 mt-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Tax:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        + {{credit.taxamt | currency}}
+                      </div>
+                    </div>
+                    <div class="row-border-bottom">
+                    </div>
+                    <div class="row item mr-0 ml-0 mt-1 mb-1">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value">
+                        Credit Total:
+                      </div>
+                      <div class="col-sm value  text-accent-950 font-700  text-right sm-icon">
+                        {{credit.credittotal | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Amt.Bal.Due:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        {{credit.amtbalavail | currency}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </ng-container>
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('credits.properties.salesreps.commission.read') || authService.isAllowed('credits.properties.salesreps.reps.read')">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                    collapsedHeight="72px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Sales Rep</span>
+              <span class="panel-subtitle d-block text-primary-A100">View sales rep information, commission and
+                commission split</span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="expanded-margin">
+            <div class="row pr-30 mr-0 pb-20">
+              <ng-container *ngIf="saleRepsCommissionType !== 'line'">
+                <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3" *ifAllowed="['credits.properties.salesreps.commission.read']">
+                  <div class="row  pt-20 ">
+                        <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 ">
+                          <div class="row lh-24">
+                            <div class="label col-26">
+                              Commission Percentage:
+                            </div>
+                            <div class="col-10 value">
+                              {{credit.salesreps.commission ? (credit.salesreps.commission.toFixed(2) + '%') : 'N/A'}}
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+              </div>
+              </ng-container>
+
+              <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23" *ifAllowed="['credits.properties.salesreps.reps.read']">
+                <ng-container *ngIf="saleRepsCommissionType !== 'line'">
+                      <table mat-table class="large-screen-table {{credit.salesreps?.reps?.length ===1?'no-border':''}} mt-2 mb-2"
+                      [dataSource]="getTableDataDependingOnLoading(credit.salesreps.reps,loadMoreCredit)">
+                      <ng-container matColumnDef="code">
+                        <th mat-header-cell
+                            *matHeaderCellDef
+                            class="font-500 pl-4 text-primary">Code
+                        </th>
+                        <td mat-cell
+                            *matCellDef="let item"
+                            class="pl-4 text-primary"> {{item.repcode ? item.repcode : 'N/A'}} </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="split">
+                        <th mat-header-cell
+                            *matHeaderCellDef
+                            class="font-500 text-primary">Split
+                        </th>
+                        <td mat-cell class="text-primary"
+                            *matCellDef="let item"> {{item.percentage ? (item.percentage + '%') : 'N/A'}} </td>
+                      </ng-container>
+
+                      <tr class="no-border mat-row" *matNoDataRow>
+                        <td class="mat-cell">
+                          No matching records were found
+                        </td>
+                      </tr>
+                      <tr mat-header-row
+                          *matHeaderRowDef="['code', 'split']">
+                      </tr>
+                      <tr mat-row
+                          *matRowDef="let row; columns: ['code', 'split'];">
+                      </tr>
+                    </table>
+                    <div  *ngIf="credit.salesreps.reps?.length >5" class="load-more-button mt-2 mb-2 text-center"
+                          (click)="loadMoreCredits()">
+                                <span
+                                  class="material-icons text-primary">{{loadMoreCredit ? 'expand_less' : 'more_horiz'}}</span>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="saleRepsCommissionType === 'line'">
+                  <div *ngIf="credit.salesreps.reps.length" class="mt-2 mb-2">
+                    <div class="row border-bottom pt-10 pb-10 m-0">
+                      <div class="col-12 font-700 text-primary ">Code</div>
+                      <div class="col-12 font-700 text-primary ">Item</div>
+                      <div class="col-12 font-700 text-primary ">Commission</div>
+                    </div>
+                    <div *ngFor="let rep of credit.salesreps.reps; let isLast = last; let isFirst = first" class="row m-0" [ngClass]="{'pb-10 border-bottom':!isLast, 'pt-10':!isFirst}">
+                        <div class="col-12 label text-primary align-self-center">
+                          {{ rep.repcode ? rep.repcode : 'N/A' }}
+                        </div>
+                        <div class="col-24 label">
+                          <div *ngFor=" let item of rep.items; let isLast = last; let isFirst = first" class="row pt-10" [ngClass]="{'pb-10 border-bottom':!isLast}">
+                            <div class="col-18 text-primary">{{item.itemno}}</div>
+                            <div class="col-18 text-primary">{{item.commval | currency}}</div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="!credit.salesreps.reps.length">
+                  <span>No sales reps found</span>
+                </div>
+                </ng-container>
+
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+
+
+      <ng-container *ifAllowed="['credits.properties.distribution.read']">
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="credit.distribution && credit.distribution.length">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Distribution</span>
+                <span class="panel-subtitle d-block text-primary-A100">View the distribution on this credit</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin">
+              <div class="row pr-30 mr-0 pb-20">
+                  <div class="col">
+                      <table mat-table class="large-screen-table {{credit.distribution.length === 1 ? 'no-border' : ''}} mt-2 mb-2"
+                            [dataSource]="getTableDataDependingOnLoading(credit.distribution ,loadMoreCredits)">
+                      <ng-container matColumnDef="account">
+                        <th mat-header-cell
+                            *matHeaderCellDef
+                            class="font-500 pl-4 text-primary"> Account
+                        </th>
+                        <td mat-cell
+                            *matCellDef="let item"
+                            class="pl-4 text-primary"> {{item.glaccount ? item.glaccount : 'N/A'}} </td>
+                      </ng-container>
+                      <ng-container matColumnDef="accountDesc">
+                        <th mat-header-cell
+                            *matHeaderCellDef
+                            class="font-500 pl-4 text-primary"> Description
+                        </th>
+                        <td mat-cell
+                            *matCellDef="let item"
+                            class="pl-4 text-primary"> {{item.glaccountDesc ? item.glaccountDesc : 'N/A'}} </td>
+                      </ng-container>
+                      <ng-container matColumnDef="amount">
+                        <th mat-header-cell
+                            *matHeaderCellDef
+                            class="font-500 text-primary">Amount
+                        </th>
+                        <td mat-cell class="text-primary"
+                            *matCellDef="let item"> {{item.amount ? (item.amount | currency) : 'N/A'}} </td>
+                      </ng-container>
+                      <tr mat-header-row
+                          *matHeaderRowDef="['account', 'accountDesc', 'amount']">
+                      </tr>
+                      <tr mat-row
+                          *matRowDef="let row; columns: ['account', 'accountDesc', 'amount'];">
+                      </tr>
+                      <tr class="no-border mat-row" *matNoDataRow>
+                        <td class="mat-cell" colspan="3">
+                          No distribution details were found
+                        </td>
+                      </tr>
+                    </table>
+                    <div *ngIf="credit.distribution.length >5" class="load-more-button mt-2 mb-2 text-center" (click)="loadMoreCredits()">
+                          <span class="material-icons text-primary">{{loadMoreCredits ? 'expand_less' : 'more_horiz'}}</span>
+                    </div>
+                  </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </ng-container>
+    </mat-accordion>
+  </div>
+</div>
+<ng-template #sendConfirmationEmail>
+  <div class="container px-0">
+    <div class="pt-3 pb-3">
+      <h4> Email To:</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="sendToCustomer">Send to Customer</mat-checkbox>
+        </div>
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="sendToSaleReps">Send to SaleReps</mat-checkbox>
+        </div>
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="additionalEmailAdress">Additional email address</mat-checkbox>
+        </div>
+        <div class="w-100"  *ngIf="additionalEmailAdress">
+          <mat-form-field class="w-100">
+            <mat-label>Enter email addresses separated by comma</mat-label>
+            <input matInput type="text" [(ngModel)]="additionalEmailsList">
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,56 @@
+<div class="wrap d-flex align-items-stretch">
+    <div class="intro" [ngStyle]="{'background-image': 'url(../assets/img/background/' + randomLoginBg + '.jpg)'}">
+      <mat-icon [svgIcon]="'erpLogo'" class="align-self-center mx-auto logo"></mat-icon>
+      <div class="text-white">
+        <h2>Self Service</h2>
+        <p>A fast and easy way for our customers to fill in all the required data to continue our process and deliver you our products exactly as you requested.</p>      
+      </div>
+      <div class="contact-cta-wrapper row m-0 p-0 justify-content-between">
+        <div class="col text-left pl-0">&copy; {{currentDate | date: 'Y'}} Step-up. All rights reserved</div>
+      </div> 
+      <span class="bg-image-overlay"></span>
+    </div>
+  
+    <div class="form-wrapper">
+      <div *ngIf="loading" class="flex-grow-1">
+        <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+      </div>
+
+      <ng-container *ngIf="!loading">
+        <ng-container *ngIf="step === 'VALIDATION'">
+          <div class="row">
+            <app-selfservice-identification-form [formGroup]="identificationForm" class="col"></app-selfservice-identification-form>
+          </div>
+          <div class="row">
+            <div class="col">
+              <button mat-raised-button color="accent" class="w-100 mt-5 alt-btn mat-elevation-z" (click)="getSelfService()">Continue</button>
+            </div>
+          </div>
+        </ng-container>
+  
+        <ng-container *ngIf="step === 'FORM_DETAILS'">
+          <ng-container [ngSwitch]="serviceModel.type">
+            <app-selfservice-return-form *ngSwitchCase="'return'" [formGroup]="requestedForm" [selfService]="serviceModel"></app-selfservice-return-form>
+            <app-selfservice-payment-form *ngSwitchCase="'payment'" [formGroup]="requestedForm" [selfService]="serviceModel"></app-selfservice-payment-form>
+            <button mat-raised-button color="accent" class="w-100 mt-5 alt-btn mat-elevation-z col" (click)="saveFormValues()">Save</button>
+          </ng-container>
+        </ng-container>
+
+        <ng-container *ngIf="step === 'SUCCESS'">
+          <div>
+            <h2 class="text-success">Thanks for your help.</h2>
+            <p class="text-black">
+              This is all we need for the moment from you.
+              <br>
+              Let us know if you have any questions or we will come back later with updates.
+            </p>
+          </div>
+        </ng-container>
+
+        <div class="copy-wrapper row m-0 p-0 mt-5 justify-content-between">
+          <div class="col text-left pl-0">&copy; {{currentDate | date: 'Y'}} Step-up. All rights reserved</div>
+        </div> 
+      </ng-container>
+    </div>
+  </div>
+  

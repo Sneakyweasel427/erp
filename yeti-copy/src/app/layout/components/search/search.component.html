@@ -1,0 +1,7 @@
+<form form (submit)="$event.preventDefault()">
+  <input #input name="search" type="text" class="form-control" [(ngModel)]="value" [placeholder]="placeholder"
+    (keyup.enter)="submit(value)"
+    (keyup)="changed(value)"/>
+  <i class="icon-search text-primary-750"></i>
+  <i class="icon-close text-primary-750" [hidden]="!value" (click)="clear()"></i>
+</form>

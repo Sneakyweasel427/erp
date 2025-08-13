@@ -1,0 +1,113 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Approve Return</h2>
+      <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">Verify pickup and shipping information before approving this return</span>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{errorMessage}}
+  </div>
+  <mat-dialog-content>
+    <div *ngIf="loading" [ngClass]="{'pt-5' : freightCharges === 'CUSTOMER', 'height-100' : freightCharges === 'VENDOR'}">
+      <mat-spinner [color]="['accent']"></mat-spinner>
+    </div>
+    <div *ngIf="!loading" class="container px-4 pb-50">
+      <div class="row">
+        <div class="col-18 label font-500">
+          Freight Charges:
+        </div>
+        <div class="col-18 label font-500">
+          Return Location:
+        </div>
+        <div class="col-18 value mt-2">
+          {{ rma.freightcharges }}
+        </div>
+        <div class="col-18 value mt-2">
+          {{ rma.return_location }}
+        </div>
+      </div>
+      <ng-container *ngIf="freightCharges === 'VENDOR'">
+        <app-return-shipping-form [formGroup]="formShipping" [shipMethods]="shipMethods"></app-return-shipping-form>
+      </ng-container>
+      <div class="row mt-5" *ngIf="freightCharges === 'VENDOR'">
+        <div class="col-36 label font-500">
+          Packages:
+        </div>
+        <ng-container *ngIf="rma.shipunits.length">
+          <ng-container *ngFor="let shipUnit of rma.shipunits; let isLast = last" class="col-36 value">
+            <div class="col-36 py-3" [ngClass]="{'row-border-bottom' : !isLast}">
+              <div class="row">
+                <div class="col-auto"><span class="font-500 pl-2">{{ shipUnit.unit }}</span></div>
+                <div class="col"><span class="label-shipunit">Width:</span> <span class="font-500 pl-3">{{ shipUnit.width }}"</span></div>
+                <div class="col"><span class="label-shipunit">Length:</span> <span class="font-500 pl-3">{{ shipUnit.length }}"</span></div>
+                <div class="col"><span class="label-shipunit">Height:</span> <span class="font-500 pl-3">{{ shipUnit.height }}"</span></div>
+                <div class="col"><span class="label-shipunit">Weight:</span> <span class="font-500 pl-3">{{ shipUnit.weight }} <span *ngIf="shipUnit.weight > 1">lbs</span> <span *ngIf="shipUnit.weight <= 1">lb</span></span></div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+        <ng-container *ngIf="!rma.shipunits.length">
+          <div class="col-36 value mt-2 text-error">
+            No packages have been added yet. Add at least one package to approve this return.
+          </div>
+        </ng-container>
+      </div>
+      <div class="row mt-5" *ngIf="freightCharges === 'VENDOR'">
+        <div class="col-18 label font-500">
+          Pickup Address:
+        </div>
+        <div class="col-18 label font-500">
+        Pickup Contact:
+        </div>
+        <div class="col-18 value mt-2 line-height-address">
+          <span *ngIf="rma.pickup.address.address || rma.pickup.address.city || rma.pickup.address.state || rma.pickup.address.zip">
+            <i *ngIf="rma.pickup.address.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+            <i *ngIf="rma.pickup.address.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+            <i *ngIf="rma.pickup.address.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+            <span>{{ rma.pickup.address.address }}</span><br/>
+            <span class="d-block" [innerHTML]="rma.pickup.address.notes | preserveNewLine"></span>
+            <span>{{ rma.pickup.address.city }},</span><span *ngIf="rma.pickup.address.city && rma.pickup.address.state"> {{ rma.pickup.address.state }}, {{ rma.pickup.address.zip }}</span><br/>
+            <span>{{ countriesService.getCountryByIso3(rma.pickup.address.country)?.countryName }}</span>
+            <div *ngIf="rma.pickup.days || rma.pickup.time" class="mt-2">
+              <span *ngIf="rma.pickup.days" class="row"><span class="col-12">Pickup Days:</span><span class="col-24 font-500">{{ rma.pickup.days}}</span></span>
+              <span *ngIf="rma.pickup.time" class="row"><span class="col-12">Pickup Hours:</span><span class="col-24 font-500">{{ rma.pickup.time}}</span></span>
+            </div>
+            <div *ngIf="rma.pickup.onpallet || rma.pickup.liftgaterequired || rma.pickup.havedock" class="mt-2">
+              <span *ngIf="rma.pickup.onpallet" class="row"><span class="col-36 font-500">Boxes on pallet/crate</span></span>
+              <span *ngIf="rma.pickup.liftgaterequired" class="row"><span class="col-36 font-500">Lift gate service required</span></span>
+              <span *ngIf="rma.pickup.havedock" class="row"><span class="col-36 font-500">Pickup location has dock</span></span>
+            </div>
+          </span>
+          <div *ngIf="!(rma.pickup.address.address && rma.pickup.address.city && rma.pickup.address.state && rma.pickup.address.zip)">
+            <span class="text-error">A valid pickup address is required to approve this return.</span>
+          </div>
+        </div>
+        <div class="col-18 value mt-2">
+          <ng-container *ngIf="rma.pickup.contact.name && rma.pickup.contact.email && rma.pickup.contact.phone">
+            <div class="row">
+              <div class="col-36">{{ rma.pickup.contact.name }}</div>
+              <div class="col-36">{{ rma.pickup.contact.email }}</div>
+              <div class="col-36">{{ rma.pickup.contact.phone }}</div>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="!rma.pickup.contact.name || !rma.pickup.contact.email || !rma.pickup.contact.phone">
+            <span class="text-error">A pickup contact is required to approve this return.</span>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <div class="container">
+      <div class="row">
+        <button [disabled]="loading" mat-flat-button (click)="cancel()" class="bg-primary-100 col">Cancel</button>
+        <button [disabled]="loading" mat-flat-button color="accent" class="col" (click)="approve()">Save</button>
+      </div>
+    </div>
+  </mat-dialog-actions>
+</div>

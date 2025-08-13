@@ -1,0 +1,110 @@
+<form [formGroup]="formGroup" class="pb-3">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select required formControlName="type">
+          <mat-option *ngFor="let type of ['customer', 'specifier', 'designer', 'purchaser']" [value]="type">{{ type | titlecase }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput #searchInput formControlName="custname" placeholder="Customer Name" (keyup.enter)="!searching ? searchForCustomers(searchResultsTpl, searchInput.value) : $event.preventDefault()" required>
+        <mat-icon *ngIf="!searching && !formGroup.get('custname').disabled" class="cursor-pointer text-primary" (click)="searchForCustomers(searchResultsTpl, searchInput.value)" matSuffix>search</mat-icon>
+        <mat-spinner *ngIf="searching" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+        <app-form-control-error [control]="formGroup.get('custname')" controlFriendlyName="Customer Name" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row" *ngIf="customer && customer.addressbook.length > 0">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Select Contact from Address Book</mat-label>
+        <mat-select #contactSelectRef (selectionChange)="populateContactForm($event)">
+          <mat-option class="d-none"></mat-option>
+          <mat-option *ngFor="let contact of customer.addressbook" [value]="contact">
+            <div class="row justify-content-between">
+              <div class="col-12 text-truncate">
+                <span *ngIf="contact.firstname || contact.lastname" class="d-flex align-items-center">
+                  <i [ngClass]="_computeIconClass(contact.type)" class="text pr-1">{{_computeIconString(contact.type)}}</i>
+                  {{ contact.firstname | titlecase }} {{ contact.lastname | titlecase }}
+                </span>
+              </div>
+              <div class="col-16 text-truncate">
+                <span *ngIf="contact.email.length" class="d-flex align-items-center">
+                  <i class="material-icons pr-1">email</i>
+                  {{ contact.email[0].value }}
+                </span>
+              </div>
+              <div class="col-8 text-truncate">
+                <span *ngIf="contact.phone.length" class="d-flex align-items-center justify-content-end">
+                  <i class="material-icons pr-1">phone</i>
+                  {{ contact.phone[0].value }}
+                </span>
+              </div>
+            </div>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row" formGroupName="contact">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput #searchInput formControlName="name" placeholder="Name">
+        <app-form-control-error [control]="formGroup.get('contact').get('name')" controlFriendlyName="Name" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row" formGroupName="contact">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput #searchInput formControlName="email" placeholder="Email">
+        <app-form-control-error [control]="formGroup.get('contact').get('email')" controlFriendlyName="Email" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <app-phone-input formControlName="phone" label="Phone"  class="w-100" (countryChange)="onCountryChange($event)"></app-phone-input>
+    </div>
+  </div>
+</form>
+
+<ng-template #searchResultsTpl>
+  <div class="container px-0" *ngIf="searchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="searchResults">
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name </th>
+        <td mat-cell *matCellDef="let customer"> {{customer.custname}} </td>
+      </ng-container>
+      <ng-container matColumnDef="custno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. # </th>
+        <td mat-cell *matCellDef="let customer"> {{customer._id}} </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City </th>
+        <td mat-cell *matCellDef="let customer"> {{customer.billing.city}} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State </th>
+        <td mat-cell *matCellDef="let customer"> {{customer.billing.state}} </td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country </th>
+        <td mat-cell *matCellDef="let customer"> {{customer.billing.country}} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['custname', 'custno', 'city', 'state', 'country']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['custname', 'custno', 'city', 'state', 'country']; let customerIndex=index" (click)="selectNewCustomer(searchResults[customerIndex])"></tr>
+    </table>
+  </div>
+</ng-template>

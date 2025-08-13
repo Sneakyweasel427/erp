@@ -1,0 +1,27 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.ghost-placeholder {
+  &.inline {
+    .line-placeholder {
+      margin-left: 5px;
+      width: 100%;
+      vertical-align: middle;
+    }
+  }
+}
+
+.address-tooltip {
+  .icon-pin {
+    font-size: 18px;
+    color: mat.get-color-from-palette($green-palette, 500);
+  }
+}
+.mat-column-terms,
+.mat-column-laststatement {
+  max-width: 150px;
+}
+.mat-column-outstandingbalance {
+  max-width: 180px;
+}
+

@@ -1,0 +1,65 @@
+<form [formGroup]="formGroup">
+  <mat-form-field class="w-100">
+    <mat-label>Credit card</mat-label>
+    <mat-select #optionSelect formControlName="option">
+      <mat-option *ngIf="options.includes(NO_CREDIT_CARD)" [value]="NO_CREDIT_CARD">No Credit Card</mat-option>
+      <mat-option *ngIf="options.includes(EXISTING_CREDIT_CARD)" [value]="EXISTING_CREDIT_CARD">Add from Customer</mat-option>
+      <mat-option *ngIf="options.includes(NEW_CREDIT_CARD)" [value]="NEW_CREDIT_CARD">New Credit Card</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div *ngIf="optionSelect.value === EXISTING_CREDIT_CARD">
+    <ng-container *ngIf="!creditCards || creditCards.length === 0">
+      <p class="text-accent font-weight-bold my-5">No credit cards available</p>
+    </ng-container>
+
+    <mat-list *ngIf="creditCards.length > 0">
+      <mat-list-item *ngFor="let cc of creditCards" lines="3" (click)="formGroup.get('existingCreditCardId').setValue(cc.id)" class="credit-card-item cursor-pointer">
+        <mat-icon mat-list-icon color="accent">{{ formGroup.get('existingCreditCardId').value === cc.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+        <div class="d-flex w-100">
+          <div class="mx-3 flex-grow-1 w-25">
+            <span class="d-block label">Card Type</span>
+            <span class="d-block">{{ cc.creditCard.type | titlecase }}</span>
+          </div>
+          <div class="mx-3 flex-grow-1 w-25">
+            <span class="d-block label">Holder Name</span>
+            <span class="d-block">{{ cc.creditCard.holderName }}</span>
+          </div>
+          <div class="mx-3 flex-grow-1 w-25">
+            <span class="d-block label">Card Number</span>
+            <span class="d-block">{{ cc.creditCard.number }}</span>
+          </div>
+          <div class="mx-3 flex-grow-1 w-25">
+            <span class="d-block label">Expiration</span>
+            <span class="d-block">{{ cc.creditCard.expiration.month }} / {{ cc.creditCard.expiration.year }}</span>
+          </div>
+        </div>
+      </mat-list-item>
+    </mat-list>
+  </div>
+
+  <div *ngIf="optionSelect.value === NEW_CREDIT_CARD">
+    <ng-container *ngIf="!newCreditCard">
+      <p class="text-accent font-weight-bold my-5">No credit card has been added</p>
+    </ng-container>
+
+    <mat-list *ngIf="newCreditCard">
+      <mat-list-item class="credit-card-item">
+        <div class="d-flex w-100">
+          <div class="mx-3 flex-grow-1">
+            <span class="d-block label">Holder Name</span>
+            <span class="d-block">{{ newCreditCard.creditCard.holderName }}</span>
+          </div>
+          <div class="mx-3 flex-grow-1">
+            <span class="d-block label">Card Number</span>
+            <span class="d-block">{{ newCreditCard.creditCard.number }}</span>
+          </div>
+          <div class="mx-3 flex-grow-1">
+            <span class="d-block label">Expiration</span>
+            <span class="d-block">{{ newCreditCard.creditCard.expiration.month }} / {{ newCreditCard.creditCard.expiration.year }}</span>
+          </div>
+        </div>
+      </mat-list-item>
+    </mat-list>
+  </div>
+</form>

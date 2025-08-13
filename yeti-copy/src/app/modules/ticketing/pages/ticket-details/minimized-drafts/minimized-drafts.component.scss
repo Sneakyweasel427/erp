@@ -1,0 +1,27 @@
+.minimized-activities-wrapper{
+  position:fixed;
+  bottom:0;
+  left: 0;
+  right:0;
+  background-color: rgba(0,0,0,.3);
+  z-index: 1000;
+  overflow-x: auto;
+  direction: rtl;
+
+  mat-card {
+    width:431px;
+    min-width: 431px;
+    margin-left: 20px;
+    direction: ltr;
+   
+    mat-card-content {
+      padding: 17px 20px !important;
+    }
+    
+    .rounded-circle {
+      padding: 6px;
+    }
+
+  }
+}
+

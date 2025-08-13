@@ -1,0 +1,82 @@
+@use '@angular/material' as mat;
+@import "../../../../../assets/style/material/variables";
+.show-email {
+  display: none;
+}
+
+.plus {
+  margin-left: -15px;
+}
+
+.text-red {
+  color: mat.get-color-from-palette($pink-palette, A200);
+}
+
+.chip-container {
+  display: block;
+  margin: auto 40px auto auto;
+
+  .chip-label-2 {
+    display: inline-block;
+
+    .chip-label {
+      display: inline-block;
+      padding: 0 15px;
+      line-height: 24px;
+      border-radius: 8px;
+      background-color: #EC4F82;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-size: 12px;
+      font-weight: 400;
+      color: $white;
+    }
+  }
+}
+
+.margin-bottom-panel {
+  margin-bottom: 5px;
+}
+
+@media (max-width: 1100px) {
+  .block-col {
+    display: block;
+  }
+  .show-email {
+    display: unset !important;
+  }
+  .hide-col {
+    display: none;
+  }
+}
+
+.commission-margin {
+  margin-right: 100px;
+}
+
+@media (max-width: 1200px) {
+  .align-icon-center {
+    margin-left: 25px;;
+  }
+  .min-width-button-table {
+    min-width: 85px;
+  }
+  .plus {
+    display: none;
+  }
+  .commission-margin {
+    margin-right: 80px;
+  }
+}
+
+@media (max-width: 956px) {
+  .commission-margin {
+    margin-right: 60px;
+  }
+}
+
+.readonly-container {
+  .readonly {
+    display: none !important;
+  }
+}

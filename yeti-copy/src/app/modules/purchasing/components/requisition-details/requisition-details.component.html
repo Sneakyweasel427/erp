@@ -1,0 +1,233 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-requisition-loading-skeleton *ngIf="loading"></app-requisition-loading-skeleton>
+    <mat-card *ngIf="requisition && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{requisition._id}}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="customer-status" *ngIf="this.requisition.status">
+            <mat-label class="m-auto">
+              <app-requisition-status-icon [requisition]="requisition" class="mr-2"></app-requisition-status-icon>
+              <span class="text-primary align-middle">{{ this.requisition.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button (click)="$event.stopPropagation();approveRequisition()"
+                  *ngIf="authService.isAllowed('requisitions.properties.status.update') && requisition.status!=='APPROVED' && requisition.status!=='CONVERTED' && requisition.status!=='CANCELED'"
+                  mat-icon-button matTooltip="Approve Requisition"><i
+            class="text-primary material-icons">check_circle</i></button>
+          <button (click)="$event.stopPropagation();transformInPurchaseOrder()"
+                  *ngIf="authService.isAllowed('requisitions.properties.status.update')  && requisition.status ==='APPROVED'&& requisition.status!=='CONVERTED' && requisition.status!=='CANCELED'"
+                  mat-icon-button matTooltip="Convert Requisition to Purchase Order"><i class="text-primary material-icons">send</i></button>
+          <button (click)="$event.stopPropagation();cancelRequisition()"
+                  *ngIf="authService.isAllowed('requisitions.properties.status.update')  && requisition.status!=='CANCELED'&& requisition.status!=='CONVERTED' && requisition.status!=='CANCELED'"
+                  mat-icon-button matTooltip="Cancel Requisition"><i class="text-primary material-icons">cancel</i>
+          </button>
+        </div>
+        <div class="row-actions">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="requisitions" [identifier]="requisition._id" [printTemplates]="printTemplates" [documentStatus]="requisition.status"></app-print-button>
+        </div>
+        <div *ngIf="requisition.status!=='CONVERTED' && requisition.status!=='CANCELED'" class="edit-space row-actions">
+          <button *ngIf="authService.isAllowed('requisitions.methods.update')" matTooltip="Edit"
+                  mat-icon-button (click)="$event.stopPropagation();openRequisitionEditModal()"
+                  class="action text-primary edit cursor-pointer"><i class="material-icons">edit</i></button>
+        </div>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label d-flex pr-0 pl-0">
+                      <i class="icon-info text-primary-700 cursor-pointer"></i>Requisition Date:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      {{requisition.reqtime * 1000 | date: 'MM/dd/yyy'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Requested By:
+                    </div>
+                    <div class="col-sm value">
+                      {{requisition.reqby ? requisition.reqby : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{showMidColumn ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Receive To:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{requisition.receiveto ? requisition.receiveto : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Bill To:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{requisition.billto ? requisition.billto : 'N/A'}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper ">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0"  *ifAllowed="['requisitions.properties.comments.read']">
+                  <div class="col-36 label px-0">
+                    <i class="material-icons">textsms</i>Comments:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                    {{ requisition.comments ? requisition.comments : 'N/A' }}
+                  </div>
+                </div>
+                <div class="row item mr-0 ml-0"  *ifAllowed="['requisitions.properties.description.read']">
+                  <div class="col-36 label px-0 margin-icon-left">Description:</div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                    {{ requisition.description ? requisition.description : 'N/A' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item ml-0 mr-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Last Maintained:</div>
+                    <div class="col-sm value text-align-right">
+                        <span class="line-height-address"
+                              *ngIf="requisition.audtuser || requisition.audttime">{{requisition.audtuser}}
+                          <br/><span>on {{requisition.audttime * 1000 | date: 'MM/dd/yyy'}}</span></span>
+                      <span *ngIf="!requisition.audtuser && !requisition.audttime">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label  pr-0 pl-0">
+                      <i class="material-icons">monetization_on</i>Item Net:
+                    </div>
+                    <div class="col-sm margin-icon-left value text-align-right">
+                      {{requisition.itemtotal | currency }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0" *ifAllowed="['requisitions.properties.comments.read']">
+                <div class="col-36 label px-0">
+                  <i class="material-icons">textsms</i>Comments:
+                </div>
+                <div class="mw-100 margin-icon-left p-0 text-black value multi-line line-height-address">
+                  {{ requisition.comments ? requisition.comments : 'N/A' }}
+                </div>
+              </div>
+              <div class="row item mr-0 ml-0"  *ifAllowed="['requisitions.properties.description.read']">
+                <div class="col-36 label px-0 margin-icon-left">Description:</div>
+                <div class="mw-100 margin-icon-left p-0 text-black multi-line value line-height-address">
+                  {{ requisition.description ? requisition.description : 'N/A' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+
+    </mat-card>
+
+    <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+      <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+        <mat-panel-title class="align-self-center">
+          <div>
+            <span class="panel-title d-block">Items</span>
+            <span class="panel-subtitle d-block text-primary-A100">View and edit items on requisition</span>
+          </div>
+        </mat-panel-title>
+        <mat-panel-description class="mr-0"
+                               *ngIf="authService.isAllowed('requisitions.properties.items.update') || authService.isAllowed('requisitions.properties.items.create')">
+          <button mat-icon-button matTooltip="Edit" class="d-inline-block"
+                  (click)="$event.stopPropagation();openRequisitionEditItems()">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+          <table class="items-table">
+            <thead class="row-bz-bottom row-border-top">
+            <tr class="mat-header-row">
+              <th class="mat-header-cell"></th>
+              <th class="mat-header-cell">Product</th>
+              <th class="mat-header-cell">Qty.</th>
+              <th class="mat-header-cell">Loc.</th>
+              <th class="mat-header-cell">Vendor</th>
+              <th class="mat-header-cell">Unit Cost</th>
+              <th class="mat-header-cell text-right pr-3">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <ng-container *ngFor="let item of requisition.items; let isLast = last">
+              <tr class="row-border-top">
+                <td class="mat-cell text-center">
+                  <img width="80" height="50" [item]="item.itemno">
+                </td>
+                <td class="mat-cell">
+                  <div>
+                    <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+                    <span>{{ item.description }}</span><br/>
+                    <div *ngIf="item.comments" class="mt-3 d-flex">
+                      <mat-icon class="text-primary-700">comment</mat-icon>
+                      <div class="ml-2">{{item.comments}}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="mat-cell">
+                  <span>{{item.qtyorder}}</span>
+                </td>
+                <td class="mat-cell">
+                  <span>{{item.location}}</span>
+                </td>
+                <td class="mat-cell">
+                  <span>{{item.vendno}}</span>
+                </td>
+                <td class="mat-cell">
+                  <span>{{item.unitcost | currency }}</span>
+                </td>
+                <td class="mat-cell text-right pr-3">
+                  <span>{{item.itemnet | currency }}</span>
+                </td>
+              </tr>
+            </ng-container>
+            </tbody>
+          </table>
+
+          <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+            <div *ngIf="requisition.items.length>=1" class="row-border-bottom"></div>
+            <div class="row m-0 p-0">
+              <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+              <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  px-0 mt-3">
+                <div class="row item mr-0 ml-0 mb-1">
+                  <div class="col-sm label pr-0 pl-0 text-accent-950 font-700 value text-capitalize">
+                    Requisition Net:
+                  </div>
+                  <div class="col-sm value  text-accent-950 font-700  text-right sm-icon pr-3">{{ requisition.reqnet | currency }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </mat-expansion-panel>
+  </div>
+</div>

@@ -1,0 +1,99 @@
+<form [formGroup]="formGroup">
+    <div class="pt-3 pb-3">
+        <h4>Basic Information</h4>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="description" placeholder="Description">
+                <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Country</mat-label>
+                <mat-select formControlName="country" (selectionChange)="clearStateInput()">
+                    <mat-option *ngFor="let country of countries" [value]="country.iso3">{{ country.countryName }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field *ngIf="selectedCountry?.states" class="w-100">
+                <mat-label>State</mat-label>
+                <mat-select formControlName="state">
+                    <mat-option *ngFor="let state of (selectedCountry.states || [])" [value]="state.code">{{ state.code }}
+                    </mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('state')" controlFriendlyName="State" matSuffix></app-form-control-error>
+            </mat-form-field>
+            
+            <mat-form-field *ngIf="!selectedCountry?.states" class="w-100">
+                <mat-label>State</mat-label>
+                <input matInput formControlName="state"/>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Zipcodes</mat-label>
+                <textarea matInput formControlName="zipinput" rows="5" cdkTextareaAutosize></textarea>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="commission" placeholder="Commission">
+                <mat-icon matSuffix>percent</mat-icon>
+                <app-form-control-error [control]="formGroup.get('commission')" controlFriendlyName="Commission" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="target" placeholder="Target">
+                <mat-icon matSuffix>attach_money</mat-icon>
+                <app-form-control-error [control]="formGroup.get('target')" controlFriendlyName="Target" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <mat-label>Rep. Code</mat-label>
+                <mat-select formControlName="repcode">
+                    <mat-option *ngFor="let rep of salesReps" [value]="rep._id">{{ rep._id }}</mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('repcode')" controlFriendlyName="Rep. Code" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <mat-label>Subrep. Code</mat-label>
+                <mat-select formControlName="subrepcode">
+                    <mat-option [value]="''">-- No Subrep Code --</mat-option>
+                    <mat-option *ngFor="let rep of salesReps" [value]="rep._id">{{ rep._id }}</mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('subrepcode')" controlFriendlyName="Subrep. Code" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Customer Groups</mat-label>
+                <app-input-chips formControlName="groups">
+                    <mat-option *ngFor="let group of customerGroups" [value]="group._id">{{ group.description }}</mat-option>
+                </app-input-chips>
+            </mat-form-field>
+        </div>
+    </div>
+</form>

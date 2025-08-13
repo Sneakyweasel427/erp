@@ -1,0 +1,14 @@
+@import "src/assets/style/material/variables";
+
+mat-cell,
+mat-header-cell {
+  &.mat-column-status {
+    max-width: 80px;
+    .status-icon {
+      line-height: 1;
+    }
+  }
+  &.mat-column-rmano  {
+    max-width: 180px;
+  }
+}

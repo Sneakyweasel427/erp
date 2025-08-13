@@ -1,0 +1,199 @@
+<div *ngIf="isReady">
+  <app-collection [collection]="shippingCollection"
+                  [searchControl]="searchControl"
+                  [limit]="30"
+                  (request)="onRequest(); updateTabs(filtersComp.getQuery(), shippingCollection.getSearch()); setTableColumns(); addExtraFilter()"
+                  (response)="onResponse()"
+                  (errors)="onErrors()">
+        <div class="tabs-container">
+          <div class="tabs-row d-flex">
+            <app-collection-tabs [tabs]="tabs" (change)="onTabChange($event)"></app-collection-tabs>
+          </div>
+        </div>
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+      </div>
+    </div>
+    <app-collection-results matSort>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let item" class="justify-content-center">
+          <app-shipping-status-icon [shipment]="item"></app-shipping-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="id">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <ng-container *ngIf="tableColumns === orderTableColumns">
+            <span mat-sort-header="_id" arrowPosition="after" class="stack">Ord. No.</span>
+            <span mat-sort-header="ponumber" arrowPosition="after" class="stack">PO No.</span>
+          </ng-container>
+          <ng-container *ngIf="tableColumns === shipmentTableColumns">
+            <span mat-sort-header="_id" arrowPosition="after" class="stack">Ship. No.</span>
+            <span mat-sort-header="ordno" arrowPosition="after" class="stack">Ord. No.</span>
+          </ng-container>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <ng-container *ngIf="tableColumns === orderTableColumns">
+              <div class="text-truncate">
+                <a *ngIf="authService.isAllowed('orders.methods.read')" [routerLink]="['/', 'sales', 'orders', item._id]" (click)="$event.stopPropagation(); $event.preventDefault()">{{ item._id }}</a>
+                <span *ngIf="!authService.isAllowed('orders.methods.read')">{{ item._id }}</span>
+              </div>
+              <div class="text-truncate">{{ item.ponumber ? item.ponumber : 'N/A' }}</div>
+            </ng-container>
+            <ng-container *ngIf="tableColumns === shipmentTableColumns">
+              <div class="text-truncate">{{ item._id }}</div>
+              <div class="text-truncate">
+                <a *ngIf="item.ordno && authService.isAllowed('orders.methods.read')" [routerLink]="['/', 'sales', 'orders', item.ordno]" (click)="$event.stopPropagation(); $event.preventDefault()">{{ item.ordno }}</a>
+                <span *ngIf="!item.ordno || !authService.isAllowed('orders.methods.read')">{{ item.ordno ? item.ordno : 'N/A' }}</span>
+              </div>
+            </ng-container>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="customer">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="custno" arrowPosition="after" class="stack">Customer No.</span>
+          <span mat-sort-header="custname" arrowPosition="after" class="stack">Customer Name</span>
+          <span mat-sort-header="idgrp" arrowPosition="after" class="stack">Group</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">
+              <a *ngIf="item.custno && authService.isAllowed('customers.methods.read')" [routerLink]="['/', 'customers', 'customers', item.custno]" (click)="$event.stopPropagation(); $event.preventDefault()">{{ item.custno }}</a>
+              <span *ngIf="!item.custno || !authService.isAllowed('customers.methods.read')">{{ item.custno ? item.custno : 'N/A' }}</span>
+            </div>
+            <div class="text-truncate">{{ item.custname ? item.custname : 'N/A' }}</div>
+            <div class="text-truncate">{{ item.idgrp ? item.idgrp : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="orderdate">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <ng-container *ngIf="tableColumns === orderTableColumns">
+            <span mat-sort-header="ordtime" arrowPosition="after" class="stack">Order Date</span>
+            <span mat-sort-header="tracking.user" arrowPosition="after" class="stack">Taken By</span>
+          </ng-container>
+          <ng-container *ngIf="tableColumns === shipmentTableColumns">
+            <span mat-sort-header="ordtime" arrowPosition="after" class="stack">Order Date</span>
+            <span mat-sort-header="audtuser" arrowPosition="after" class="stack">Taken By</span>
+          </ng-container>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.ordtime * 1000 | date: 'MM/dd/yyyy'}}</div>
+            <div class="text-truncate">{{ tableColumns === orderTableColumns ? item.tracking?.user : item.audtuser }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="value">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span *ngIf="tableColumns === orderTableColumns" mat-sort-header="backordtotal" arrowPosition="after" class="stack">B/O Value</span>
+          <span *ngIf="tableColumns === shipmentTableColumns" mat-sort-header="shiptotal" arrowPosition="after" class="stack">Shipment Value</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div *ngIf="tableColumns === orderTableColumns" class="text-truncate">{{item.backordtotal | currency}}</div>
+            <div *ngIf="tableColumns === shipmentTableColumns" class="text-truncate">{{item.shiptotal | currency}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="terms">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="terms" arrowPosition="after">Terms</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.terms}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="reference">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="reference" arrowPosition="after">Reference</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.reference ? item.reference : 'N/A'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container  matColumnDef="bol">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="bol.bolnumber" arrowPosition="after">Bol No.</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.bol?.bolnumber ? item.bol.bolnumber : 'N/A'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="shipping">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="type" arrowPosition="after" class="stack">Ship Via</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <ng-container *ngIf="tableColumns === orderTableColumns">
+              <div class="text-truncate">{{ item.shipping?.shipvia ? item.shipping?.shipvia : 'N/A' }}</div>
+            </ng-container>
+            <ng-container *ngIf="tableColumns === shipmentTableColumns">
+              <div class="text-truncate">{{ item.shipvia ? item.shipvia : 'N/A' }}</div>
+            </ng-container>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="expshiptime">
+        <mat-header-cell *matHeaderCellDef class="">
+          <span mat-sort-header="expshiptime" arrowPosition="after">Exp. Ship Date</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item" class="justify-content-center">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.expshiptime * 1000 | date: 'MM/dd/yyyy'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="statdate">
+        <mat-header-cell *matHeaderCellDef class="">
+          <span mat-sort-header="statdate" arrowPosition="after">Record Date</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item" class="justify-content-center">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.statdate * 1000 | date: 'MM/dd/yyyy'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(item)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+                <ng-container *ngIf="tableColumns === orderTableColumns">
+                  <app-print-button *ngIf="orderPrintTemplates && orderPrintTemplates.length" resource="orders" [identifier]="item._id" [printTemplates]="orderPrintTemplates" [documentStatus]="item.status"></app-print-button>
+                </ng-container>
+                <ng-container *ngIf="tableColumns === shipmentTableColumns">
+                  <app-print-button *ngIf="shipmentPrintTemplates && shipmentPrintTemplates.length" resource="shipments" [identifier]="item._id" [printTemplates]="shipmentPrintTemplates" [documentStatus]="item.status"></app-print-button>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container>
+        <mat-header-row *matHeaderRowDef="tableColumns" class="three-levels-header"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+                 (click)="goToDetails($event, entity)" appScrollTo></mat-row>
+      </ng-container>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]"
+                              class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>
+

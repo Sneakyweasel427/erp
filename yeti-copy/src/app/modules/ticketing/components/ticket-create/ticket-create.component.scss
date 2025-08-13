@@ -1,0 +1,74 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "src/assets/style/material/variables";
+
+.mat-card-header {
+  padding: 18px;
+
+  .edit {
+    font-size: 18px;
+    margin-right: 5px;
+  }
+}
+
+.mat-card-title {
+  margin-bottom: 0px !important;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.mat-divider {
+  padding: 15px 20px;
+  margin-top: 15px;
+  position: relative;
+}
+
+.add-item-link {
+  font-size: 13px;
+
+  .mat-icon {
+    font-size: 18px;
+    position: relative;
+    top: 4px;
+  }
+}
+
+.remove-item-button {
+  .mat-icon {
+    font-size: 18px;
+    position: relative;
+    top: 22px;
+  }
+}
+
+.location-validated-message {
+  color: map.get($grey-palette, A200);
+  font-size: 13px;
+}
+:host ::ng-deep div.ng-dirty.ng-invalid {
+
+  mat-form-field.ng-dirty {
+    
+    mat-select  .mat-select-arrow {
+      color:  map.get($red-palette, A700) !important;
+    }
+    .mat-form-field-underline,
+    .mat-form-field-ripple.mat-form-field-ripple {
+      background-color:  map.get($red-palette, A700) !important;
+    }
+
+    .mat-input-element {
+      caret-color: map.get($red-palette, A700);
+      color: map.get($red-palette, A700);
+    }
+    .mat-form-field-flex {
+      background: map.get($red-palette, 50) !important; 
+    }
+    .mat-form-field-suffix {
+      .warning {
+        color: map.get($red-palette, 500);
+        cursor: pointer;
+      }
+    }
+  } 
+}

@@ -1,0 +1,86 @@
+<div *ngIf="pageReady" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pt-4 pb-0">
+  <app-collection [collection]="collection" [limit]="30" [searchControl]="searchComponent" (request)="updatePageTitle()">
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container matColumnDef="projectno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="projectno" arrowPosition="after" class="stack">Project No.</span>
+          <span mat-sort-header="projectname" arrowPosition="after">Name </span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item._id}}</div>
+            <div  class="text-truncate"><strong>{{item.name}}</strong></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="participants">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="participants">Participants</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="d-flex align-items-center">
+              <div>
+                <div *ngFor="let participant of item.participants.slice(0,2)" class="d-flex participant-type">
+                  <div class="text-truncate pr-20 text-capitalize">{{participant.type}}</div>
+                  <div class="text-truncate"><strong>{{participant.custno}}</strong></div>
+                </div>
+                <span *ngIf="item.participants.length>2" class="fs-12 lh-14 text text-primary-750">(+{{item.participants.length-2}} more)</span>
+              </div>
+              <button *ngIf="item.participants.length" mat-icon-button matTooltip="Preview project participants" class="text-grey-1000 mr-10 ml-20" (click)="$event.stopPropagation(); showParticipantsPreviewModal(item)">
+                <mat-icon>info</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="projecttype">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="projecttype" arrowPosition="after" class="stack">Project Type</span>
+          <span mat-sort-header="projectlocation" arrowPosition="after">Location</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.description.projecttype.description}}</div>
+            <div  class="text-truncate">{{item.description.usage}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+  
+      <ng-container matColumnDef="createdon">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="createdon">Created on</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ item.createdon !== 0 ? (item.createdon *1000 | date: 'MM/dd/yy' | notAvailableInfo) : 'N/A'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+  
+      <ng-container matColumnDef="lastmaintained">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="lastmaintained">Last Maintained</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.audtuser}}</div>
+            <div  class="text-truncate">on {{ item.audttime !== 0 ? (item.audttime *1000 | date: 'MM/dd/yy' | notAvailableInfo): 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Preview project items"  class="text-grey-1000" (click)="$event.stopPropagation(); showItemsPreviewModal(item)">
+                  <mat-icon>remove_red_eye</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>

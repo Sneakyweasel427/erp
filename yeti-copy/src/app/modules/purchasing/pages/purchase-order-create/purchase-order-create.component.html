@@ -1,0 +1,115 @@
+<ng-container *ngIf="loading">
+    <div class="container px-0">
+        <app-po-create-loading-skeleton></app-po-create-loading-skeleton>
+    </div>
+</ng-container>
+
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+    <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div *ngIf="!loading && !saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-stepper #stepper linear>
+        <app-step [stepControl]="formVendor" label="Vendor Information" icon="villa">
+            <div class="row">
+                <div class="col" [formGroup]="formVendor">
+                    <mat-form-field class="w-100">
+                        <input type="text" formControlName="vendname" matInput #searchInput placeholder="Vendor Name" required
+                                (keyup.enter)="searchForVendor(vendorsList, searchInput.value)">
+                        <mat-icon *ngIf="!formVendor.get('vendno').value && !searchingVendors" matSuffix class="cursor-pointer" 
+                                (click)="$event.stopPropagation(); searchForVendor(vendorsList, searchInput.value)">search</mat-icon>
+                        <mat-icon *ngIf="formVendor.get('vendno').value && !searchingVendors" matSuffix class="cursor-pointer" 
+                                (click)="$event.stopPropagation(); clearVendor()">close</mat-icon>
+                        <mat-spinner *ngIf="searchingVendors" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+                        <app-form-control-error *ngIf="!searchingVendors" [control]="formVendor.get('vendname')" controlFriendlyName="Selected Vendor" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                </div>
+            </div>
+            <app-po-vendor-form [formGroup]="formVendor" [countries]="countries" [addressBook]="vendor?.addressbook"></app-po-vendor-form>
+                                                 
+            <footer>
+                <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formVendor }"></ng-container>
+            </footer>
+        </app-step>
+
+        <app-step [stepControl]="formBilling" label="Billing Info" icon="receipt">
+            <app-po-billing-form [formGroup]="formBilling" [countries]="countries" [locations]="locations"></app-po-billing-form>            
+            
+            <footer>
+                <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formBilling }"></ng-container>
+            </footer>
+        </app-step>
+
+        <app-step [stepControl]="formShipping" label="Shipping Info" icon="local_shipping">
+            <app-po-shipping-form [formGroup]="formShipping" [countries]="countries" [locations]="locations"></app-po-shipping-form>
+                                                 
+            <footer>
+                <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formShipping }"></ng-container>
+            </footer>
+        </app-step>
+
+        <app-step [stepControl]="formSettings" label="Settings" icon="settings">
+            <app-po-settings-form [formGroup]="formSettings" [paymentTerms]="paymentTerms" [tags]="tags"></app-po-settings-form>
+                                                 
+            <footer>
+                <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formSettings }"></ng-container>
+            </footer>
+        </app-step>
+
+        <app-step [stepControl]="formItems" label="Items" icon="shopping_cart">
+            <app-po-items-form [formGroup]="formItems" [purchaseOrder]="purchaseOrder" [locations]="locations"></app-po-items-form>
+                                                 
+            <footer>
+                <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formItems, isLast: true }"></ng-container>
+            </footer>
+        </app-step>
+
+        <ng-template #stepButtons let-form="form" let-isLast="isLast">
+            <div class="row">
+                <div class="col-9">
+                    <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancel()">Cancel</button>
+                </div>
+                <div class="col-9 offset-9" *ngIf="stepper.selectedIndex > 0">
+                    <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+                </div>
+                <div class="col-9" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+                    <button *ngIf="!isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" cdkStepperNext (click)="form.markAllAsTouched()" [disabled]="form.disabled">Continue</button>
+                    <button *ngIf="isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" (click)="save()">Create</button>
+                </div>
+            </div>
+        </ng-template>
+    </app-stepper>
+</div>
+
+<ng-template #vendorsList>
+    <mat-spinner *ngIf="!vendorSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+    <div class="container px-0" *ngIf="vendorSearchResults">
+        <table mat-table class="small-table-row details-panel-table" [dataSource]="vendorSearchResults">
+            <ng-container matColumnDef="vendname">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Vendor Name </th>
+                <td mat-cell *matCellDef="let entity"> {{ entity.vendname }} </td>
+            </ng-container>
+            <ng-container matColumnDef="vendno">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Vend. # </th>
+                <td mat-cell *matCellDef="let entity"> {{ entity._id }} </td>
+            </ng-container>
+            <ng-container matColumnDef="city">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City </th>
+                <td mat-cell *matCellDef="let entity"> {{ entity.address.city }} </td>
+            </ng-container>
+            <ng-container matColumnDef="state">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State </th>
+                <td mat-cell *matCellDef="let entity"> {{ entity.address.state }} </td>
+            </ng-container>
+            <ng-container matColumnDef="country">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country </th>
+                <td mat-cell *matCellDef="let entity"> {{ entity.address.country }} </td>
+            </ng-container>
+            <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell" colspan="5">No matching records were found</td>
+            </tr>
+            <tr mat-header-row *matHeaderRowDef="['vendname', 'vendno', 'city', 'state', 'country']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['vendname', 'vendno', 'city', 'state', 'country']; let vendIndex=index" (click)="selectVendor(vendorSearchResults[vendIndex])"></tr>
+        </table>
+    </div>
+</ng-template>

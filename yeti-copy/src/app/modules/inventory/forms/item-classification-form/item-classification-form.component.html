@@ -1,0 +1,71 @@
+<form [formGroup]="formGroup">
+  <div class="container px-4">
+    <div class="mt-3 mb-3">
+      <h4>{{type}} Classification</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Keywords</mat-label>
+          <app-input-chips formControlName="keywords">
+          </app-input-chips>
+          <app-form-control-error [control]="formGroup.get('keywords')" controlFriendlyName="Keywords" matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div formGroupName="class">
+      <div class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Category</mat-label>
+            <mat-select formControlName="category" required (selectionChange)="onCategoryChange($event.value)">
+              <ng-conatiner *ngIf="type !== 'Component'">
+                <ng-container *ngFor="let parentCategory of groupedCategories">
+                  <mat-optgroup *ngIf="parentCategory.children.length" [label]="parentCategory.name" [disabled]="!parentCategory.allowed">
+                    <mat-option *ngFor="let category of parentCategory.children" [value]="category._id">
+                      {{category.name}}
+                    </mat-option>
+                  </mat-optgroup>
+                  <mat-option *ngIf="!parentCategory.children.length" [value]="parentCategory._id">{{ parentCategory.name }}</mat-option>
+                </ng-container>
+              </ng-conatiner>
+              <ng-conatiner *ngIf="type === 'Component'">
+                <mat-option *ngFor="let category of categories" [value]="category._id">
+                  {{category.name}}
+                </mat-option>
+              </ng-conatiner>
+            </mat-select>
+            <app-form-control-error [control]="formGroup.get('class.category')" controlFriendlyName="Selected Category" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Collections</mat-label>
+            <app-input-chips formControlName="collection">
+              <mat-option *ngFor="let collection of collections" [value]="collection._id.toString()">{{ collection.name }}
+              </mat-option>
+            </app-input-chips>
+            <app-form-control-error [control]="formGroup.get('class.collection')" controlFriendlyName="Selected Collections" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Navigation</mat-label>
+            <app-input-chips formControlName="navigation">
+              <mat-option *ngFor="let category of categories" [value]="category._id.toString()">{{ category.name }}
+              </mat-option>
+            </app-input-chips>
+            <app-form-control-error [control]="formGroup.get('class.navigation')" controlFriendlyName="Navigation" matSuffix>
+            </app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>

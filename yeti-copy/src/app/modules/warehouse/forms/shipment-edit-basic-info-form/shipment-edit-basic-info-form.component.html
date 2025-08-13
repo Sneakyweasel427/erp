@@ -1,0 +1,153 @@
+<form [formGroup]="formGroup">
+  <div formGroupName="shipto">
+    <div class="">
+      <h4>Ship To</h4>
+    </div>
+    <div class="row">
+      <app-form-address [formGroup]="formGroup.get('shipto')" [countries]="countries" class="col-36"></app-form-address>
+    </div>
+  </div>
+  <div formGroupName="shipcontact">
+    <div class="mt-5">
+      <h4>Shipping Contact</h4>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <mat-form-field class="w-100">
+          <mat-label>Name</mat-label>
+          <input matInput required formControlName="name">
+          <app-form-control-error [control]="formGroup.get('shipcontact.name')" controlFriendlyName="Contact Name" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <mat-form-field class="w-100">
+          <mat-label>Email</mat-label>
+          <input matInput required formControlName="email">
+          <app-form-control-error [control]="formGroup.get('shipcontact.email')" controlFriendlyName="Contact Email" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-12">
+        <mat-form-field class="w-100">
+          <mat-label>Phone</mat-label>
+          <input matInput required formControlName="phone">
+          <app-form-control-error [control]="formGroup.get('shipcontact.phone')" controlFriendlyName="Contact Phone" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <h4>Shipping</h4>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>PO Number</mat-label>
+        <input matInput formControlName="ponumber">
+        <app-form-control-error [control]="formGroup.get('ponumber')" controlFriendlyName="PO Number" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>Exp. Ship Date</mat-label>
+        <input matInput
+               [matDatepicker]="datePicker"
+               [value]="formGroup.get('expshiptime').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('expshiptime', $event.value)"
+               (focus)="datePicker.open()">
+        <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('expshiptime')" controlFriendlyName="Exp. Ship Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>Shipment Reference</mat-label>
+        <input matInput formControlName="reference">
+        <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Shipment Reference" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>Ship Via</mat-label>
+        <mat-select formControlName="shipvia" (selectionChange)="onShipViaChanged($event.value)">
+          <mat-option *ngFor="let method of shipMethods" [value]="method._id">{{ method._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('shipvia')" controlFriendlyName="Ship Via" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>Ship Via Desc.</mat-label>
+        <input matInput formControlName="shipviadesc">
+        <app-form-control-error [control]="formGroup.get('shipviadesc')" controlFriendlyName="Ship Via Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-12">
+      <mat-form-field class="w-100">
+        <mat-label>FOB</mat-label>
+        <input matInput formControlName="fob">
+        <app-form-control-error [control]="formGroup.get('fob')" controlFriendlyName="FOB" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Comments</mat-label>
+        <input matInput formControlName="comments" placeholder="Comments">
+        <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Instructions</mat-label>
+        <input matInput formControlName="instructions" placeholder="Instructions">
+        <app-form-control-error [control]="formGroup.get('instructions')" controlFriendlyName="Instructions" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <h4>Payment</h4>
+  </div>
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Price List</mat-label>
+        <mat-select formControlName="pricelist">
+          <mat-option *ngFor="let priceList of priceLists" [value]="priceList._id">{{ priceList._id }} - {{ priceList.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('pricelist')" controlFriendlyName="Price List" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Terms</mat-label>
+        <mat-select formControlName="terms">
+          <mat-option *ngFor="let terms of paymentTerms" [value]="terms._id">{{ terms._id }} - {{ terms.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('terms')" controlFriendlyName="Terms" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Discount %</mat-label>
+        <input matInput type="number" formControlName="discamt" placeholder="Discount">
+        <app-form-control-error [control]="formGroup.get('discamt')" controlFriendlyName="Discount" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18 d-flex align-items-end">
+      <div class="w-100" formGroupName="salestax">
+        <mat-label class="pr-3">Collect Sales Tax:</mat-label>
+        <mat-slide-toggle matInput formControlName="chargeSalestax"></mat-slide-toggle>
+        <app-form-control-error [control]="formGroup.get('salestax.chargeSalestax')" controlFriendlyName="Collect Sales Tax" matSuffix></app-form-control-error>
+      </div>
+    </div>
+  </div>
+</form>

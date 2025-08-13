@@ -1,0 +1,64 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../../assets/style/material/variables";
+
+.load-more-button {
+  margin: auto;
+  width: 60%;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+  background: mat.get-color-from-palette($grey-palette, 300);
+  height: 24px;
+  cursor: pointer;
+}
+
+.table-space {
+  padding-left: 50px;
+}
+
+.receipt-type {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  float: left;
+
+  i {
+    flex-grow: 1;
+    margin-right: 10px;
+    color: map.get($grey-palette, 700);
+  }
+
+  p {
+    margin-bottom: 0;
+    font-size: 12px;
+    font-weight: normal;
+  }
+
+
+}
+
+.row-actions {
+  float: left;
+  margin-left: 50px;
+}
+
+.divider {
+  &.empty {
+    border: none;
+  }
+}
+
+.pad-5 {
+  padding: 5px;
+}
+
+.valueAddons {
+  display: inline-flex;
+  padding-left: 15px;
+}
+
+@media (max-width: 956px) {
+  .table-space {
+    padding-left: 25px;
+  }
+}

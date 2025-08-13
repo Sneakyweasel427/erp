@@ -1,0 +1,52 @@
+<div class="pb-4 pt-4">
+  <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 mt-2 container">
+        <div *ngIf="loading" class="w-100">
+          <app-skelethon [skelethonConfig]="resultsListHeaderSkeleton" ></app-skelethon>
+          <app-skelethon [skelethonConfig]="resultsListSkeleton"></app-skelethon>
+      </div>
+      <mat-table mat-table [dataSource]="projectItems" *ngIf="!loading">
+        <ng-container matColumnDef="image">
+            <mat-header-cell mat-header-cell *matHeaderCellDef ></mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <img width="80" height="50" [item]="item.itemno">
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="sku">
+            <mat-header-cell *matHeaderCellDef class="flex-column  align-items-start  justify-content-center">
+                <span>Itme</span>
+                <span>Description</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents flex-column">
+                    <div class="text-truncate">
+                        <a [routerLink]="['/', 'inventory', 'items', item.itemno]">{{item.itemno}}</a>
+                    </div>
+                    <div class="text-truncate">
+                        {{item.description}}
+                    </div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="qty">
+            <mat-header-cell *matHeaderCellDef>Qty</mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                {{item.qtyshipped + item.qtybackord + item.qtypacking}}
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="value">
+            <mat-header-cell *matHeaderCellDef>Value</mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                {{item.itemnet | currency}}
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="orderno">
+            <mat-header-cell *matHeaderCellDef>Order Number</mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <a [routerLink]="['/', 'sales', 'orders', item.orderno]">{{item.orderno}}</a>
+            </mat-cell>
+        </ng-container>
+        <mat-header-row class="position-sticky two-levels-header" *matHeaderRowDef="['image', 'sku', 'qty', 'value','orderno']"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: ['image', 'sku', 'qty', 'value','orderno']; let i = index" [id]="entity._id"></mat-row>
+      </mat-table>
+  </div>
+</div>

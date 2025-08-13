@@ -1,0 +1,74 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Items for {{modalData.requisition._id}}</h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  <mat-dialog-content class="p-0">
+    <table class="items-table">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Product</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Qty.</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Loc.</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Vendor</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Unit Cost</th>
+        <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Total</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container *ngFor="let item of modalData.requisition.items; let isLast = last">
+        <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !(item.comments) }">
+          <ng-container matColumnDef="image">
+            <td class="mat-cell text-center">
+              <img width="80" height="50" [item]="item.itemno">
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="product">
+            <td class="mat-cell">
+              <div class="text-black">
+                <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+                <span class="text-truncate">{{ item.description }}</span><br/>
+                <div *ngIf="item.comments" class="mt-3 d-flex">
+                  <mat-icon class="text-primary-700">comment</mat-icon>
+                  <div class="ml-2">{{item.comments}}</div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="qty">
+            <td class="mat-cell">
+              <div class="text-black">{{ item.qtyorder }}</div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="loc">
+            <td class="mat-cell">
+              <span class="text-black">{{item.location}}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="vendor">
+            <td class="mat-cell">
+              <span class="text-black text-truncate">{{item.vendno}}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="unitcost">
+            <td class="mat-cell font-weight-normal">
+              <span class="text-black">{{ item.unitcost | currency }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="total">
+            <td class="mat-cell">
+              <div class="text-align-right text-black">{{ item.itemnet | currency }}</div>
+            </td>
+          </ng-container>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+</div>

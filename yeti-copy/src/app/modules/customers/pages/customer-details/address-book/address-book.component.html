@@ -1,0 +1,20 @@
+<div class="py-4">
+  <app-progress-spinner [color]="['accent']"
+                        [displayProgressSpinner]="displayProgressSpinner"
+                        [backdropEnabled]="true">
+  </app-progress-spinner>
+
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-address-book [addressBook]="customer && customer.addressbook || []"
+                      [lockOrUnlockInProgress]="lockOrUnlockInProgress"
+                      [loading]="loading"
+                      [addressBooksSaveInProgress]="addressBooksSaveInProgress"
+                      [locked]="locked"
+                      [contactsUpdated]="contactsUpdated"
+                      (create)="addNewAddressBook($event)"
+                      (edit)="editAddressBook($event)"
+                      (lock)="customerLockUnlock(true)"
+                      (delete)="removeAddressBookContact($event)"
+                      (unlock)="customerLockUnlock(false)"></app-address-book>
+  </div>
+</div>

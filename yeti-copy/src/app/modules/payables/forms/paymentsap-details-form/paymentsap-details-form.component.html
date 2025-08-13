@@ -1,0 +1,96 @@
+<form [formGroup]="formGroup">
+  <app-paymentap-apply-to-form [formGroup]="formGroup"
+                               [vendno]="vendor?._id"
+                               [type]="paymentType"
+                               (documentAdded)="addDocuments($event)"
+                               (documentRemoved)="removeDocument($event)"
+                               (miscAdded)="addMisc()"></app-paymentap-apply-to-form>
+  <div class="row">
+    <div class="col-36">
+
+    </div>
+  </div>
+
+  <div class="row m-0 pb-3">
+    <div class="col-36 col-xl-28 pl-0">
+      <div class="w-100 mt-3 py-2 pl-15">
+        <span class="text-primary-900 {{ formGroup.get('unapplied').value < 0 ? 'text-error' : '' }}"><strong>Unapplied Cash: {{getUnapplied() | currency}}</strong></span>
+      </div>
+      <ng-container *ngIf="formGroup.get('bills').controls.length || formGroup.get('credits').controls.length || formGroup.get('payments').controls.length">
+        <div class="w-100">
+          <div class="row m-0 pt-4 pb-3 row-border-bottom">
+            <div class="col-6">Document</div>
+            <div class="col-6"> PO #</div>
+            <div class="col-6">Doc. Amt</div>
+            <div class="col-6">Due</div>
+            <div class="col-6">Amount</div>
+          </div>
+        </div>
+        <div class="w-100">
+          <div formArrayName="bills">
+            <app-paymentsap-document-info-form
+              *ngFor="let billForm of formGroup.get('bills').controls; let index = index"
+              [formGroup]="billForm"
+              [type]="'bill'"
+              (amountChanged)="calculateUnapplied(); onAmountChange($event, 'bills', index)"
+              (documentRemoved)="removeDocument({docType: 'bills', index})"></app-paymentsap-document-info-form>
+          </div>
+          <div formArrayName="credits">
+            <app-paymentsap-document-info-form
+              *ngFor="let creditForm of formGroup.get('credits').controls; let index = index"
+              [formGroup]="creditForm"
+              [type]="'credit'"
+              (amountChanged)="calculateUnapplied(); onAmountChange($event, 'credits', index)"
+              (documentRemoved)="removeDocument({docType: 'credits', index})"></app-paymentsap-document-info-form>
+          </div>
+          <div formArrayName="payments">
+            <app-paymentsap-document-info-form
+              *ngFor="let paymentForm of formGroup.get('payments').controls; let index = index"
+              [formGroup]="paymentForm"
+              [type]="'payment'"
+              (amountChanged)="calculateUnapplied(); onAmountChange($event, 'payments', index)"
+              (documentRemoved)="removeDocument({docType: 'payments', index})"></app-paymentsap-document-info-form>
+          </div>
+        </div>
+        <mat-spinner *ngIf="loading" class="mt-1" diameter="24" matSuffix></mat-spinner>
+      </ng-container>
+
+      <ng-container *ngIf="formGroup.get('misc').controls.length;">
+        <div class="w-100">
+          <app-paymentsap-misc-form
+            *ngFor="let miscForm of formGroup.get('misc').controls; let index = index"
+            [formGroup]="miscForm"
+            [miscExpenseAccount]="miscExpenseAccount"
+            (miscRemoved)="removeDocument({docType: 'misc', index})"
+            (amountChanged)="calculateUnapplied(); onAmountChange($event, index)"></app-paymentsap-misc-form>
+        </div>
+      </ng-container>
+    </div>
+    <div class="totals-container col col-xl-8">
+      <div class="row mt-3 py-2">
+        <div class="col">
+          <div class="text-primary d-flex justify-content-between">
+            <span>Payment Amount: </span> <span>{{amount | currency}}</span>
+          </div>
+          <br/>
+          <div class="text-primary d-flex justify-content-between">
+            <span>Discount: </span> <span>{{discAmt | currency}}</span>
+          </div>
+          <br/>
+          <mat-divider></mat-divider>
+          <div class="font-weight-medium mt-2 text-accent-950 font-700 d-flex justify-content-between">
+            <span class="align-self-center">Payment Total: </span> <span class="sm-icon">{{amount - discAmt | currency}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>
+
+
+
+
+
+
+

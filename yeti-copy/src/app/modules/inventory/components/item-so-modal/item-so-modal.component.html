@@ -1,0 +1,68 @@
+<div class="dialog-content-wrapper">
+    <div class="bg-primary-100 rounded-top d-flex" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">Sales Orders for {{ data.itemId }}</h2>
+        </div>
+        <button mat-icon-button tabindex="-1" class="close" (click)="close()">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+    
+    <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 pl-30 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+        <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+        {{ errorMessage }}
+    </div>
+  
+    <mat-dialog-content class="p-0">
+        <div *ngIf="loading" class="my-5">
+            <mat-spinner [color]="['accent']" class="centered"></mat-spinner>
+        </div>
+        <div *ngIf="!loading" class="container p-0 pb-50">
+            <table mat-table [dataSource]="itemOrders" *ngIf="!loading">
+                <ng-container matColumnDef="rank">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">#</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{element.rank}}</td>
+                </ng-container>
+                <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Date</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.ordtime * 1000 | date: 'MM/dd/yyyy' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="order">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">
+                        <span class="d-block">Order</span>
+                        <span class="d-block">PO Number</span>
+                    </th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">
+                        <a *ifAllowed="['orders.methods.read']" [routerLink]="['/', 'sales', 'orders', element._id]" (click)="closeAllModals()" class="text-decoration-none text-accent-300">{{ element._id }}</a>
+                        <span *ngIf="!authService.isAllowed(['orders.methods.read'])">{{ element._id }}</span>
+                        <span class="d-block">{{ element.ponumber | notAvailableInfo }}</span>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Status</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.status }}</td>
+                </ng-container>
+                <ng-container matColumnDef="qty">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Qty.</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.qtybackord }}</td>
+                </ng-container>
+                <ng-container matColumnDef="custno">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Customer #</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.custno }}</td>
+                </ng-container>
+                <ng-container matColumnDef="custname">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Customer</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.custname }}</td>
+                </ng-container>
+                <ng-container matColumnDef="expshiptime">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Exp. Shp. Date</th>
+                    <td mat-cell *matCellDef="let element" class="pl-4">{{ element.expshiptime * 1000 | date: 'MM/dd/yyyy' }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: tableColumns;"></tr>
+            </table>
+            <p *ngIf="!itemOrders?.length && !loading" class="px-4 py-4 text-grey-1000">No data available</p>
+        </div>
+    </mat-dialog-content>
+</div>
+  

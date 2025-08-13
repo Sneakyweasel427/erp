@@ -1,0 +1,128 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pb-5 container">
+  <ng-container>
+    <nav mat-tab-nav-bar class="tabs" [color]="currentTab.color" [disableRipple]="true" [ngClass]="[currentTab.color ? 'mat-'+currentTab.color : '']">
+      <a mat-tab-link *ngFor="let tab of tabs"
+         [active]="currentTab.name === tab.name"
+         [disabled]="tab.disabled"
+         [ngClass]="[tab.color ? 'hover-' + tab.color : '']"
+         (click)="currentTab = tab">
+
+        <mat-icon [ngClass]="[currentTab.name === tab.name ? 'text-' + tab.color : '']">{{ tab.matIcon }}</mat-icon>
+        {{ tab.label }}
+        <mat-chip-list *ngIf="tab.count !== undefined && tab.count !== null">
+          <mat-chip>{{ tab.count }}</mat-chip>
+        </mat-chip-list>
+      </a>
+    </nav>
+    <app-skelethon *ngIf="!pageReady" [skelethonConfig]="headerSkeletonConfig"></app-skelethon>
+    <app-skelethon *ngIf="!pageReady" [skelethonConfig]="tableSkeletonConfig"></app-skelethon>
+    <mat-table *ngIf="pageReady" #matSort="matSort" (matSortChange)="setSorting(matSort)" matSort [dataSource]="currentTab.data">
+      <ng-container matColumnDef="custno">
+        <mat-header-cell *matHeaderCellDef class="flex-column  align-items-start  justify-content-center">
+          <span mat-sort-header="custno">Cust. No. </span>
+          <span mat-sort-header="custname">Name</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+            <div class="mat-cell-contents flex-column">
+              <div class="text-truncate">
+                  <a *ngIf="authService.isAllowed('customers.methods.read') && item._id.custno.length" [routerLink]="['/', 'customers', 'customers', item._id.custno]">{{ item._id.custno }}</a>
+                  <span *ngIf="authService.isAllowed('customers.methods.read') && !item._id.custno.length" >{{ item._id.custno }}</span>
+                  <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ item._id.custno ? item._id.custno : 'N/A' }}</span>
+              </div>
+              <div class="text-truncate">{{ item._id.custname ? item._id.custname : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="invoices">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Invoices</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate" *ngFor="let _item of item.itemdata">
+              <a [routerLink]="['/', 'receivables', 'invoices', _item._id]" >{{ _item._id ? _item._id : 'N/A' }}</a>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="shipped">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Shipped</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate" *ngFor="let _item of item.itemdata">{{ _item.qtyshipped ? _item.qtyshipped : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="credits">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Credits</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate" *ngFor="let _item of item.itemdata">
+              <a [routerLink]="['/', 'receivables', 'credits', _item._id]" >{{ _item._id ? _item._id : 'N/A' }}</a>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="credited">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Credited</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate" *ngFor="let _item of item.itemdata">{{ _item.qtyreturn ? _item.qtyreturn : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="unitprice">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Unit Price</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate" *ngFor="let _item of item.itemdata">
+              <span *ngIf="_item.unitprice">{{ _item.unitprice  | currency  }}</span>
+              <span *ngIf="!_item.unitprice">N/A</span>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="year">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Year</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ item._id.invfiscyr ? item._id.invfiscyr :  item._id.crdfiscyr ? item._id.crdfiscyr : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="month">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Month</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ item._id.invfiscper ? getMonthName(item._id.invfiscper) : item._id.crdfiscper ? getMonthName(item._id.crdfiscper) : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="qtytotal">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          <div>Total</div>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ item.qtytotal ? item.qtytotal : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <div *matNoDataRow class="w-100"><div class="no-data p-3">No matching records were found</div></div>
+      <mat-header-row *matHeaderRowDef="currentTab.tableColumns" class="two-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: currentTab.tableColumns; let i = index" [id]="entity._id" ></mat-row>
+    </mat-table>
+  </ng-container>
+</div>

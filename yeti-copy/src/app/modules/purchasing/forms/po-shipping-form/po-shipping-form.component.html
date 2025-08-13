@@ -1,0 +1,13 @@
+<div [formGroup]="formGroup">
+    <mat-form-field class="w-100">
+        <mat-label>Location</mat-label>
+        <mat-select formControlName="shiploc" (selectionChange)="selectLocation($event)">
+            <mat-option *ngFor="let location of locations" [value]="location._id">{{ location._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('shiploc')" controlFriendlyName="Location" matSuffix></app-form-control-error>
+    </mat-form-field>
+
+    <app-form-address [formGroup]="formGroup.get('shipto')" [countries]="countries"></app-form-address>
+
+    <app-po-contact-form [formGroup]="formGroup.get('shipcontact')"></app-po-contact-form>
+</div>

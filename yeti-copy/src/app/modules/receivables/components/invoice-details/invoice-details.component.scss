@@ -1,0 +1,67 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+
+.small-screen-table td:last-child,
+.small-screen-table th:last-child {
+  padding-right: 18px !important;
+}
+
+.invoice-status {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  float: left;
+
+  i {
+    flex-grow: 1;
+    margin-right: 10px;
+  }
+
+  p {
+    margin-bottom: 0;
+    font-size: 12px;
+    font-weight: normal;
+    color: map.get($grey-palette, A100);
+  }
+}
+
+.load-more-button {
+  margin: auto;
+  width: 60%;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+  background: mat.get-color-from-palette($grey-palette, 300);
+  height: 24px;
+  cursor: pointer;
+}
+.col-small-screen {
+  display: table-cell;
+}
+
+.col-resize {
+  display: none;
+}
+
+.template-content-container.mt-40 {
+  margin-top: 40px;
+}
+
+@media(max-width: 992px) {
+  .col-small-screen {
+    display: none;
+  }
+  .col-resize {
+    display: unset;
+  }
+  .expanded-margin {
+    margin-left: 58px;
+  }
+  .mat-column-product {
+    flex: 0 0 5%;
+  }
+}
+
+
+

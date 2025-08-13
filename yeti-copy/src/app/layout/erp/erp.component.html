@@ -1,0 +1,22 @@
+<div class="page-content-wrapper bg-white" [ngClass]="{'side-menu-extended':!isMenuCollapsed}">
+
+  <div class="sidebar">
+    <app-sidebar [navItems]="navItems" [appsList]="appsList" [appLogo]="'erpLogo'" [homeUrl]="'/dashboard'"></app-sidebar>
+  </div>
+
+  <div class="content-wrapper" [ngClass]="'visibleHeader'">
+    <div class="main-content-wrapper {{ timelinePanel && timelinePanel.open ? 'timeline-open' : '' }}">
+      <app-header></app-header>
+      <div class="main-content">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+    <div class="side-content" *ngIf="timelinePanel?.open || notificationsPanel?.open" [@fadeInOut]>
+      <div>
+        <app-timeline *ngIf="timelinePanel?.open" [resource]="timelinePanel?.resource" [id]="timelinePanel?.id"></app-timeline>
+        <app-notifications-list *ngIf="notificationsPanel?.open"></app-notifications-list>
+      </div>
+    </div>
+  </div>
+
+</div>

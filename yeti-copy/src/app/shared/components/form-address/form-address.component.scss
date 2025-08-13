@@ -1,0 +1,63 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../assets/style/material/variables";
+
+.banner {
+  background: map.get($grey-palette, 100);
+  padding: 15px;
+  margin-bottom: 10px;
+  margin: 20px 0px;
+
+  &.error {
+    background: map.get($red-palette, 50);
+
+    .message {
+      p {
+        color: map.get($grey-palette, A200);
+        font-weight: bold;
+      }
+    }
+  }
+
+  .symbol {
+    width: 24px;
+  }
+  
+  .left-spaccing {
+    padding-left: 38px;
+  }
+
+  .message {
+    text-align: left;
+
+    p {
+      margin-bottom: 0px;
+    }
+
+    .verify-action {
+      cursor: pointer;
+      color: map.get($pink-palette, 300);
+    }
+
+    .suggestions {
+      li {
+        list-style: none;
+      }
+    }
+  }
+}
+
+.notes {
+  overflow: hidden;
+  min-height: 27px !important;
+}
+
+@media (min-width: 845px) {
+  .city {
+    margin-top: -52px;
+  }
+
+  .address {
+    height: 79px !important;
+  }
+}

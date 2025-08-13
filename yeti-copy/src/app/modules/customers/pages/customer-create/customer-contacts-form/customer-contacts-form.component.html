@@ -1,0 +1,65 @@
+<form [formGroup]="formGroup">
+  <div formArrayName="addressbook">
+    <div *ngFor="let addressBook of this.getContacts().controls; let addressFormGroupIndex=index" [formGroupName]="addressFormGroupIndex">
+      <div class="row">
+        <div class="col">
+          <mat-icon class="cursor-pointer remove-contact" *ngIf="addressFormGroupIndex > 0" (click)="onContactRemove(addressFormGroupIndex);">
+            remove_circle
+          </mat-icon>
+          <mat-form-field class="w-100">
+            <input matInput formControlName="firstname" placeholder="First Name">
+            <app-form-control-error [control]="addressBook.get('firstname')" controlFriendlyName="First Name" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+
+        <div class="col">
+          <mat-form-field class="w-100">
+            <input matInput formControlName="lastname" placeholder="Last Name">
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row" formArrayName="phone">
+        <div class="col" [formGroupName]="0">
+          <app-phone-input formControlName="value" label="Phone" class="w-100" (countryChange)="onCountryChange($event, getPhoneControlByIndex(addressBook, 0).get('value'))"></app-phone-input>
+        </div>
+        <div class="col" [formGroupName]="1">
+          <app-phone-input formControlName="value" label="Mobile" class="w-100" (countryChange)="onCountryChange($event, getPhoneControlByIndex(addressBook, 1).get('value'))"></app-phone-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col" formArrayName="email">
+          <mat-form-field class="w-100" [formGroupName]="0">
+            <input matInput formControlName="value" placeholder="Email" [required]="addressFormGroupIndex === 0 || (addressFormGroupIndex !== 0 && !getPhoneControlByIndex(addressBook, 0).get('value').value)">
+            <app-form-control-error [control]="getEmailControlByIndex(addressBook, 0).get('value')" controlFriendlyName="Email" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col">
+          <mat-form-field class="w-100">
+            <mat-label>Tag</mat-label>
+            <mat-select formControlName="type">
+              <mat-option *ngFor="let type of addressTypes" [value]="type.value">{{type.label}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row py-2">
+        <div class="col-3">
+          <mat-checkbox formControlName="sameAsBilling"> Phone and email same as billing</mat-checkbox>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <textarea matInput formControlName="notes" placeholder="Notes"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+      <br />
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <button mat-button color="accent" (click)="onContactAdd()">Add another contact</button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,147 @@
+<div class="dialog-content-wrapper">
+    <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">Exemption Certificate</h2>
+            <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">
+                View all the details for this exemption certificate
+            </span>
+        </div>
+        <div>
+            <span class="mr-3" *ifAllowed="['exemptions.methods.update']">
+                <button mat-icon-button *ngIf="exemption.status === 'PENDING' || exemption.status === 'INVALID'" class="close" tabindex="-1" (click)="updateStatus('VALIDATE')" matTooltip="Validate Exemption" matTooltipPosition="below">
+                    <mat-icon>done</mat-icon>
+                </button>
+                <button mat-icon-button *ngIf="exemption.status === 'PENDING' || exemption.status === 'VALID'" class="close" tabindex="-1" (click)="updateStatus('INVALIDATE')" matTooltip="Set as Invalid" matTooltipPosition="below">
+                    <mat-icon>do_not_disturb_alt</mat-icon>
+                </button>
+                <button mat-icon-button class="close ml-10" tabindex="-1" matTooltip="Edit Exemption" (click)="showExemptionEdit(exemption)" >
+                    <mat-icon>edit</mat-icon>
+                </button>
+            </span>
+            <button mat-icon-button class="close" tabindex="-1" (click)="close()">
+                <mat-icon>clear</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+        <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+        {{ errorMessage }}
+    </div>
+
+    <mat-dialog-content class="mat-dialog-content">
+        <mat-spinner *ngIf="loading" [color]="['accent']"  class="centered"></mat-spinner>
+
+        <div *ngIf="!loading">
+            <div class="row m-0 px-0 py-4">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0">
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 margin-icon-label label px-0"><i class="material-icons">person</i>Cust. No:</div>
+                        <div class="col-18 value text-truncate">
+                            <a [routerLink]="['/', 'customers', 'customers', exemption.custno]">{{ exemption.custno }}</a>
+                        </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 margin-icon-left label px-0">Cust. Name:</div>
+                        <div class="col-18 value text-truncate">{{ exemption.custname }}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 margin-icon-left label px-0">Verified by:</div>
+                        <div class="col-18 value">
+                            <ng-container *ngIf="exemption.status === 'PENDING'">
+                                <span>Not Verified</span>
+                            </ng-container>
+                            <ng-container *ngIf="exemption.status === 'VALID' || exemption.status === 'INVALID'">
+                                <span>{{ exemption.verifiedby }}</span><br/>
+                                on <span>{{ exemption.verifiedon * 1000 | date }}</span>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 px-30">
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 margin-icon-label label px-0">
+                            <i class="material-icons">date_range</i>Valid From:
+                        </div>
+                        <div class="col-18 value">
+                            {{ !exemption.validfrom ? 'N/A' : exemption.validfrom * 1000 | date }}
+                        </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 label margin-icon-left px-0">Valid To:</div>
+                        <div class="col-18 value">{{ exemption.doesNotExpire ? 'Does not expire' : exemption.validto * 1000 | date }}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                        <div class="col-18 label margin-icon-left px-0 text-truncate">Status:</div>
+                        <div class="col-18 value">
+                            <ng-container [ngSwitch]="true">
+                                <span *ngSwitchCase="exemption.status === 'PENDING'" class="text-warning">Pending</span>
+                                <span *ngSwitchCase="exemption.status === 'INVALID'" class="text-error">Invalid</span>
+                                <span *ngSwitchCase="exemption.status === 'VALID' && (exemption.validfrom < now && now < exemption.validto)" class="text-success">Valid</span>
+                                <span *ngSwitchCase="exemption.status === 'VALID' && (exemption.validfrom > now || now > exemption.validto)" class="text-primary">Expired</span>
+                            </ng-container>
+                        </div>
+                    </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-18 label margin-icon-left px-0">Reason:</div>
+                    <div class="col-18 value">{{ !exemption.reasoncode ? 'N/A' : exemption.reasoncode + ' - ' + exemption.reasondesc }}</div>
+                  </div>
+                </div>
+            </div>
+
+            <span class="fs-14 table-label">States and Certificate Numbers:</span>
+            <mat-table mat-table [dataSource]="exemption.validfor">
+                <ng-container matColumnDef="state">
+                    <mat-header-cell mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">State</mat-header-cell>
+                    <mat-cell mat-cell *matCellDef="let element" class="pl-4">{{ element.state }}</mat-cell>
+                </ng-container>
+                <ng-container matColumnDef="acceptedby">
+                    <mat-header-cell mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"></mat-header-cell>
+                    <mat-cell mat-cell *matCellDef="let element" class="pl-4">
+                        <div class="d-flex" *ngIf="element.acceptedby.length">
+                            <div class="secondary-states-label">
+                                Also Accepted By:
+                            </div>
+                            <div>{{ element.acceptedby.join(', ')}}</div>
+                        </div>
+
+                    </mat-cell>
+                </ng-container>
+                <ng-container matColumnDef="number">
+                    <mat-header-cell mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Certificate Number</mat-header-cell>
+                    <mat-cell mat-cell *matCellDef="let element" class="pl-4">{{ element.certno }}</mat-cell>
+                </ng-container>
+                <mat-header-row mat-header-row *matHeaderRowDef="['state', 'acceptedby', 'number']"></mat-header-row>
+                <mat-row mat-row *matRowDef="let row; columns: ['state', 'acceptedby', 'number']"></mat-row>
+            </mat-table>
+
+            <div class="pb-30"></div>
+
+            <ng-container *ngIf="exemption.totaldocuments">
+                <span class="fs-14 table-label">Attached Files:</span>
+                <mat-table mat-table [dataSource]="exemption.documents">
+                    <ng-container matColumnDef="name">
+                        <mat-header-cell mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4">Filename</mat-header-cell>
+                        <mat-cell mat-cell *matCellDef="let file" class="pl-4">
+                            <span class="text-accent-300 cursor-pointer" (click)="openFile(file)">{{ file.name }}</span>
+                        </mat-cell>
+                    </ng-container>
+                    <ng-container matColumnDef="action">
+                        <mat-header-cell mat-header-cell *matHeaderCellDef></mat-header-cell>
+                        <mat-cell mat-cell *matCellDef="let file">
+                            <span class="d-inline-flex align-items-center text-grey-1000 cursor-pointer" (click)="openFile(file)">
+                                <mat-icon>download</mat-icon> Download
+                            </span>
+                        </mat-cell>
+                    </ng-container>
+                    <mat-header-row mat-header-row *matHeaderRowDef="['name','action']"></mat-header-row>
+                    <mat-row mat-row *matRowDef="let row; columns: ['name','action']"></mat-row>
+                </mat-table>
+            </ng-container>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions>
+        <button mat-flat-button class="bg-primary-100 w-100" (click)="close()">Close</button>
+    </mat-dialog-actions>
+</div>

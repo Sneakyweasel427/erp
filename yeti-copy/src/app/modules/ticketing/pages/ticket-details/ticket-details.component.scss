@@ -1,0 +1,460 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+
+.users-list,
+.references-list {
+    padding-bottom: 20px;
+    //margin-bottom: 20px;
+    .row {
+        flex-wrap: nowrap;
+        margin-bottom: 10px !important;
+        &:last-child {
+            margin-bottom: 0 !important;
+        }
+    }
+    .name-wrapper {
+        padding-right: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        span {
+            font-size: 14px;
+            line-height: 14px;
+            font-weight: 400;
+        }
+        div {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            font-size: 12px;
+            line-height: 12px;
+        }
+    }
+    .icon-wrapper {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 36px;
+        i {
+            vertical-align: middle;
+        }
+    }
+}
+
+.linked-docs-list {
+  padding-bottom:20px;
+  .link-icon {
+    padding: 0;
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    line-height: 40px;
+    border-radius: 50%;
+    text-align:center;
+  }
+}
+.badge {
+    font-size: 10px;
+    line-height: 15px;
+}
+.last-update {
+    font-size: 14px;
+    line-height: 14px;
+    .label {
+        display: block;
+        font-size: 12px;
+        line-height: 12px;
+        margin-bottom: 10px;
+    }
+}
+
+.ticket-subject {
+  font-size:16px;
+  line-height:16px;
+}
+
+.priority,
+.created,
+.due-date {
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.ticketStack {
+  border: 1px solid map.get($grey-palette, 600);
+  border-radius: 4px;
+}
+
+.linked-docs-list,
+.users-list {
+  .label {
+    font-size:12px;
+    line-height:12px;
+  }
+}
+
+.add-linked-document,
+.assign-new-user {
+  button {
+    &:hover {
+      span:first-child {
+        background-color: map.get($pink-palette, 300);
+        color: #FFFFFF;
+      }
+    }
+  }
+}
+
+.activity-create {
+  top:0;
+  right:15px;
+  z-index:1;
+  .mat-button-wrapper {
+    height:36px;
+    width:36px;
+  }
+
+  button {
+    &.rounded-circle {
+      height:36px;
+      width:36px;
+    }
+    &:hover {
+      background-color: map.get($pink-palette, 300) !important;
+
+      i,
+      mat-icon {
+        color: #ffffff !important;
+      }
+    }
+  }
+}
+
+.border-dashed {
+  border: 2px dashed map.get($pink-palette, 300);
+}
+
+.sugested-actions-title {
+    font-size: 14px;
+    line-height: 12px;
+    font-weight: 400;
+    margin-bottom: 10px;
+}
+.sugested-actions {
+    margin-bottom: 10px;
+    button {
+        margin-bottom: 10px;
+        width: 100%;
+    }
+}
+
+.add-new-activity {
+    &>div {
+        max-width: 550px;
+        margin: 0 auto;
+    }
+    button {
+        min-width: 36px;
+        margin-bottom: 10px;
+    }
+    button.mat-accent {
+        width: 120px;
+        margin: 0 15px 10px 0;
+    }
+}
+
+.line-separator {
+    height: 1px;
+}
+.rounded-circle {
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    i {
+        line-height: 40px;
+    }
+}
+:host ::ng-deep button.mat-mini-fab:focus {
+    background-color: none !important;
+}
+
+.archived-ticket {
+    border: 1px solid $white;
+    background: #F5A623;
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.ticketStack {
+    padding: 9px;
+    &.mat-select-disabled {
+        opacity: 0.4;
+    }
+}
+:host ::ng-deep .mat-select-value,
+:host ::ng-deep .mat-select-placeholder  {
+    text-transform: capitalize;
+    color: #404040;
+    font-size: 12px;
+    font-weight: 400;
+}
+.section-header {
+    font-size: 14px;
+    font-weight: 500;
+    color: map.get($grey-palette, A300);
+    margin-bottom: 10px;
+    span {
+        color: map.get($grey-palette, 950);
+        font-size: 12px;
+        &:hover {
+            color: map.get($pink-palette, 300);
+        }
+    }
+    .line {
+        height: 0;
+        border-bottom: 1px solid map.get($grey-palette, 700);
+        align-self: center;
+    }
+}
+.pointer-cursor {
+    cursor: pointer;
+}
+.draft-box {
+    padding: 15px 40px 15px 15px;
+    border: 1px dashed map.get($pink-palette, 300);
+    border-radius: 4px;
+    margin-bottom: 10px;
+    position: relative;
+    .draft-action {
+        position: absolute;
+        right: 15px;
+        top: 5px;
+    }
+    .user-info {
+        max-width: 100%;
+        font-size: 14px;
+        line-height: 18px;
+        i {
+            vertical-align: middle;
+            font-weight: 400;
+        }
+        .badge {
+            font-size: 12px;
+            line-height: 14px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            padding: 2px 9px;
+        }
+        .material-icons {
+            font-size: 16px;
+        }
+        div {
+            margin-bottom: 5px;
+        }
+    }
+    .email-recipients {
+        font-size: 14px;
+        .label {
+            width: 45px !important;
+        }
+        .mail-address {
+            max-width: 300px;
+        }
+    }
+    .activity-body {
+        max-width: 100%;
+        font-size: 14px;
+        line-height: 16px;
+        .title {
+            margin: 0 ;
+            font-size: 15px;
+            line-height: 22px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .attachment {
+            font-size: 14px;
+            line-height: 14px;
+            a {
+                cursor: pointer !important;
+            }
+            .material-icons {
+                font-size: 16px;
+                vertical-align: middle;
+
+            }
+        }
+    }
+}
+
+.ticket-references-wrapper {
+  .mat-tab-group {
+    display: none !important;
+  } 
+}
+
+.has-references {
+  @media (max-width: 1200px) {
+    .ticket-main-content {
+      flex: 0 0 66.66666667%;
+      max-width: 66.66666667%;
+    }
+    .ticket-info-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+      .ticket-stats {
+        overflow: auto;
+        padding-top: 1rem;
+        .users-list {
+          width: 45%;
+          float: left;
+          padding-bottom: 15px !important;
+          margin-top: 0 !important;
+        }
+        .last-update {
+          width: 45%;
+          float: left;
+          clear: left;
+        }
+        .linked-docs-list {
+          width: 45%;
+          float: right;
+          border-bottom: none;
+          padding-bottom: 0 !important;
+          margin-bottom: 0 !important;
+        }
+      }
+    }
+    .activities-list-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-references-wrapper {
+      flex: 0 0 33.33333333%;
+      max-width: 33.33333333%;
+    }
+  }
+  @media (max-width: 950px) {
+    .ticket-main-content {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-info-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .activities-list-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-references-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+      .mat-tab-group {
+        display: block !important;
+      }
+    }
+  }
+}
+
+.no-references {
+  @media (max-width: 1200px) { 
+    .ticket-info-wrapper {
+      flex: 0 0 30%;
+      max-width: 30%;
+    }
+  }
+  @media (max-width: 950px) {
+    .ticket-info-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+      .ticket-stats {
+        overflow: auto;
+        padding-top: 1rem;
+        .users-list {
+          width: 45%;
+          float: left;
+          padding-bottom: 15px !important;
+          margin-top: 0 !important;
+        }
+        .last-update {
+          width: 45%;
+          float: left;
+          clear: left;
+        }
+        .linked-docs-list {
+          width: 45%;
+          float: right;
+          border-bottom: none;
+          padding-bottom: 0 !important;
+          margin-bottom: 0 !important;
+        }
+      }
+      
+    }
+  }
+}
+
+
+
+
+.text-blue {
+  color: #00B1FF;
+}
+.text-yellow {
+  color: #EDD200;
+}
+.text-purple {
+  color: #BE86FF;
+}
+.text-green {
+  color: #00B500;
+}
+.text-brown {
+  color: #8E620F;
+}
+.text-ink {
+  color: #0027FF;
+}
+.text-light-green {
+  color: #00D98E;
+}
+
+:host ::ng-deep .mat-tab-group {
+  &.mat-primary {
+    .mat-ink-bar {
+      background-color: map_get( $pink-palette, 950 )
+    }
+  }
+  .mat-tab-header {
+    margin-bottom: 20px;
+    border-bottom: none !important;
+    .mat-tab-labels {
+      border-bottom: 3px solid map_get( $grey-palette, 400 );;
+      .mat-tab-label {
+        &.mat-tab-label-active {
+          color: map_get( $pink-palette, 950 );
+          opacity: 1;
+        }
+      }
+    }
+    .mat-ink-bar {
+      height: 3px;
+    }
+  }
+  .mat-tab-body {
+    .mat-tab-body-content {
+      overflow:hidden;
+    }
+  }
+}
+
+.bottom-border {
+  border-bottom: 1px solid;
+}

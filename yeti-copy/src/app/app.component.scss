@@ -1,0 +1,14 @@
+.splashscreen {
+    z-index: 300;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    .mat-spinner {
+        position: absolute;
+        ::ng-deep svg circle {
+            stroke: #fff;
+        }
+    }
+}

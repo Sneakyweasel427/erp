@@ -1,0 +1,21 @@
+.mat-column-shipped,
+.mat-column-credited,
+.mat-column-unitprice,
+.mat-column-total,
+.mat-column-qtytotal {
+  max-width: 150px;
+}
+.mat-column-year,
+.mat-column-month {
+  max-width: 90px;
+}
+.mat-column-invoices  {
+  max-width: 150px;
+}
+.mat-column-credits {
+  max-width: 150px;
+}
+
+.no-data {
+  padding: 10px 10px 10px 24px;
+}

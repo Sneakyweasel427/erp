@@ -1,0 +1,438 @@
+<div class="pb-4 pt-2">
+  <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+    <div class="py-4">
+      <div class="container px-0">
+        <mat-card class="mb-3 document-main-details" *ngIf="component && !loading">
+          <mat-card-header
+            class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+            <mat-card-title class="font-weight-bold">{{component.fullname | titlecase}}</mat-card-title>
+            <mat-card-subtitle class="text-black">{{component._id}}</mat-card-subtitle>
+            <div class="pl-3 ml-auto d-flex align-items-center header-margin-right justify-content-center">
+              <app-item-status-icon [item]="component"></app-item-status-icon>
+              <div class="pl-2 text-primary">{{component.status | titlecase}}</div>
+              <div class="row-actions">
+                <app-print-button resource="items" [identifier]="component._id" [printTemplates]="printTemplates" [documentStatus]="component.status"></app-print-button>
+              </div>
+              <div class="row-actions" *ifAllowed="['components.methods.update']">
+                <button matTooltip="Edit" mat-icon-button>
+                  <i class="text-primary material-icons" (click)="openComponentEditBasicInfoModal()">edit</i>
+                </button>
+              </div>
+            </div>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="overview-block">
+              <div class="row p-0 m-0 info-col-wrapper">
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                  <div class="row m-0 p-0">
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                      <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.type.read']">
+                        <div class="col-sm label pr-0 pl-0">
+                          <i class="material-icons">info</i>Type:
+                        </div>
+                        <div class="col-sm value margin-icon-left line-height-address">
+                          {{component.type ? (component.type.toLowerCase() | titlecase) : 'N/A'}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.upc.read']">
+                        <div class="col-sm  label margin-icon-left pr-0 pl-0">
+                          UPC:
+                        </div>
+                        <div class="col-sm value text-truncate">
+                          {{component.upc ? component.upc : 'N/A'}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.createdon.read']">
+                        <div class="col-sm  label margin-icon-left pr-0 pl-0">Created On</div>
+                        <div class="col-sm value">
+                          {{component.createdon ? (component.createdon * 1000 | date: 'MM/dd/yyyy') : 'N/A'}}
+                        </div>
+                      </div>
+                      <div class="divider" *ifAllowed="['components.properties.defaultvendor.read']"></div>
+                      <ng-container  *ifAllowed="['components.properties.defaultvendor.read']">
+                        <div class="row item mr-0 ml-0">
+                          <div class="col-sm label margin-icon-left pr-0 pl-0">
+                            Default Vendor:
+                          </div>
+                          <div class="col-sm value" >
+                            <a  class="text-accent-A600" *ngIf="component.defaultvendor && authService.isAllowed('vendors.methods.read')"
+                                [routerLink]="['/', 'vendors', 'vendors', component.defaultvendor, 'info']">{{component.defaultvendor}}</a>
+                            <span *ngIf="component.defaultvendor && !authService.isAllowed('vendors.methods.read')">{{component.defaultvendor}}</span>
+                            <span *ngIf="!component.defaultvendor" class="text-black"> N/A</span>
+                          </div>
+                        </div>
+                      </ng-container>
+                      <ng-container  *ifAllowed="['components.properties.countryoforigin.read']">
+                        <div class="row item mr-0 ml-0">
+                          <div class="col-sm label margin-icon-left pr-0 pl-0">
+                            Country Of Origin:
+                          </div>
+                          <div class="col-sm value d-flex">
+                            {{component.countryoforigin | notAvailableInfo}}
+                            <i *ifAllowed="['components.properties.vendors.vendorid.read']" matTooltip="Vendor Info" class="material-icons text-primary-A100 pl-2 cursor-pointer"  (click)="openComponentCostsModal(component)">info</i>
+                          </div>
+                        </div>
+                      </ng-container>
+
+                      <div class="expand-button margin-icon-left text-center" (click)="setColumnVisibility()">
+                        <span class="expand material-icons text-primary">{{isColVisible ? 'expand_less' :
+                          'more_horiz'}}</span>
+                      </div>
+                    </div>
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': isColVisible,'hidden':!isColVisible}">
+                      <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.class.category.read']">
+                        <div class="col-sm label  pr-0 pl-0">
+                          <i class="material-icons">label</i>Category:
+                        </div>
+                        <div class="col-sm value margin-icon-left">
+                          {{categoriesIdsNameMap[component.class.category] ? categoriesIdsNameMap[component.class.category] :
+                          'N/A'}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.class.collection.read']">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                          Collections:
+                        </div>
+                        <div class="col-sm value">
+                          {{component.class.collection | mapIdsToValues:collectionIdsNameMap | notAvailableInfo}}
+                        </div>
+                      </div>
+                      <div class="divider"></div>
+                      <div class="row item mr-0 ml-0"  *ifAllowed="['components.properties.settings.exclusive.read']">
+                        <div class="col-sm label margin-icon-left d-flex pr-0 pl-0 pb-0 lh-18">
+                          Item is Exclusive:
+                        </div>
+                        <div class="col-sm value"
+                             [ngClass]="{'text-error':!component.settings.exclusive, 'text-success':component.settings.exclusive}">
+                          {{(component.settings.exclusive | readableBoolean | notAvailableInfo).toUpperCase()}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0"  *ifAllowed="['components.properties.settings.stocking.read']">
+                        <div class="col-sm label margin-icon-left d-flex pr-0 pl-0 pb-0 lh-18">
+                          Item is Stocking Unit:
+                        </div>
+                        <div class="col-sm value"
+                             [ngClass]="{'text-error':!component.settings.stocking, 'text-success':component.settings.stocking}">
+                          {{(component.settings.stocking | readableBoolean | notAvailableInfo).toUpperCase()}}</div>
+                      </div>
+                      <div class="row item mr-0 ml-0"  *ifAllowed="['components.properties.settings.website.read']">
+                        <div class="col-sm label margin-icon-left d-flex pr-0 pl-0 pb-0 lh-18">
+                          Item is Available Online:
+                        </div>
+                        <div class="col-sm value"
+                             [ngClass]="{'text-error':!component.settings.website, 'text-success':component.settings.website}">
+                          {{(component.settings.website | readableBoolean | notAvailableInfo).toUpperCase()}}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="info-col comments-wrapper ">
+                    <div class="divider"></div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label pr-0 pl-0 ">
+                        <i class="material-icons">textsms</i>Notes:<br />
+                        <div class="text-black value margin-icon-left mt-1">
+                          {{component.attributes?.description?.notes ? component.attributes?.description?.notes : 'N/A'}}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0"  *ifAllowed="['components.properties.tags.read']">
+                      <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                        Tags:<br />
+                        <div *ngIf="component.tags.length <=0" class="text-black mt-2 font-weight-medium">N/A</div>
+                        <div *ngIf="component.tags.length >0" class="mt-4">
+                          <mat-chip-list>
+                            <mat-chip class="text-primary-A100 font-weight-normal ml-0" *ngFor="let tag of component.tags">
+                              {{tag}}</mat-chip>
+                          </mat-chip-list>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 " *ifAllowed="['components.properties.assets.images.read']">
+                  <div class="row m-0 p-0">
+                    <div class="w-100 margin-icon-left info-col px-0">
+                      <div class="col px-0">
+                        <img [item]="component" size="md" width="700" (click)="openComponentImagesLightbox(component._id)"
+                             class="rounded border-primary-600 img-fluid" />
+                        <div class="row m-0 pt-2 pl-0 pr-0">
+                          <div class="col-sm label pr-0 pl-0 text-align-right">
+                            <span class="text-primary" *ngIf="component.assets?.images.details?.length || component.assets?.images.main">Details: </span><span
+                            class="pr-3 font-weight-medium">{{component.assets?.images.main?.length ? component.assets?.images.details?.length + 1 : component.assets?.images.details?.length}}</span>
+                            <ng-container *ngIf="component.assets?.images?.lifestyle?.length">
+                              <span class="text-primary"> Lifestyle: </span><span
+                              class="font-weight-medium pr-2">{{component.assets?.images.lifestyle?.length}}</span>
+                            </ng-container>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+                <div class="info-col w-100">
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  label pr-0 pl-0">
+                      <i class="material-icons">textsms</i>Notes:<br />
+                      <div class="text-black value margin-icon-left mt-2">
+                        {{component.attributes?.description?.notes ? component.attributes?.description?.notes : 'N/A'}}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['components.properties.tags.read']">
+                    <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                      Tags:<br />
+                      <div *ngIf="component.tags.length <=0" class="text-black mt-2 font-weight-medium">N/A</div>
+                      <div *ngIf="component.tags.length >0" class="mt-2">
+                        <mat-chip-list>
+                          <mat-chip class="text-primary-A100 font-weight-normal ml-0" *ngFor="let tag of component.tags">
+                            {{tag}}</mat-chip>
+                        </mat-chip-list>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-accordion multi="false" *ngIf="component && !loading">
+          <ng-container *ngFor="let group of component.attributesList">
+            <ng-container *ngIf="group._id !== null">
+              <mat-expansion-panel class="mb-3 expansion-panel">
+                <mat-expansion-panel-header class="d-flex align-items-center justify-content-between pl-5"
+                                            collapsedHeight="72px">
+                  <mat-panel-title class="align-self-center pl-0">
+                    <div>
+                      <span class="panel-title d-block">{{ group.name }}</span>
+                      <span class="panel-subtitle d-block text-primary-A100">{{ group.description }}</span>
+                    </div>
+                  </mat-panel-title>
+                  <mat-panel-description class="mr-0">
+                    <button *ifAllowed="['components.methods.update']" mat-icon-button class="default-icon-button" matTooltip="Edit" (click)="$event.stopPropagation(); openItemEditAttributesModal(group)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+                <ng-template matExpansionPanelContent>
+                  <div class="align-self-start">
+                    <div class="container px-4">
+                      <div class="row properties">
+                        <div *ngFor="let attr of group.attributes" class="col-36 mb-15">
+                          <div class="row">
+                            <div class="text-primary-700 label custom-attr-label col">
+                              {{attr.label + ':'}}
+                            </div>
+                            <div class="value  col" [ngClass]="{'text-error':attr.value === false, 'text-success':attr.value === true}">{{attr.value | viewAs:attr.format| notAvailableInfo}}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row" *ngIf="group.attributes.length == 0">
+                        <div class="py-1 px-0  text-primary-A100">There is no information</div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </mat-expansion-panel>
+            </ng-container>
+
+          </ng-container>
+          <ng-container *ifAllowed="['components.properties.vendors.vendorid.read']">
+            <mat-expansion-panel class="mb-3 expansion-panel full-width-content vendors-and-purchasing"  *ngIf="component.vendors">
+              <mat-expansion-panel-header class="d-flex align-items-center justify-content-between border-bottom-0  pl-5"
+                                          collapsedHeight="72px">
+                <mat-panel-title class="align-self-center pl-0">
+                  <div>
+                    <span class="panel-title d-block">Vendor & Purchasing</span>
+                    <span class="panel-subtitle d-block text-primary-A100">View and edit vendor and purchasing about this item</span>
+                  </div>
+                </mat-panel-title>
+                <mat-panel-description class="mr-0">
+                  <button mat-icon-button *ifAllowed="['components.properties.purchasing.interval.update']" class="default-icon-button" matTooltip="Edit" (click)="$event.stopPropagation(); openEditPurchasingModal()">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <ng-template matExpansionPanelContent>
+                <div class="expanded-margin">
+                  <div class="row pr-30 mr-0 pb-20">
+                    <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3">
+                      <div class="row  pt-20 ">
+                        <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 ">
+                          <div class="row lh-24" *ifAllowed="['components.properties.purchasing.usereordermodel.read']">
+                            <div class="label col-sm text-primary">Use Reorder Model:</div>
+                            <div class="col-sm value font-700">{{ component.purchasing.usereordermodel | readableBoolean }}</div>
+                          </div>
+                          <div class="row lh-24" *ifAllowed="['components.properties.purchasing.interval.read']">
+                            <div class="label col-sm text-primary">Reorder Interval:</div>
+                            <div class="col-sm value font-700">{{ component.purchasing.interval }} weeks</div>
+                          </div>
+                          <div class="row lh-24"  *ifAllowed="['components.properties.purchasing.slevel.read']">
+                            <div class="label col-sm text-primary">Service Level:</div>
+                            <div class="col-sm value font-700">{{ component.purchasing.slevel }}%</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23">
+                      <table mat-table  class="large-screen-table {{ component.vendors.length === 1 ? 'no-border' : '' }} mb-2 mt-2" [dataSource]="component.vendors">
+                        <ng-container matColumnDef="default">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-5"></th>
+                          <td mat-cell *matCellDef="let element" class="pl-5">
+                            <mat-icon *ngIf="component.defaultvendor === element.vendorid" class="material-icons-outlined text-primary-A100 align-middle">star</mat-icon>
+                          </td>
+                        </ng-container>
+                        <ng-container matColumnDef="vendorid">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-5">Vendor Number</th>
+                          <td mat-cell *matCellDef="let element">{{ element.vendorid }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="vendorname">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Vendor Name</th>
+                          <td mat-cell *matCellDef="let element">{{ element.vendorname }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="country">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Country of Origin</th>
+                          <td mat-cell *matCellDef="let element">{{ element.country }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="moq">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Minimum Order Qty</th>
+                          <td mat-cell *matCellDef="let element">{{ element.moq }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="cost">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Standard Cost</th>
+                          <td mat-cell *matCellDef="let element">{{ element.cost | currency }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="mrcost">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Most Recent Cost</th>
+                          <td mat-cell *matCellDef="let element">{{ element.mrcost | currency }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="leadtime">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Leadtime</th>
+                          <td mat-cell *matCellDef="let element">{{ element.leadtime }} weeks</td>
+                        </ng-container>
+                        <ng-container matColumnDef="actions">
+                          <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                            <span *ifAllowed="['components.properties.vendors.vendorid.create']" class="text-accent-300 d-flex justify-content-center cursor-pointer" (click)="$event.stopPropagation(); editVendor()">
+                              <span class="material-icons align-self-center mr-1">add_circle</span>
+                              <span class="align-self-center">Add Vendor</span>
+                            </span>
+                          </th>
+                          <td mat-cell *matCellDef="let element; let i = index;">
+                            <div class="d-flex justify-content-center">
+                              <ng-container *ifAllowed="['components.properties.vendors.vendorid.update']">
+                                <button mat-icon-button (click)="$event.stopPropagation(); setDefaultVendor(element)" *ngIf="component.defaultvendor !== element.vendorid" matTooltip="Set as default vendor"><mat-icon>star</mat-icon></button>
+                                <button mat-icon-button (click)="$event.stopPropagation(); editVendor(i)" matTooltip="Edit vendor"><mat-icon>edit</mat-icon></button>
+                              </ng-container>
+                              <button mat-icon-button *ifAllowed="['components.properties.vendors.vendorid.delete']" (click)="$event.stopPropagation(); removeVendor(i)" matTooltip="Remove vendor"><mat-icon>delete</mat-icon></button>
+                            </div>
+                          </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="vendorsTableColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: vendorsTableColumns;"></tr>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </mat-expansion-panel>
+          </ng-container>
+
+          <ng-container *ifAllowed="['components.properties.royalties.read']">
+            <mat-expansion-panel class="mb-3 expansion-panel"  *ngIf="component.royalties">
+              <mat-expansion-panel-header class="d-flex align-items-center justify-content-between pl-5"
+                                          collapsedHeight="72px">
+                <mat-panel-title class="align-self-center pl-0">
+                  <div>
+                    <span class="panel-title d-block">Item Royalties</span>
+                    <span class="panel-subtitle d-block text-primary-A100">View and edit Item Royalties</span>
+                  </div>
+                </mat-panel-title>
+                <mat-panel-description class="mr-0">
+                  <button *ifAllowed="['components.properties.royalties.update']" mat-icon-button class="default-icon-button" matTooltip="Edit" (click)="$event.stopPropagation(); openItemEditRoyaltiesModal()">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <ng-template matExpansionPanelContent>
+                <div class="container mx-4 align-self-start">
+                  <div class="row mb-2 pb-2 ">
+                    <span class="py-1 px-0 col-lg-6  col-md-10 col-sm-18 text-primary-A100">Commission</span>
+                    <span class="py-1 px-0 col-lg-30 col-md-26 col-sm-18 font-weight-bold">
+                        {{ component.royalties.commission | number:'1.0-2' | notAvailableInfo }}%
+                      </span>
+                  </div>
+                  <div class="row border-top  border-primary-600 mt-2 pt-2">
+                    <div class="py-1 px-0 col-sm text-primary-A100 font-weight-bold">Vendor #</div>
+                    <div class="py-1 px-0 col-sm font-weight-bold">Split</div>
+                  </div>
+                  <ng-container *ngIf="component.royalties.vendors.length > 0">
+
+                    <div class="row border-top  border-primary-600 mt-2 pt-2" *ngFor="let vendor of component.royalties.vendors">
+                      <div class="py-1 px-0 col-sm text-primary-A100">{{ vendor.vendorid }}</div>
+                      <div class="py-1 px-0 col-sm">{{ vendor.percentage | number:'1.0-2' }}%</div>
+                    </div>
+                  </ng-container>
+                  <!--                  <div class="row" *ngIf="component.royalties.vendors.length === 0">-->
+                  <!--                    <div class="py-1 px-0 col-sm text-primary-A100">There is no information</div>-->
+                  <!--                  </div>-->
+                </div>
+              </ng-template>
+            </mat-expansion-panel>
+          </ng-container>
+
+
+
+
+          <ng-container *ifAllowed="['items.properties.constraints.read']">
+              <mat-expansion-panel class="mb-3 expansion-panel">
+                <mat-expansion-panel-header class="d-flex align-items-center justify-content-between border-bottom-0 pl-5" collapsedHeight="72px">
+                  <mat-panel-title class="align-self-center pl-0">
+                    <div>
+                      <span class="panel-title d-block">Constraints</span>
+                      <span class="panel-subtitle d-block text-primary-A100">View and edit constraints related to this component</span>
+                    </div>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-template matExpansionPanelContent>
+                  <table mat-table class="small-screen-table {{ component.constraints?.length === 1 ? 'no-border' : '' }} mb-2 mt-20" [dataSource]="component.constraints">
+                    <ng-container matColumnDef="classCategory">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-5">Class Category</th>
+                      <td mat-cell *matCellDef="let element" class="pl-5">{{ element.classCategory }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="query">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Query</th>
+                      <td mat-cell *matCellDef="let element">{{ element.query }}</td>
+                    </ng-container>
+
+                    <ng-container matColumnDef="actions">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                      <span *ifAllowed="['items.properties.constraints.create']" class="text-accent-300 d-flex justify-content-center cursor-pointer" (click)="$event.stopPropagation(); onAddConstraint()">
+                        <span class="material-icons align-self-center mr-1">add_circle</span>
+                        <span class="align-self-center">Add Constraint</span>
+                      </span>
+                      </th>
+                      <td mat-cell *matCellDef="let element; let i = index;">
+                        <div class="d-flex justify-content-center">
+                          <button mat-icon-button *ifAllowed="['items.properties.constraints.update']" (click)="$event.stopPropagation(); openEditConstraintsModal(element)"><mat-icon>edit</mat-icon></button>
+                          <button mat-icon-button *ifAllowed="['items.properties.constraints.delete']" (click)="$event.stopPropagation(); removeConstraint(i)"><mat-icon>delete</mat-icon></button>
+                        </div>
+                      </td>
+                    </ng-container>
+                    <tr class="no-border mat-row" *matNoDataRow>
+                      <td class="mat-cell" colspan="5">No constraints have been defined yet.</td>
+                    </tr>
+                    <tr mat-header-row *matHeaderRowDef="['classCategory', 'query', 'actions']"></tr>
+                    <tr mat-row *matRowDef="let row; columns: ['classCategory', 'query', 'actions'];"></tr>
+                  </table>
+                </ng-template>
+              </mat-expansion-panel>
+            </ng-container>
+
+        </mat-accordion>
+        <app-component-loading-skeleton *ngIf="loading"></app-component-loading-skeleton>
+      </div>
+    </div>
+  </div>
+</div>

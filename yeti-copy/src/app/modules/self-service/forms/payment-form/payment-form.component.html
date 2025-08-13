@@ -1,0 +1,14 @@
+<h2>Payment Details</h2>
+<p>Please fill in all the details required to continue with your payment.</p>
+
+<div class="fs-16 mb-1 text-success">
+    <p class="mb-0">Order Number: {{ selfService.orderno }}</p>
+    <p class="mb-0">Order Total: {{ selfService.ordertotal | currency }}</p>
+</div>
+
+<app-form-credit-card [formGroup]="formGroup"></app-form-credit-card>
+
+<h4 class="mt-50 mb-20">Optional</h4>
+<div [formGroup]="formGroup">
+    <mat-checkbox formControlName="saveToCustomer" class="fs-16 lh-24 text-grey-1000">Save this card for later</mat-checkbox>
+</div>

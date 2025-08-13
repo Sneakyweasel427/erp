@@ -1,0 +1,30 @@
+<div class="dialog-content-wrapper">
+    <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title >
+      <div>
+        <h1 class="fs-16 lh-18 text-black font-400 mb-0">Credit Card Details</h1>
+      </div>
+      <button mat-icon-button tabindex="-1" class="close" (click)="cancel()">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </div>
+  
+    <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+      <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+      {{ errorMessage }}
+    </div>
+    <mat-dialog-content class="default-size">
+      <mat-spinner *ngIf="loading" [color]="['accent']" class="centered" diameter="40"></mat-spinner>
+      <div *ngIf="!loading" class="container">
+        <app-order-credit-card-form [formGroup]="formCreditCard" [creditCards]="creditCards" [options]="options"></app-order-credit-card-form>
+      </div>
+    </mat-dialog-content>
+  
+    <mat-dialog-actions>
+      <div class="container">
+        <div class="row">
+          <button [disabled]="loading" mat-flat-button (click)="cancel()" class="col bg-primary-100" color="default">Cancel</button>
+          <button [disabled]="loading" mat-flat-button (click)="save()" class="col" color="accent">Save</button>
+        </div>
+      </div>
+    </mat-dialog-actions>
+</div>

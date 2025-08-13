@@ -1,0 +1,46 @@
+.gallery-wrapper {
+    flex-wrap: wrap;
+    .image-wrapper {
+        width: 215px;
+        height: 215px;
+        overflow: hidden;
+        text-align: center;
+        display: inline-block;
+        position: relative;
+        margin: 0 15px 15px 0;
+        &:nth-child(3n+3){
+            margin-right: 0;
+        }
+        .download-img {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            text-align: center;
+            background: rgba(255,64,129, 0.3);
+            display: none;
+            cursor: pointer;
+            span {
+                vertical-align: middle;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                font-size: 40px;
+                margin: -25px 0 0 -25px;
+                color: #fff;
+            }
+        }
+        &:hover {
+            .download-img {
+                display: block;
+            }
+        }
+        img {
+            width: 100%;
+            height: 100%;
+            vertical-align: middle;
+            object-fit: contain;
+        }
+    }
+}

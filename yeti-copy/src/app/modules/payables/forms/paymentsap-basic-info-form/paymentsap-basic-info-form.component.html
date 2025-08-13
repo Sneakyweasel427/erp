@@ -1,0 +1,141 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type" required>
+          <mat-option *ngFor="let paymentType of paymentTypes"
+                      (click)="onPaymentTypeChange(paymentType)"
+                      [value]="paymentType">{{paymentType}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')" controlFriendlyName="type" matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Bank</mat-label>
+        <mat-select formControlName="bankcode" required >
+          <mat-option *ngFor="let bank of banks"
+                      (click)="onBankSelected(bank)"
+                      [value]="bank._id">{{ bank.name + ' ' + bank.account }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('bankcode')" controlFriendlyName="type" matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Method</mat-label>
+        <mat-select formControlName="method" required>
+          <mat-option *ngFor="let paymentMethod of filteredPaymentMethods"
+                      (click)="onPaymentMethodChange(paymentMethod._id)"
+                      [value]="paymentMethod._id">{{ paymentMethod._id}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('method')" controlFriendlyName="type" matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div *ngIf="formGroup.get('method').value === 'CHECK' && this.formGroup.get('type').value === 'PAYMENT'" class="row mt-2 mb-2">
+    <div class="col mt-3">
+      <mat-slide-toggle #setBillingSlider formControlName="setBilling" (change)="setBillingAddress($event.checked)" class="text-primary" labelPosition="before">Check
+        Address Same as Vendor Address
+      </mat-slide-toggle>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Document No.</mat-label>
+        <input matInput required formControlName="document" placeholder="Document No.">
+        <app-form-control-error [control]="formGroup.get('document')" controlFriendlyName="document" matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field [ngClass]="formGroup.get('date').invalid ? 'mat-form-field-invalid' : ''" class="w-100">
+        <mat-label>Date</mat-label>
+        <input matInput required
+               [disabled]="formGroup.get('method').value === 'CHECK' && formGroup.get('type').value === 'PAYMENT'"
+               [matDatepicker]="datePicker"
+               [max]="today"
+               [value]="formGroup.get('date').value | map:mapDatePickerValue"
+               (dateChange)="onDateChanged($event.value)"
+               (focus)="datePicker.open()">
+        <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('date')" controlFriendlyName="Date"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput required type="number" formControlName="amount" placeholder="Amount" (change)="onAmountChanged(); calculateDiscount(discTypeSelect.value)">
+        <app-form-control-error [control]="formGroup.get('amount')" controlFriendlyName="Amount"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Discount Type</mat-label>
+        <mat-select #discTypeSelect required (selectionChange)="onDiscountTypeChange()">
+          <mat-option [value]="'Percentage'">Percentage</mat-option>
+          <mat-option [value]="'Amount'">Amount</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field *ngIf="discTypeSelect.value === 'Percentage'" class="w-100">
+        <input matInput required formControlName="discper" placeholder="Discount %" type="number" (change)="calculateDiscount('Percentage')">
+        <app-form-control-error [control]="formGroup.get('discper')" controlFriendlyName="discper"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+      <mat-form-field *ngIf="discTypeSelect.value === 'Amount'" class="w-100">
+        <input matInput required formControlName="discamt" placeholder="Discount Amt" type="number" (change)="calculateDiscount('Amount')">
+        <app-form-control-error [control]="formGroup.get('discamt')" controlFriendlyName="discamt"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput type="text" formControlName="reference" placeholder="Reference">
+        <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Reference"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="notes" placeholder="Notes">
+        <app-form-control-error [control]="formGroup.get('notes')" controlFriendlyName="Notes"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <ng-container *ngIf="formGroup.get('method').value === 'CHECK' && this.formGroup.get('type').value === 'PAYMENT'">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="payto" placeholder="Pay To">
+          <app-form-control-error [control]="formGroup.get('payto')" controlFriendlyName="Pay To"
+                                  matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <app-form-address [formGroup]="formGroup.get('billingAddress')" [countries]="countries"></app-form-address>
+      </div>
+    </div>
+  </ng-container>
+</form>
+
+

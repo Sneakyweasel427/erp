@@ -1,0 +1,392 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-vendor-loading-skeleton *ngIf="loading"></app-vendor-loading-skeleton>
+    <mat-card *ngIf="vendor && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{this.vendor.vendname | titlecase}}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status">
+            <mat-label class="m-auto d-flex">
+              <app-vendor-status-icon  [vendor]="vendor"></app-vendor-status-icon>
+              <div class="text-primary mt-1 ml-2">{{ this.vendor.status.toLowerCase() | titlecase }}</div>
+            </mat-label>
+            <mat-select (selectionChange)="statusChanged($event)"  *ifAllowed="['vendors.properties.status.update']">
+              <mat-option *ngFor="let status of vendorStatusList" [value]="status._id">{{ status.description }}</mat-option>
+            </mat-select>
+          </div>
+        </div>
+        <div class="row-actions edit-space">
+          <button matTooltip="Edit" mat-icon-button *ifAllowed="['vendors.methods.update']"
+                  (click)="$event.stopPropagation();editBasicInfo()"
+                  class="text-primary cursor-pointer">
+            <i class="material-icons">edit</i>
+          </button>
+        </div>
+        <mat-card-subtitle><span class="vendor-id">{{vendor._id}} </span></mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">location_city</i>Address:
+                    </div>
+                    <div class="col-sm value margin-icon-left d-flex align-items-center line-height-address">
+                      <div
+                        *ngIf="vendor.address.address ||vendor.address.city || vendor.address.state || vendor.address.zip">
+                        <i *ngIf="vendor.address.isValid ==='invalid'"
+                           matTooltip="Invalid Address" class="material-icons icon text-error">warning</i>
+                        <i *ngIf="vendor.address.isValid !=='invalid'"
+                           class="material-icons icon text-success">done_all</i>
+                        <span>{{vendor.address.address}}</span><br/>
+                        <span class="d-block" [innerHTML]="vendor.address.notes | preserveNewLine"></span>
+                        <span>{{vendor.address.city}}, <span
+                          *ngIf="vendor.address.city && vendor.address.state"></span> {{vendor.address.state}}
+                          , {{vendor.address.zip}}
+                          </span><br/>
+                        <span
+                          *ngIf="vendor.address.country">{{ (vendor.address.country | map:countriesService.getCountryByIso.bind(countriesService)).countryName}}</span>
+                      </div>
+                      <span
+                        *ngIf="!vendor.address.address && vendor.address.city && vendor.address.state && vendor.address.zip && vendor.address.country">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Phone:
+                    </div>
+                    <div class="col-sm value">
+                      {{vendor.address.phone ? (vendor.address.phone | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Fax:
+                    </div>
+                    <div class="col-sm value">
+                      {{vendor.address.fax ? (vendor.address.fax | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Email:
+                    </div>
+                    <div
+                      class="col-sm {{vendor.address.email?'text-accent-A600':'text-black'}} value text-truncate">
+                      <a *ngIf="vendor.address && vendor.address.email"
+                         [href]="'mailto:' + vendor.address.email">{{vendor.address.email}}</a>
+                      <span *ngIf="!vendor.address.email">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Web:</div>
+                    <div class="col-sm {{vendor.address.web?'text-accent-A600':'text-black'}} value text-truncate">
+                      <a *ngIf="vendor.address && vendor.address.web"
+                         [href]="vendor.address.web">{{vendor.address.web}}</a>
+                      <span *ngIf="!vendor.address.web">N/A</span>
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span
+                      class="expand material-icons text-primary">{{showMidColumn ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order"
+                     [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">settings</i>Group:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{vendor.idgrp ? vendor.idgrp : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Is Supplier:
+                    </div>
+                    <div class="col-sm value text-danger text-align-right" *ngIf="!vendor.issupplier; else supplierYes">
+                      NO
+                    </div>
+                    <ng-template #supplierYes>
+                      <div class="col-sm value text-success text-align-right">
+                        YES
+                      </div>
+                    </ng-template>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Client ID:
+                    </div>
+                    <div
+                      class="col-sm value text-truncate text-align-right">
+                      {{vendor.idcust ? vendor.idcust : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0 d-flex">
+                      <i class="material-icons">assessment</i> Account Created
+                    </div>
+                    <div class="col-sm value text-align-right" *ifAllowed="['vendors.properties.datestart.read']">
+                      {{ vendor.datestart !== 0 ? (vendor.datestart * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0"
+                         *ifAllowed="['vendors.properties.datelastmn.read']">
+                      Last maintained
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{ vendor.datelastmn !== 0 ? (vendor.datelastmn * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper " *ifAllowed="['vendors.properties.notes.read']">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">textsms</i>Notes:
+                  </div>
+                  <div
+                    class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">{{vendor.notes ? vendor.notes : 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">monetization_on</i>Terms:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{vendor.payment.terms ? vendor.payment.terms : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Credit Limit:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{vendor.payment.creditlimit ? (vendor.payment.creditlimit | currency) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['vendors.properties.stats.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Outstanding balance:
+                    </div>
+                    <div class="col-sm value text-align-right"
+                         [ngClass]="{'text-danger' : vendor.stats.amtbaldue > 0}">
+                      <span class="material-icons pr-10" *ngIf="vendor.stats.amtbaldue > 0">warning</span>
+                      <span [ngClass]="{'outstanding-value-warning': vendor.stats.amtbaldue > 0}">
+                      {{vendor.stats.amtbaldue | currency:'USD'}}
+                  </span>
+                    </div>
+                    <div class="row item mr-0 ml-0"
+                         *ngIf="vendor.stats.amtbaldue !== 0">
+                      <div class="pr-0 pl-0 margin-icon-left d-flex justify-content-start flex-wrap w-100">
+                        <button (click)="goToStatementPreview(vendor)" class="outlined-generate-button">
+                          View Statement
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row"
+               *ifAllowed="['vendors.properties.notes.read']">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">textsms</i>Notes:
+                </div>
+                <div
+                  class="mw-100 margin-icon-left p-0 text-black value line-height-address">{{vendor.notes ? vendor.notes : 'N/A'}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-accordion *ngIf="!loading && vendor">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('vendors.properties.payment.creditlimit.read')||
+       authService.isAllowed('vendors.properties.payment.terms.read') ||authService.isAllowed('vendors.properties.glprocessing.accountset.read')||
+       authService.isAllowed('vendors.properties.taxreporting.type.read') ||authService.isAllowed('vendors.properties.glprocessing.bankid.read') ||
+       authService.isAllowed('vendors.properties.taxreporting.idtype.read') ||authService.isAllowed('vendors.properties.taxreporting.taxid.read') ||
+       authService.isAllowed('vendors.properties.taxreporting.class.read')">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                    collapsedHeight="72px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Settings</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit vendor settings</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0">
+            <button mat-icon-button
+                    matTooltip="Edit"
+                    class="default-icon-button"
+                    *ngIf="authService.isAllowed('vendors.properties.payment.creditlimit.update')||
+                           authService.isAllowed('vendors.properties.payment.terms.update') ||authService.isAllowed('vendors.properties.glprocessing.accountset.update')||
+                           authService.isAllowed('vendors.properties.taxreporting.type.update') ||authService.isAllowed('vendors.properties.glprocessing.bankid.update') ||
+                           authService.isAllowed('vendors.properties.taxreporting.idtype.update') ||authService.isAllowed('vendors.properties.taxreporting.taxid.update') ||
+                           authService.isAllowed('vendors.properties.taxreporting.class.update')"
+                    (click)="$event.stopPropagation();editVendorSettings()">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="expanded-margin pt-3 pb-3">
+            <div class="row properties">
+              <div class="col-md-16 col-lg-16">
+                <div class="row lh-24">
+                  <div class="text-primary label col-sm" *ifAllowed="['vendors.properties.payment.terms.read']">
+                    Given Terms:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.payment.terms ? vendor.payment.terms : 'N/A'}}
+                  </div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.payment.creditlimit.read']">
+                  <div class="text-primary label col-sm">
+                    Credit Limit:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.payment.creditlimit | currency}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.glprocessing.accountset.read']">
+                  <div class="text-primary label col-sm">
+                    Account Set:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.glprocessing.accountset ? vendor.glprocessing.accountset : 'N/A'}}</div>
+                </div>
+                <div class="row lh-24">
+                  <div class="text-primary label col-sm">
+                    GL Account:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.glprocessing.glaccount}} - {{vendor.glprocessing.gldesc}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.glprocessing.bankid.read']">
+                  <div class="text-primary label col-sm">
+                    Bank:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.glprocessing.bankid ? vendor.glprocessing.bankid : 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-16 col-lg-16" *ifAllowed="['vendors.properties.taxreporting.type.read']">
+                <div class="row lh-24">
+                  <div class="text-primary label col-sm">
+                    Type:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.taxreporting.type ? vendor.taxreporting.type : 'N/A'}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.taxreporting.idtype.read']">
+                  <div class="text-primary label col-sm">
+                    ID Type:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.taxreporting.idtype ? vendor.taxreporting.idtype : 'N/A'}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.taxreporting.taxid.read']">
+                  <div class="text-primary label col-sm">
+                    Tax ID:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.taxreporting.taxid ? vendor.taxreporting.taxid : 'N/A'}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.taxreporting.class.read']">
+                  <div class="text-primary label col-sm">
+                    Class:
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.taxreporting.class ? vendor.taxreporting.class : 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('vendors.properties.purchasing.usereordermodel.read')||
+       authService.isAllowed('vendors.properties.purchasing.leadtime.read') ||authService.isAllowed('vendors.properties.purchasing.shiptime.read')||
+       authService.isAllowed('vendors.properties.purchasing.orderinterval.read') ||authService.isAllowed('vendors.properties.glprocessing.bankid.read')">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="72px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Purchasing</span>
+              <span
+                class="panel-subtitle d-block text-primary-A100">View and edit the purchasing settings for this vendor</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0">
+            <button mat-icon-button matTooltip="Edit"
+                    class="default-icon-button"
+                    *ngIf="authService.isAllowed('vendors.properties.purchasing.usereordermodel.update')||
+                           authService.isAllowed('vendors.properties.purchasing.leadtime.update') ||authService.isAllowed('vendors.properties.purchasing.shiptime.update')||
+                           authService.isAllowed('vendors.properties.purchasing.orderinterval.update') ||authService.isAllowed('vendors.properties.glprocessing.bankid.update')"
+                    (click)="$event.stopPropagation();editVendorPurchasingSettings()">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="expanded-margin pt-3 pb-3">
+            <div class="row properties">
+              <div class="col-md-16 col-lg-16" *ifAllowed="['vendors.properties.purchasing.usereordermodel.read']">
+                <div class="row lh-24">
+                  <div class="text-primary label col-sm">
+                    Use reorder model:
+                  </div>
+                  <div class="value col-sm font-500">
+                    <div class="py-1 px-0 col-sm multi-line text-danger"
+                         *ngIf="!vendor.purchasing.usereordermodel; else useReorderModel">NO
+                    </div>
+                    <ng-template #useReorderModel>
+                      <div class="py-1 px-0 col-sm multi-line text-success">YES</div>
+                    </ng-template>
+                  </div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.purchasing.leadtime.read']">
+                  <div class="text-primary label col-sm">
+                    Lead time (weeks):
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.purchasing.leadtime ? vendor.purchasing.leadtime : 'N/A'}}</div>
+                </div>
+              </div>
+              <div class="col-md-16 col-lg-16">
+                <div class="row lh-24" *ifAllowed="['vendors.properties.purchasing.shiptime.read']">
+                  <div class="text-primary label col-sm">
+                    Ship time (weeks):
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.purchasing.shiptime ? vendor.purchasing.shiptime : 'N/A'}}</div>
+                </div>
+                <div class="row lh-24" *ifAllowed="['vendors.properties.purchasing.orderinterval.read']">
+                  <div class="text-primary label col-sm">
+                    Order interval (weeks):
+                  </div>
+                  <div class="value col-sm font-500">
+                    {{vendor.purchasing.orderinterval ? vendor.purchasing.orderinterval : 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

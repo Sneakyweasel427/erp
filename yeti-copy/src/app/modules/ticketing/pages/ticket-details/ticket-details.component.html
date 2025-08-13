@@ -1,0 +1,250 @@
+<app-ticket-details-skeleton *ngIf="!pageReady"></app-ticket-details-skeleton>
+
+<div *ngIf="pageReady" class="fluid-container pt-4 pb-4 mb-1 px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <div class="row" *ngIf="ticket.archived">
+    <mat-card class="col  mat-card mx-3 mb-4 archived-ticket text-white">This ticket is archived.</mat-card>
+  </div>
+  <div class="row align-items-start" [ngClass]="{'no-references':!references, 'has-references':references}">
+    <div class="flex-grow-1 row m-0 p-0 ticket-main-content" [ngClass]="{'col-36':!references, 'col-28':references}">
+      <div class="ticket-info-wrapper mb-20" [ngClass]="{'col-11':references, 'col-8':!references}">
+        <mat-card class="p-0">
+          <div class="bg-primary-100 bottom-border rounded-top  border-primary-600 card-header px-3 py-3">
+            <div class="row mx-0 px-0 justify-content-between flex-row-reverse">
+              <div class="col-auto text-right pr-0 align-self-start flex-shrink-0 flex-grow-0">
+                <button *ngIf="!ticket.archived" mat-icon-button class="bg-grey-100 text-primary-A100 shadow-none" [disableRipple]="true" (click)="openTicketEdit(ticket)">
+                  <i class="material-icons">edit</i>
+                </button>
+
+
+                <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Example icon-button with a menu" class="bg-grey-100 text-primary-A100 shadow-none" *ngIf="ticket.archived || ticket.stack === 'DONE'">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <div *ngIf="ticket.archived" mat-menu-item  (click)="restoreTicket(ticket)" >
+                    <mat-icon>unarchive</mat-icon>
+                    <span>Restore Ticket</span>
+                  </div>
+                  <div *ngIf="!ticket.archived && ticket.stack === 'DONE'"  mat-menu-item  (click)="archiveTicket(ticket)" >
+                    <mat-icon>archive</mat-icon>
+                    <span>Archive Ticket</span>
+                  </div>
+                </mat-menu>
+              </div>
+              <div class="col text-left pl-0 align-self-center flex-grow-1">
+                <h3 class="mb-0" *ngIf="boards" >
+                  <span *ngFor="let board of boards" class="badge text-uppercase font-500 mr-1" [ngStyle]="{ 'background': board.color }">{{ board.label }}</span>
+                </h3>
+              </div>
+            </div>
+            <div class="mt-2 mb-3">
+              <h3 class="font-500 ticket-subject lh-18">{{ ticket.subject }}</h3>
+            </div>
+            <div class="row justify-content-between mx-0 px-0 mb-2 priority">
+              <div class="col text-left pl-0 align-self-center text-grey-1000 font-400">Priority</div>
+              <div class="col text-right pr-0 align-self-center text-uppercase font-400" [ngClass]="ticket.priority === 'HIGH' ? 'text-danger' : 'text-grey-1000'">{{ ticket.priority }}</div>
+            </div>
+            <div class="row justify-content-between mx-0 px-0 mb-2 due-date" *ngIf="ticket.duedate">
+              <div class="col text-left pl-0 align-self-center font-400" [ngClass]="currentTimestamp > ticket.duedate * 1000 ? 'text-danger' : 'text-grey-1000'">Due Date:</div>
+              <div class="col text-right pr-0 align-self-center font-400" [ngClass]="currentTimestamp > ticket.duedate * 1000 ? 'text-danger' : 'text-grey-1000'">{{ ticket.duedate * 1000 | date }}</div>
+            </div>
+            <div class="row justify-content-between mx-0 px-0 mb-2 created">
+              <div class="col text-left pl-0 align-self-center text-grey-1000 font-400">Created:</div>
+              <div class="col text-right pr-0 align-self-center text-grey-1000 font-400">
+                <ng-container *ngIf="isSameDay(ticket.createdat)">{{ ticket.createdat * 1000 | date:'medium' | timeAgo }}</ng-container>
+                <ng-container *ngIf="!isSameDay(ticket.createdat) && isSameYear(ticket.createdat)">{{ ticket.createdat * 1000 | date:'MMM d' }}</ng-container>
+                <ng-container *ngIf="!isSameYear(ticket.createdat)">{{ ticket.createdat * 1000 | date:'shortDate' }}</ng-container>
+              </div>
+            </div>
+            <div *ngIf="ticket.tags.length > 0" class="row justify-content-between mx-0 px-0 mt-2">
+              <div class="col text-left pl-0 pr-0 align-self-center">
+                <span *ngFor="let tag of ticket.tags" class="badge badge-pill font-weight-normal bg-grey-600 mr-1 mb-1">{{ tag }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-primary-100 bottom-border border-primary-600 stack-info px-3 py-2">
+            <div *ngIf="!ticket.archived" class="row justify-content-between mx-0 px-0">
+              <div class="col text-left pl-0 pr-0 align-self-center font-500 text-grey-1000">
+                <div class="d-flex">
+                  <i class="material-icons align-self-center">all_inbox</i>
+                  <span class="font-500 align-self-center pl-2 text-grey-1000">{{ ticket.stack }}</span>
+                </div>
+  
+              </div>
+              <div class="col-auto text-center pl-0 pr-0 align-self-center font-500 d-flex">
+                <i class="material-icons align-self-center">arrow_right_alt</i>
+              </div>
+              <div class="col text-right pl-2 pl-xl-3 pr-0 align-self-center font-500 text-grey-1000">
+                <mat-select *ngIf="stacks" #ticketStack placeholder="Move To..." (selectionChange)="changeTicketStack($event, ticket)" [disabled]="ticket.assignedto.length === 0" class="mt-0 mb-0 p-1 ticketStack text-center text-grey-1000">
+                  <mat-option *ngFor="let stack of stacks | sortBy: 'asc':'order';" [value]="stack._id">{{ stack.label }}</mat-option>
+                </mat-select>
+              </div>
+            </div>
+          </div>
+          <div class="px-3 pb-3 ticket-stats">
+            <div class="users-list bottom-border mt-15 border-primary-600 mb-15">
+              <div class="row m-0 justify-content-start mb-2">
+                <span class="label text-uppercase text-grey-700 font-400">Assigned Users</span>
+              </div>
+              <div *ngFor="let assignedUser of ticket.assignedto" class="row m-0 justify-content-start">
+                <div class="col-auto px-0 align-self-center avatar-wrapper">
+                  <app-profile-image [name]="assignedUser.username"></app-profile-image>
+                </div>
+                <div class="col align-self-center name-wrapper text-grey-1000">
+                  <span>{{ assignedUser.username }}</span>
+                </div>
+              </div>
+              <div *ngIf="ticket.assignedto.length == 0" class="row m-0 justify-content-between assign-new-user">
+                <div class="w-100">
+                  <button (click)="openAssignTicket(ticket)" class="bg-transparent border-0 text-accent-300 d-flex pl-0">
+                    <span class="rounded-circle border-dashed col-auto d-flex justify-content-center">
+                      <i class="material-icons align-self-center border-round-dashed">add</i>
+                    </span>
+                    <span class="align-self-center col">Assign To</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="linked-docs-list bottom-border mb-15 border-primary-600">
+              <div class="row m-0 justify-content-start mb-2">
+                <span class="label text-uppercase text-grey-700 font-400">Linked Documents</span>
+              </div>
+              <div *ngIf="references">
+                <app-ticket-ref-item *ngFor="let reference of references; let i = index" [reference]="reference" (remove)="removeReference(i)" class="m-0 justify-content-between py-1"></app-ticket-ref-item>
+              </div>
+              <div class="row m-0 justify-content-between add-linked-document">
+                <div class="w-100">
+                  <button (click)="openAddDocumentsToTicket(ticket)" class="bg-transparent border-0 text-accent-300 d-flex pl-0">
+                    <span class="rounded-circle border-dashed col-auto d-flex justify-content-center">
+                      <i class="material-icons align-self-center border-round-dashed">add</i>
+                    </span>
+                    <span class="align-self-center col">Add Linked Document</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="last-update mb-3">
+              <div class="row m-0 justify-content-start mb-2">
+                <span class="label text-uppercase text-grey-700">Last update</span>
+              </div>
+              <div class="row">
+                <div class="col-20 text-left align-self-center text-grey-1000">{{ ticket.audtuser }}</div>
+                <div class="col text-right align-self-center text-grey-1000">
+                  <ng-container *ngIf="isSameDay(ticket.audttime)">{{ ticket.audttime * 1000 | date:'medium' | timeAgo }}</ng-container>
+                  <ng-container *ngIf="!isSameDay(ticket.audttime) && isSameYear(ticket.audttime)">{{ ticket.audttime * 1000 | date:'MMM d' }}</ng-container>
+                  <ng-container *ngIf="!isSameYear(ticket.audttime)">{{ ticket.audttime * 1000 | date:'shortDate' }}</ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card>
+      </div>
+      <div class="col flex-grow-1 activities-list-wrapper">
+        <mat-tab-group (selectedTabChange)="updateNewActivites()">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              Activities ({{ activities?.length }})
+            </ng-template>
+              <ng-container *ngIf="activities">
+                <app-activities-list [activities]="activities"
+                                     [ticket]="ticket"
+                                     [readonly]="ticket.archived"
+                                     [preopen]="preOpenActivity"
+                                     (emailReply)="openEmailReply($event)"
+                                     (emailForward)="openEmailForward($event)"></app-activities-list>
+              </ng-container>
+          </mat-tab>
+  
+          <mat-tab>
+            <ng-template mat-tab-label>
+              New ({{ newActivities?.length || '0' }})
+            </ng-template>
+            <ng-container *ngIf="newActivities">
+              <ng-container *ngIf="newActivities.length; else noNewActivities">
+                <app-activities-list [activities]="newActivities"
+                                     [ticket]="ticket"
+                                     [readonly]="ticket.archived"
+                                     [preopen]="preOpenActivity"
+                                     (emailReply)="openEmailReply($event)"
+                                     (emailForward)="openEmailForward($event)"></app-activities-list>
+              </ng-container>
+              <ng-template #noNewActivities>No new activities</ng-template>
+            </ng-container>
+          </mat-tab>
+  
+          <mat-tab *ngIf="draftActivities?.length > 0">
+            <ng-template mat-tab-label>
+              Drafts ({{ draftActivities.length }})
+            </ng-template>
+                <div class="drafts">
+                  <div class="draft-box bg-grey-100" *ngFor="let draft of draftActivities; let i = index" (click)="showActivityCreate(draft)">
+                    <div class="mx-0 w-100">
+                      <div class="user-info pl-0 text-grey-1000 row ml-0">
+                        <div class="col-auto pl-0">
+                          <span class="badge badge-pill text-uppercase mr-2 w-100 bg-grey-600">{{ draft.type }}</span>
+                        </div>
+                        <div class="col-auto pl-0 mr-auto email-recipients" *ngIf="draft.type === 'EMAIL' && draft.from?.length > 0" >
+                          <div class="row m-0 justify-content-start mb-0">
+                            <div class="col-auto pr-1  pl-0 text-uppercase font-400 mb-0 label">From:</div>
+                            <div class="col-auto p-0 align-self-top mb-0 mail-address">
+                              {{ draft.from }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="activity-body pr-0 pt-1">
+                        <h4 class="title text-grey-A300 font-weight-medium">{{ draft.subject }}</h4>
+                        <div class="text-grey-1000 p-0" *ngIf="draft.body?.length > 0">
+                          <div [innerHTML]="draft.body | stripHtml | slice:0:90" class="d-inline"></div>
+                          <div class="d-inline">{{!!draft.body && draft.body.length > 90 ? '...' : ''}}</div>
+                        </div>
+                        <div *ngIf="draft.documents?.length > 0" class="attachment pt-3">
+                          <span class="text-accent-300 d-inline-flex pointer-cursor" (click)="openAttachedDocumentsList(draft.documents);$event.stopPropagation()">
+                            <i class="material-icons mr-1 text-grey-1000">attachment</i> {{ draft.documents.length }} document{{ draft.documents.length > 1 ? 's':'' }} attached</span>
+                        </div>
+                      </div>
+                    </div>
+                    <button mat-mini-fab class="bg-grey-100 text-primary-A100 shadow-none mr-n2 draft-action" (click)="confirmAndRemoveActivityDraft(draft).toPromise(); $event.stopPropagation()" [disableRipple]="true">
+                      <i class="material-icons">delete_outline</i>
+                    </button>
+                  </div>
+                </div>
+          </mat-tab>
+        </mat-tab-group>
+  
+        <div class="activity-create position-absolute">
+          <div>
+            <button (click)="openDocumentCreate()" mat-icon-button aria-label="Add Document" class="rounded-circle bg-primary-400 mr-2" matTooltip="Add Documents">
+              <mat-icon class="text-accent-300">folder_open</mat-icon>
+            </button>
+  
+            <button (click)="openNoteCreate()" mat-icon-button aria-label="Add Note" class="rounded-circle bg-primary-400 mr-2" matTooltip="Write a Note">
+              <mat-icon class="text-accent-300 material-icons-outlined">text_snippet</mat-icon>
+            </button>
+  
+            <button (click)="openEmailCreate()" mat-icon-button aria-label="Send Email" class="rounded-circle bg-primary-400 mr-0" matTooltip="Send Email">
+              <mat-icon class="text-accent-300 material-icons-outlined">drafts</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-container *ngIf="references">
+      <div class="col-8 ticket-references-wrapper">
+        <mat-tab-group>
+          <mat-tab disabled>
+            <ng-template mat-tab-label>
+              Linked Documents 
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+        <ng-container *ngIf="activities">
+          <app-reference-summary *ngFor="let reference of references" [id]="reference.id" [type]="reference.type" [details]="reference.__document"></app-reference-summary>
+        </ng-container>
+      </div>
+    </ng-container>
+  </div>
+
+  <div>
+    <app-minimized-drafts [activities]="minimizedDrafts" (maximize)="openMinimizedActivityDraft($event)" (openInFull)="openMinimizedActivityDraftFull($event)" (removeDraft)="removeMinimizedDraft($event)"></app-minimized-drafts>
+  </div>
+</div>

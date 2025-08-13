@@ -1,0 +1,120 @@
+<div class="py-4">
+  <div class="container">
+    THIS PAGE NEED REFACTORING TO WORK WITH NEW LISTING COMPONENT
+    <!-- <app-list-collection [collection]="collection"
+                         [displayedColumns]="displayedColumns"
+                         [config]="configTable"
+                         [pagination]="pagination"
+                         [dependenciesFetched]="true"
+                         matSort
+                         [matSortDisableClear]="true">
+      <ng-container matColumnDef="docno">
+        <mat-header-cell *matHeaderCellDef> Document # </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <a *ngIf="history"
+             [routerLink]="getDocumentUrl(history)">{{ getDocumentNumber(history) }}</a>
+
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="doctype">
+        <mat-header-cell *matHeaderCellDef> Doc Type </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ prettifyDocumentType(history) }}
+          </span>
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="clientno">
+        <mat-header-cell *matHeaderCellDef> Client # </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <a *ngIf="history"
+             [routerLink]="getReferenceUrl(history)">{{ history.reference }}</a>
+
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <mat-header-cell *matHeaderCellDef> Date </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ history.date * 1000 | date:'MM/dd/yyyy' }}
+          </span>
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="location">
+        <mat-header-cell *matHeaderCellDef> Location </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ history.location }}
+          </span>
+
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="qty">
+        <mat-header-cell *matHeaderCellDef> Qty. </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ history.qty }}
+          </span>
+
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="qtyoh">
+        <mat-header-cell *matHeaderCellDef> Qty. On Hand </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ history.qtyoh }}
+          </span>
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="uom">
+        <mat-header-cell *matHeaderCellDef> Unit of Measure </mat-header-cell>
+        <mat-cell *matCellDef="let history">
+          <span *ngIf="history">
+            {{ history.uom | notAvailableInfo }}
+          </span>
+
+          <div *ngIf="!history"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+    </app-list-collection> -->
+  </div>
+
+</div>

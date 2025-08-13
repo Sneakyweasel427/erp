@@ -1,0 +1,139 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-stepper linear>
+    <app-step [stepControl]="customerMatchForm" label="Customer Match" icon="info">
+      <mat-form-field class="w-100">
+        <input matInput #searchInput placeholder="Search for matching customer" (keyup.enter)="searchForCustomers(searchInput.value)">
+        <mat-icon *ngIf="!loading && !searchInput.value" class="cursor-pointer text-grey-1000" (click)="searchForCustomers(searchInput.value)" matSuffix>search</mat-icon>
+        <mat-icon *ngIf="!loading && searchInput.value" class="cursor-pointer text-grey-1000" (click)="searchInput.value = ''" matSuffix>clear</mat-icon>
+        <mat-spinner *ngIf="loading" class="mt-1" diameter="24" matSuffix></mat-spinner>
+      </mat-form-field>
+
+      <form class="mt-4" [formGroup]="customerMatchForm" *ngIf="!loading">
+        <mat-radio-group formControlName="custno" class="d-flex flex-column">
+          <table [dataSource]="customersSearchResults" mat-table class="small-table-row details-panel-table">
+            <ng-container matColumnDef="selected">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal"></th>
+              <td mat-cell *matCellDef="let customer">
+                <mat-radio-button [value]="customer._id" class="d-block mt-2"></mat-radio-button>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="custname">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Customer Name</th>
+              <td mat-cell *matCellDef="let customer"> {{ customer.custname }} </td>
+            </ng-container>
+            <ng-container matColumnDef="custno">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Customer #</th>
+              <td mat-cell *matCellDef="let customer"> {{customer._id}} </td>
+            </ng-container>
+            <ng-container matColumnDef="city">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal">City</th>
+              <td mat-cell *matCellDef="let customer">
+                <div class="info-block overflow-hidden">
+                  <div class="right text-truncate">
+                    <div class="text-truncate">
+                      {{ customer.billing.city }}
+                      <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="address"></i>
+                    </div>
+                  </div>
+                </div>
+                <ng-template #address>
+                  <div class="address-tooltip">
+                    <div class="row">
+                      <div class="col-2" *ngIf="customer.billing.isValid === 'api_validated'">
+                        <i class="icon-pin"></i>
+                      </div>
+                      <div class="col">
+                        <p>{{ customer.billing.address }}</p>
+                        <p>{{ customer.billing.city }}, {{ customer.billing.state }}, {{ customer.billing.zip }}</p>
+                        <p>{{ customer.billing.country }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="state">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State</th>
+              <td mat-cell *matCellDef="let customer">
+                {{customer.billing.state}}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="country">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country</th>
+              <td mat-cell *matCellDef="let customer">
+                {{customer.billing.country}}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                <div class="d-flex justify-content-center">
+                  <div>Status</div>
+                </div>
+              </th>
+              <td mat-cell *matCellDef="let customer">
+                <span *ngIf="customer" class="status-icon d-flex justify-content-center">
+                  <app-customer-status-icon [customer]="customer" matTooltip="{{ customer.status | titlecase }}" class="text"></app-customer-status-icon>
+                </span>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['selected', 'custname', 'custno', 'city', 'state', 'country', 'status']">
+            </tr>
+            <tr mat-row (click)="onCustomerSelect(customersSearchResults[customerIndex])"
+                *matRowDef="let row; columns: ['selected', 'custname', 'custno', 'city', 'state', 'country', 'status']; let customerIndex=index">
+            </tr>
+            <tr class="no-border mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="8">No matching records were found</td>
+            </tr>
+          </table>
+        </mat-radio-group>
+      </form>
+      <footer>
+        <div class="row">
+          <div class="col-9">
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600 text-grey-1000" (click)="cancelLeadCreate()">Cancel</button>
+          </div>
+          <div class="col-9 offset-9">
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600 text-grey-1000" (click)="customerMatchForm.reset();this.leadBasicInfoForm.reset()">Unmatch</button>
+          </div>
+          <div class="col-9">
+            <button mat-flat-button color="accent" class="w-100 alt-btn" cdkStepperNext (click)="customerMatchForm.markAllAsTouched()">Continue</button>
+          </div>
+        </div>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="leadBasicInfoForm" label="Basic Information" icon="info">
+      <app-lead-basic-info-form [formGroup]="leadBasicInfoForm" [salesReps]="saleReps" [customerGroups]="customerGroups"></app-lead-basic-info-form>
+      <footer>
+        <div class="row">
+          <div class="col-9">
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600 text-grey-1000" (click)="cancelLeadCreate()">Cancel</button>
+          </div>
+          <div class="col-9 offset-9">
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+          </div>
+          <div class="col-9">
+            <button mat-flat-button color="accent" class="w-100 align-middle alt-btn" cdkStepperNext (click)="leadBasicInfoForm.markAllAsTouched()">Continue</button>
+          </div>
+        </div>
+      </footer>
+    </app-step>
+
+    <app-step [stepControl]="addressForm" label="Address Information" icon="contacts">
+      <app-form-address [formGroup]="addressForm" [countries]="countries"></app-form-address>
+      <footer>
+        <div class="row">
+          <div class="col-9">
+            <button mat-flat-button class="alt-btn bg-grey-600 text-grey-1000 w-100" (click)="cancelLeadCreate()">Cancel</button>
+          </div>
+          <div class="col-9 offset-9">
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+          </div>
+          <div class="col-9">
+            <button mat-flat-button color="accent" class="w-100 alt-btn" cdkStepperNext (click)="addressForm.markAllAsTouched();handleSave()">Continue</button>
+          </div>
+        </div>
+      </footer>
+    </app-step>
+  </app-stepper>
+</div>

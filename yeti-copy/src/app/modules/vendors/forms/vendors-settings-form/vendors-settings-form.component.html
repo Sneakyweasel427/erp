@@ -1,0 +1,125 @@
+<form [formGroup]="formGroup">
+  <div class="pt-3 pb-3">Terms</div>
+  <div formGroupName="payment">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Terms</mat-label>
+          <mat-select formControlName="terms">
+            <mat-option *ngFor="let terms of paymentTerms" [value]="terms._id">{{ terms.description }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('payment').get('terms')"
+                                  controlFriendlyName="Terms"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput type="number" min="0" formControlName="creditlimit" placeholder="Credit Limit">
+          <app-form-control-error [control]="formGroup.get('payment').get('creditlimit')"
+                                  controlFriendlyName="Credit Limit"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+  <div class="pt-5 pb-3">
+    GL Processing
+  </div>
+  <div formGroupName="glprocessing">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>GL Account</mat-label>
+          <mat-select formControlName="glaccount" required (selectionChange)="updateGlDesc($event)">
+            <mat-option *ngFor="let glAccount of glAccounts" [value]="glAccount._id">{{ glAccount.desc }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('glprocessing').get('glaccount')"
+                                  controlFriendlyName="GlProcessing"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Account Set</mat-label>
+          <mat-select formControlName="accountset" required>
+            <mat-option *ngFor="let glProcessingOption of glProcessingOptions"
+                        [value]="glProcessingOption.setid">{{ glProcessingOption.desc }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('glprocessing').get('accountset')"
+                                  controlFriendlyName="Status"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Bank</mat-label>
+          <mat-select formControlName="bankid" required>
+            <mat-option *ngFor="let bank of banks" [value]="bank._id">{{ bank.name + ' ' + bank.account }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('glprocessing').get('bankid')"
+                                  controlFriendlyName="Status"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+  <div class="pt-5 pb-3">
+    Tax Processing
+  </div>
+  <div formGroupName="taxreporting">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Tax Reporting Type</mat-label>
+          <mat-select formControlName="type" required>
+            <mat-option *ngFor="let type of taxReportingTypes" [value]="type">{{ type }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('taxreporting').get('type')"
+                                  controlFriendlyName="TaxReporting"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>ID Type</mat-label>
+          <mat-select formControlName="idtype" required>
+            <mat-option *ngFor="let type of idTypes" [value]="type">{{ type }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('taxreporting').get('idtype')"
+                                  controlFriendlyName="IdType"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="taxid" placeholder="Tax ID">
+          <app-form-control-error [control]="formGroup.get('taxreporting').get('taxid')"
+                                  controlFriendlyName="TaxID"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="class" placeholder="Class">
+          <app-form-control-error [control]="formGroup.get('taxreporting').get('class')"
+                                  controlFriendlyName="Class"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+</form>

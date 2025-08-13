@@ -1,0 +1,185 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pb-5">
+    <ng-container>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <nav mat-tab-nav-bar class="tabs" [color]="currentTab.color" [disableRipple]="true" [ngClass]="[currentTab.color ? 'mat-'+currentTab.color : '']">
+          <a mat-tab-link *ngFor="let tab of tabs"
+             [active]="currentTab.name === tab.name"
+             [disabled]="tab.disabled"
+             [ngClass]="[tab.color ? 'hover-' + tab.color : '']"
+             (click)="currentTab = tab">
+  
+            <mat-icon [ngClass]="[currentTab.name === tab.name ? 'text-' + tab.color : '']">{{ tab.matIcon }}</mat-icon>
+            {{ tab.label }}
+            <mat-chip-list *ngIf="tab.count !== undefined && tab.count !== null">
+              <mat-chip>{{ tab.count }}</mat-chip>
+            </mat-chip-list>
+          </a>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer" (click)="onExport()"> 
+            <mat-icon>download</mat-icon>
+          </button>
+          <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      </div>
+      <app-skelethon *ngIf="!pageReady" [skelethonConfig]="headerSkeletonConfig"></app-skelethon>
+      <app-skelethon *ngIf="!pageReady" [skelethonConfig]="tableSkeletonConfig"></app-skelethon>
+      <mat-table class="app-collection-results" *ngIf="pageReady" #matSort="matSort" (matSortChange)="setSorting(matSort)" matSort [dataSource]="currentTab.data">
+        <ng-container matColumnDef="image">
+            <mat-header-cell *matHeaderCellDef>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <img [item]="item._id.itemno" class="img-fluid" width="140"/>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="item">
+            <mat-header-cell *matHeaderCellDef>
+              <span mat-sort-header="item">Item </span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <a *ngIf="authService.isAllowed('items.methods.read')" [routerLink]="['/', 'inventory', 'items', item._id.itemno]" >{{ item._id.itemno}}</a>
+                <span *ngIf="!authService.isAllowed('items.methods.read')"  class="text-truncate">{{item._id.itemno}}</span>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="description">
+            <mat-header-cell *matHeaderCellDef>
+              <span>Description </span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <span>{{item.description}}</span>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="invoices">
+            <mat-header-cell *matHeaderCellDef>
+              <span>Invoices </span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div>
+                    <div class="text-truncate" *ngFor="let _item of item.documents">
+                        <a [routerLink]="['/', 'receivables', 'invoices', _item.invno]" >{{ _item.invno ? _item.invno : 'N/A' }}</a>
+                      </div>
+                </div>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="credits">
+            <mat-header-cell *matHeaderCellDef>
+              <span>Credits </span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div>
+                    <div class="text-truncate" *ngFor="let _item of item.documents">
+                        <a *ngIf="_item.crdno" [routerLink]="['/', 'receivables', 'credits', _item.crdno]" >{{ _item.crdno ? _item.crdno : 'N/A' }}</a>
+                      </div>
+                </div>
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="year">
+            <mat-header-cell *matHeaderCellDef mat-sort-header="year">
+              <div>Year</div>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+              <div class="mat-cell-contents">
+                <div class="text-truncate">{{ item._id.year ?  item._id.year : 'N/A' }}</div>
+              </div>
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="month">
+            <mat-header-cell *matHeaderCellDef mat-sort-header="month">
+              <div>Month</div>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+              <div class="mat-cell-contents">
+                <div class="text-truncate">{{ item._id.month ? getMonthName(item._id.month) : 'N/A' }}</div>
+              </div>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="qty">
+            <mat-header-cell *matHeaderCellDef mat-sort-header="qty">
+              <div>Qty</div>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+              <div class="mat-cell-contents">
+                <div class="info-block">
+                    <div class="left">
+                      <div class="text-truncate"> {{ item.qty ? item.qty : 'N/A' }}</div>
+                    </div>
+                    <div class="right pl-10" *ngIf="item.return">
+                      <i class="icon-info text-primary-700 cursor-pointer v-align-middle" matTooltip="Return: {{item.return}}"></i>
+                    </div>
+                  </div>
+              </div>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="value">
+            <mat-header-cell *matHeaderCellDef mat-sort-header="value">
+              <div>Value</div>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+              <div class="mat-cell-contents">
+                <div class="text-truncate" *ngIf="item.value">{{ item.value | currency }}</div>
+                <div *ngIf="!item.value">N/A</div>
+              </div>
+            </mat-cell>
+          </ng-container>
+          <ng-container matColumnDef="_actions">
+            <mat-header-cell *matHeaderCellDef></mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                    <div class="row-actions-container">
+                        <div class="row-actions p-0">
+                            <button mat-icon-button matTooltip="Preview Credit Details" (click)="showCreditDetails(creditPreview)" class="ml-10">
+                                <mat-icon>remove_red_eye</mat-icon>
+                            </button>
+                            <ng-template #creditPreview>
+                                <table mat-table [dataSource]="item.documents">
+                                    <ng-container matColumnDef="creditno">
+                                      <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Credit No. </th>
+                                      <td mat-cell *matCellDef="let element" class="pl-4">
+                                          <a *ngIf="authService.isAllowed('credits.methods.read')" [routerLink]="['/','receivables','credits',element.crdno]" class="text-decoration-none text-accent-300">{{element.crdno}}</a>
+                                          <span *ngIf="!authService.isAllowed('credits.methods.read')">{{element.crdno}}</span>
+                                        </td>
+                                    </ng-container>
+                                    <ng-container matColumnDef="creditName">
+                                      <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Invoice No. </th>
+                                      <td mat-cell *matCellDef="let element" class="pl-4">
+                                          <a *ngIf="authService.isAllowed('invoices.methods.read')" [routerLink]="['/','receivables','invoices',element.invno]" class="text-decoration-none text-accent-300">{{element.invno}}</a>
+                                          <span *ngIf="!authService.isAllowed('invoices.methods.read')">{{element.invno}}</span>
+                                        </td>
+                                    </ng-container>
+                                    <ng-container matColumnDef="invoiceDate">
+                                      <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Invoice Date </th>
+                                      <td mat-cell *matCellDef="let element" class="pl-4"> {{element.invdate *1000 | date: 'MM/dd/yyyy'}} </td>
+                                    </ng-container>
+
+                                    <ng-container matColumnDef="qty">
+                                      <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Qty. </th>
+                                      <td mat-cell *matCellDef="let element" class="pl-4"> {{element.qty}} </td>
+                                    </ng-container>
+                                    <ng-container matColumnDef="type">
+                                        <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Type </th>
+                                        <td mat-cell *matCellDef="let element" class="pl-4"> {{element.type}} </td>
+                                      </ng-container>
+                                    <ng-container matColumnDef="value">
+                                      <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Value </th>
+                                      <td mat-cell *matCellDef="let element" class="pl-4"> {{element.value | currency}} </td>
+                                    </ng-container>
+                                    <tr mat-header-row *matHeaderRowDef="['creditno','creditName','invoiceDate','qty','type','value']"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: ['creditno','creditName','invoiceDate','qty','type','value'];"></tr>
+                                  </table>
+                              </ng-template>
+                        </div>
+                    </div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <div *matNoDataRow class="w-100"><div class="no-data p-3">No matching records were found</div></div>
+        <mat-header-row *matHeaderRowDef="currentTab.tableColumns" class="two-levels-header"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: currentTab.tableColumns; let i = index" [id]="entity._id" ></mat-row>
+      </mat-table>
+    </ng-container>
+  </div>
+
+

@@ -1,0 +1,96 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">{{ account._id }} Details</h2>
+    </div>
+    <div>
+      <button mat-icon-button matTooltip="Print" (click)="$event.stopPropagation(); goToPrintPreview()" class="mr-15 text-primary">
+        <mat-icon>print</mat-icon>
+      </button>
+      <button mat-icon-button class="close" tabindex="-1" (click)="close();">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </div>
+<!--    <app-print-button resource="items" [identifier]="account._id" [printTemplates]="printTemplates"></app-print-button>-->
+
+  </div>
+  <mat-spinner *ngIf="loading || searching" [color]="['accent']" style="position:absolute;"></mat-spinner>
+  <mat-dialog-content *ngIf="!loading && !searching">
+
+    <div class="row search py-3 pl-15 pr-15" [formGroup]="searchForm">
+      <div class="col-14">
+        <mat-form-field class="w-100">
+          <mat-label>From</mat-label>
+          <input matInput
+                 #fromDateInput
+                 [matDatepicker]="fromDatePicker"
+                 [value]="searchForm.get('fromdate').value | map:mapDatePickerValue"
+                 (focus)="fromDatePicker.open()">
+          <mat-datepicker-toggle [for]="fromDatePicker" matSuffix></mat-datepicker-toggle>
+          <mat-datepicker #fromDatePicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="col-14">
+        <mat-form-field class="w-100">
+          <mat-label>To</mat-label>
+          <input matInput
+                 #toDateInput
+                 [matDatepicker]="toDatePicker"
+                 [value]="searchForm.get('todate').value | map:mapDatePickerValue"
+                 [max]="today"
+                 (focus)="toDatePicker.open()">
+          <mat-datepicker-toggle [for]="toDatePicker" matSuffix></mat-datepicker-toggle>
+          <mat-datepicker #toDatePicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="col-8 align-self-center">
+        <button mat-flat-button color="accent" [disabled]="searching" class="w-100 bg-disable-accent" (click)="onUpdateSearchDates(fromDateInput.value, toDateInput.value)">Apply</button>
+      </div>
+    </div>
+    <table class="items-table mb-5">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Date</th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Source / Source Doc.</th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Document</th>
+        <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Amount</th>
+        <th class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <ng-container *ngIf="accountDetails.length; else noResults">
+        <ng-container *ngFor="let item of accountDetails; let isLast = last">
+          <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+            <td class="mat-cell">
+              <div>{{ item.date !== 0 ? (item.date * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+            </td>
+            <td class="mat-cell">
+              <div>
+                <span>{{ item.source + '/' + item.sourcedoc }}</span>
+              </div>
+            </td>
+            <td class="mat-cell">
+              <div>{{ item.reference ? item.reference : 'N/A' }}</div>
+            </td>
+            <td class="mat-cell">
+              <div>{{ item.amount | currency }}</div>
+            </td>
+            <td class="mat-cell">
+              <div>
+                <button mat-icon-button matTooltip="Document Details" (click)="$event.stopPropagation(); openDocumentDetailsModal(item)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-container>
+      <ng-template #noResults>
+        <div class="ml-3 mt-3">No Documents Found</div>
+      </ng-template>
+      </tbody>
+
+    </table>
+  </mat-dialog-content>
+</div>

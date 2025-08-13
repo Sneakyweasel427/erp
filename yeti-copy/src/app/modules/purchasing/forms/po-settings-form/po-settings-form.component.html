@@ -1,0 +1,76 @@
+<form [formGroup]="formGroup">
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>PO Number</mat-label>
+                <input matInput formControlName="ponumber">
+                <app-form-control-error [control]="formGroup.get('ponumber')" controlFriendlyName="PO Number" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>FOB</mat-label>
+                <input matInput formControlName="fob">
+                <app-form-control-error [control]="formGroup.get('fob')" controlFriendlyName="FOB" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="2" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Terms</mat-label>
+                <mat-select formControlName="terms">
+                    <mat-option *ngFor="let term of paymentTerms" [value]="term._id">{{ term.description }}</mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('terms')" controlFriendlyName="Terms" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Discount (%)</mat-label>
+                <input type="number" matInput formControlName="discper">
+                <app-form-control-error [control]="formGroup.get('discper')" controlFriendlyName="Discount" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Reference</mat-label>
+                <textarea matInput formControlName="reference" rows="2" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Reference" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Comments</mat-label>
+                <textarea matInput formControlName="comments" rows="2" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Tags</mat-label>
+                <app-input-chips formControlName="tags">
+                    <mat-option *ngFor="let tag of tags" [value]="tag">{{ tag }}</mat-option>
+                </app-input-chips>
+                <app-form-control-error [control]="formGroup.get('tags')" controlFriendlyName="Tags" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+</form>
+
+

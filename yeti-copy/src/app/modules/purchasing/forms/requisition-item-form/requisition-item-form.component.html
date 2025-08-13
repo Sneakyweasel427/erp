@@ -1,0 +1,81 @@
+<div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+  <div class="row m-0  flex-nowrap">
+    <div class="col-5 px-0">
+      <img [item]="formGroup.get('itemno').value" class="img-fluid" width="140"/>
+    </div>
+    <div class="col-36 px-0">
+      <div class="row m-0">
+        <div class="col-5">
+          <mat-form-field class="w-100">
+            <mat-label>{{ formGroup.get('itemno').value }}</mat-label>
+            <input matInput formControlName="description">
+            <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-4 text-center">
+              <mat-label class="text-primary-700 fs-10">Vendor</mat-label><br/>
+              <div class="mt-2 text-truncate">{{formGroup.get('vendno').value}}</div>
+        </div>
+        <div class="col-6">
+          <mat-form-field class="w-100">
+            <mat-label>Location</mat-label>
+            <mat-select formControlName="location" required>
+              <mat-option *ngFor="let itemLocation of itemLocations"
+                          [value]="itemLocation._id">{{itemLocation._id}}</mat-option>
+            </mat-select>
+            <app-form-control-error [control]="formGroup.get('location')" controlFriendlyName="Location"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-6">
+          <mat-form-field class="w-100">
+            <mat-label>Qty.</mat-label>
+            <input matInput type="number" formControlName="qtyorder" required>
+            <app-form-control-error [control]="formGroup.get('qtyorder')" controlFriendlyName="Qty"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-4">
+          <mat-form-field class="w-100">
+            <mat-label>Unit Cost.</mat-label>
+            <input matInput type="number" formControlName="unitcost" required>
+            <app-form-control-error [control]="formGroup.get('unitcost')" controlFriendlyName="Unit Cost"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-4">
+          <div class="w-100">
+            <mat-label class="text-primary">Total</mat-label><br/>
+            <div class="mt-2">{{(formGroup.get('unitcost').value * formGroup.get('qtyorder').value) | currency}}</div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="pt-3 pl-1">
+            <button *ngIf="!formGroup.disabled" mat-icon-button type="button" matTooltip="Remove item from requisition"
+                    class="icon-close" (click)="onRemove();"></button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="showCommentsInput" class="row">
+        <div class="col-31 ml-2">
+          <mat-form-field class="w-100">
+            <mat-label>Comments</mat-label>
+            <input matInput formControlName="comments">
+            <mat-icon matSuffix class="cursor-pointer"
+                      (click)="formGroup.get('comments').setValue(''); showCommentsInput = !showCommentsInput;">clear
+            </mat-icon>
+            <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments"
+                                    matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row mt-3 text-accent-300">
+        <div *ngIf="!showCommentsInput && !formGroup.disabled" class="col-auto ml-3 d-flex">
+          <span class="cursor-pointer" (click)="showCommentsInput = !showCommentsInput">Add Comments</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

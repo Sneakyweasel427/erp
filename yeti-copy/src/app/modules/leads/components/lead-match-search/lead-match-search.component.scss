@@ -1,0 +1,96 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+mat-spinner {
+  left: 0 !important;
+  top:25%;
+}
+
+.mat-dialog-content {
+  padding-left: 30px;
+  padding-right:30px;
+}
+
+.info-block {
+  display: flex;
+  align-items: center;
+
+  .icon-info {
+    margin-right: 10px;
+    font-size: 18px;
+
+    &:hover {
+      color: mat.get-color-from-palette($grey-palette, A100) !important;
+    }
+  }
+
+  .left {
+    flex-grow: 1;
+  }
+
+  .right {
+    flex-grow: 7;
+  }
+}
+
+.address-tooltip {
+  .icon-pin {
+    font-size: 18px;
+    color: mat.get-color-from-palette($green-palette, 500);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  mat-divider {
+    margin: 5px 0;
+  }
+}
+
+.mat-column-custname {
+  max-width: 10vw;
+}
+
+.mat-column-city {
+  max-width: 100px;
+}
+
+.mat-column-state {
+  max-width: 45px;
+}
+
+.mat-column-matchweight {
+  max-width:100px;
+
+  @media(max-width:1070px) {
+    max-width:45px;
+  }
+}
+
+.mat-column-status {
+  width: 72px;
+}
+
+.mat-column-selected {
+  width:40px;
+}
+
+.status-icon {
+  font-size: 18px;
+  margin: 0 auto;
+}
+
+.mat-table {
+  .mat-cell {
+    @media(max-width:990px) {
+      &:first-of-type{
+        padding-left: 12px
+      }
+      &:last-of-type {
+        padding-right:12px;
+      }
+
+    }
+  }
+}

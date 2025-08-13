@@ -1,0 +1,204 @@
+<mat-card>
+    <mat-card-header class="bg-primary-100 border-bottom  border-primary-600">
+      <mat-card-title>Reference search</mat-card-title>
+      <button mat-icon-button class="close" (click)="cancel()">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </mat-card-header>
+  
+    <mat-card-content class="default-size">
+        <div *ngIf="!loading">
+            <div *ngIf="results && results.length" class="items-list">
+                <ng-container *ngIf="referenceType">
+                    <div [ngSwitch]="referenceType">
+                        <ng-container *ngSwitchCase="'customers'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                    <div class="col-18 align-self-center">
+                                            <span class="text-left text-grey-700 text-uppercase d-block">{{item._id}}</span>
+                                            {{item.custname}} 
+                                    </div>
+                                    <div class="col-9 align-self-center">
+                                            <span class="d-block">{{item.idgrp}}</span>
+                                            <span *ngFor="let rep of item.salereps.reps; let i = index">{{rep.repcode}}</span>
+                                    </div>
+                                    <div class="col-9 align-self-center">
+                                        <span>{{item.billing.city}}<span *ngIf="item.billing.state">, {{item.billing.state}}</span></span>
+                                        <span class="d-block">{{item.billing.zip}}</span>
+                                    </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'leads'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row"> 
+                                <div class="col-12 align-self-center">
+                                        <span class="text-left text-grey-700 font-400 text-uppercase d-block">{{item.custno}}</span>
+                                        <span class="d-block font-500">{{item.company}}</span>
+                                        <span class="d-block font-400 text-grey-700"> {{ item.firstname }} {{ item.lastname }}</span>
+                                </div>
+                                <div class="col-7 align-self-center">
+                                        <span class="d-block">{{item.idgrp}}</span>
+                                        <span>{{item.salesrep}}</span>
+                                </div>
+                                <div class="col-7 align-self-center">
+                                    <span class="text-capitalize lead-status">
+                                        <i class="material-icons text-success" *ngIf="item.status == 'MATCHED'">check_circle</i>
+                                        <i class="material-icons text-grey-700 " *ngIf="item.status == 'NOMATCH'">cancel</i>
+                                        <i class="material-icons text-danger" *ngIf="item.status == 'MULTIPLE'">report</i>
+                                        {{item.status | lowercase}} 
+                                    </span>
+                                </div>
+                                <div class="col-10 align-self-center">
+                                    <span>{{item.city}}<span *ngIf="item.state">, {{item.state}}</span></span>
+                                    <span class="d-block">{{item.zip}}</span>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'items'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-18 align-self-center">
+                                        <span class="text-left text-grey-700 text-uppercase d-block">{{item._id}}</span>
+                                        {{item.fullname}} 
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span>{{item.defaultprice | currency}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span>{{item.qtyavailable}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span>{{item.qtyonpo}}</span>
+                                </div>
+                               
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'orders'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-6 align-self-center">
+                                        <span class="text-left text-uppercase d-block font-500">{{item._id}}</span>
+                                </div>
+                                <div class="col-15 align-self-center">
+                                    <span class="d-block text-grey-700">{{item.custno}}</span>
+                                    <span>{{item.custname}}</span>
+                                </div>
+                                <div class="col-9 align-self-center">
+                                    <span class="d-block">{{item.ordtime *1000 | date: 'MM/dd/yyyy'}}</span>
+                                    <span>{{item.tracking.user}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span class="font-500">{{item.ordertotal | currency }}</span>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'invoices'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-6 align-self-center">
+                                        <span class="text-left text-uppercase d-block font-500">{{item._id}}</span>
+                                </div>
+                                <div class="col-12 align-self-center">
+                                    <span class="d-block text-grey-700">{{item.custno}}</span>
+                                    <span>{{item.custname}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span class="d-block">{{ item.invdate *1000 | date:'MM/dd/yyyy'}}</span>
+    
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span class="d-block" *ngIf="item.shpno">{{ item.shpno }}</span>
+                                    <span class="d-block" *ngIf="item.ordno">{{ item.ordno }}</span>
+                                    <span class="d-block" *ngIf="item.ponumber">{{ item.ponumber }}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span class="d-block">{{ item.invoicetotal | currency }}</span>
+                                    <span class="d-block">{{ item.amtbaldue | currency }}</span>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'receipts'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-6 align-self-center">
+                                        <span class="text-left text-uppercase d-block font-500">{{item._id}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <span> {{item.date *1000 | date:'MM/dd/yyyy' }}</span>
+                                </div>
+                                <div class="col-8 align-self-center">
+                                    <span class="d-block">{{item.customer}}</span>
+    
+                                </div>
+                                <div class="col-8 align-self-center">
+                                    <span class="d-block" >{{item.document}}</span>
+                                </div>
+                                <div class="col-8 align-self-center">
+                                    <span class="d-block">{{item.amount | currency }}</span>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'credits'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-4 align-self-center">
+                                        <span class="text-left text-uppercase d-block font-500">{{item._id}}</span>
+                                </div>
+                                <div class="col-10 align-self-center">
+                                    <span class="d-block"> {{item.custno}}</span>
+                                    <span> {{item.custname}}</span>
+                                </div>
+                                <div class="col-4 align-self-center">
+                                    <span class="d-block" *ngFor="let rep of item.salesreps.reps; let isLast=last">{{rep.repcode}}{{isLast ? '' : ', '}}</span>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <div class="text-truncate">{{ item.crddate *1000 | date:'MM/dd/yyyy' }}</div>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <div class="text-truncate" *ngIf="item.invno">{{ item.invno }}</div>
+                                    <div class="text-truncate" *ngIf="item.ponumber">{{ item.ponumber }}</div>
+                                </div>
+                                <div class="col-6 align-self-center">
+                                    <div class="text-truncate">{{ item.credittotal | currency }}</div>
+                                    <div class="text-truncate">{{ item.amtbalavail | currency }}</div>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'projects'">
+                            <div *ngFor="let item of results " (click)="selectDocument(item)" class="border-primary-600 border-bottom pb-2 mb-2 row">
+                                <div class="col-13 align-self-center">
+                                        <span class="text-left text-uppercase d-block font-500">{{item._id}}</span>
+                                        <span>{{item.name}}</span>
+                                </div>
+                                <div class="col-10 align-self-center">
+                                    <div *ngFor="let participant of item.participants" class="inline row">
+                                        <div class="text-truncate col-18">{{participant.type}}</div>
+                                        <div class="text-truncate col-18"><strong>{{participant.custno}}</strong></div>
+                                      </div>
+                                </div>
+                                <div class="col-7 align-self-center">
+                                    <div class="text-truncate">{{item.description.projecttype.description}}</div>
+                                    <div  class="text-truncate">{{item.description.usage}}</div>    
+                                </div>
+                                <div class="col-5 align-self-center">
+                                    <div class="text-truncate">{{item.createdon *1000 | date: 'MM/dd/yy'}}</div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                </ng-container>
+                <mat-icon *ngIf="loadMoreItems">
+                    <mat-spinner color="accent"
+                                class="initial"
+                                diameter="20">
+                    </mat-spinner>
+                </mat-icon>
+                <button mat-flat-button
+                        (click)="loadMore()"
+                        color="accent">
+                        <span *ngIf="(collection.getPage() < collection.getLastPage()) && !loadMoreItems"> Load More </span>
+                </button>
+            </div>
+            <div *ngIf="!results.length">
+                <p>No document matching your keyword was found</p>
+            </div>
+        </div>
+        <app-skelethon [skelethonConfig]="skelethonConfig" *ngIf="loading"></app-skelethon>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-button (click)="cancel()" color="default">Close</button>
+    </mat-card-actions>
+  </mat-card>

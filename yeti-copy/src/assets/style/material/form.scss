@@ -1,0 +1,133 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+
+mat-form-field {
+  .mat-input-element,
+  .mat-select {
+    padding: 12px 6px 5px 6px;
+    color: $black !important;
+  }
+  .mat-form-field-label {
+    padding: 12px 6px 6px 6px;
+  }
+
+  textarea {
+    &.mat-input-element {
+      padding: 10px 6px 6px 6px;
+      margin: 2px 0px;
+    }
+  }
+
+  .mat-form-field-empty {
+    padding-top: 12px;
+    padding-left: 6px;
+  }
+
+  &.mat-focused {
+    .mat-form-field-flex {
+      background-color: map.get($grey-palette, 100) !important;
+    }
+  }
+
+  &.mat-form-field-invalid {
+    .mat-form-field-ripple {
+      background-color: map.get($red-palette, A700) !important;
+    }
+
+    .mat-input-element {
+      caret-color: map.get($red-palette, A700);
+      color: map.get($red-palette, A700);
+    }
+  }
+
+  &.mat-form-field-should-float {
+    .mat-form-field-label {
+      padding-top: 12px !important;
+      color: map.get($grey-palette, 700);
+    }
+  }
+}
+
+mat-select {
+  &.mat-select-invalid {
+    .mat-select-arrow {
+      color: map.get($red-palette, A700) !important;
+    }
+  }
+}
+
+
+button {
+  &.alt-btn {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 20px;
+    font-size: 18px;
+    font-weight: 400;
+  }
+}
+.mat-icon-button {
+  width: 36px !important;
+  height: 36px !important;
+  .mat-button-wrapper {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+  }
+  &:hover {
+    background: mat.get-color-from-palette($grey-palette, 250);
+  }
+  .mat-icon,
+  i {
+    font-size: 24px;
+  }
+
+}
+
+.mat-button.mat-success {
+  color: mat.get-color-from-palette($Yeti-colors, success) !important;
+}
+
+.mat-button.mat-success .mat-button-focus-overlay, .mat-icon-button.mat-success .mat-button-focus-overlay, .mat-stroked-button.mat-success .mat-button-focus-overlay {
+  background-color: mat.get-color-from-palette($Yeti-colors, success) !important;
+}
+
+.mat-button.mat-warn {
+  color: mat.get-color-from-palette($Yeti-colors, warn) !important;
+}
+
+.mat-button.mat-warn .mat-button-focus-overlay, .mat-icon-button.mat-warn .mat-button-focus-overlay, .mat-stroked-button.mat-warn .mat-button-focus-overlay {
+  background-color: mat.get-color-from-palette($Yeti-colors, warn) !important;
+}
+
+.mat-button.mat-error {
+  color: mat.get-color-from-palette($Yeti-colors, error) !important;
+}
+
+.mat-button.mat-error .mat-button-focus-overlay, .mat-icon-button.mat-error .mat-button-focus-overlay, .mat-stroked-button.mat-error .mat-button-focus-overlay {
+  background-color: mat.get-color-from-palette($Yeti-colors, error) !important;
+}
+
+.mat-button.mat-info {
+  color: mat.get-color-from-palette($Yeti-colors, blue) !important;
+}
+
+.mat-button.mat-info .mat-button-focus-overlay, .mat-icon-button.mat-info .mat-button-focus-overlay, .mat-stroked-button.mat-info .mat-button-focus-overlay {
+  background-color: mat.get-color-from-palette($Yeti-colors, blue) !important;
+}
+
+.mat-button.mat-brown {
+  color: mat.get-color-from-palette($Yeti-colors, brown) !important;
+}
+
+.mat-button.mat-brown .mat-button-focus-overlay, .mat-icon-button.mat-brown .mat-button-focus-overlay, .mat-stroked-button.mat-brown .mat-button-focus-overlay {
+  background-color: mat.get-color-from-palette($Yeti-colors, brown) !important;
+}
+
+.ql-toolbar.ql-snow {
+  border: none !important;
+  padding: 0 !important;
+}

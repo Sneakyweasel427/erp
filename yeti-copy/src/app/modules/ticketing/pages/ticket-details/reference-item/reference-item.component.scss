@@ -1,0 +1,82 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../../assets/style/material/variables";
+
+.row {
+    flex-wrap: nowrap;
+    margin-bottom: 10px !important;
+
+    .name-wrapper {
+        padding-right: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        span {
+            font-size: 14px;
+            line-height: 14px;
+            font-weight: 400;
+        }
+        div {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            font-size: 12px;
+            line-height: 12px;
+        }
+
+    }
+    .icon-wrapper {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 36px;
+        i {
+            vertical-align: middle;
+        }
+    }
+
+  .linked-document-indicator {
+    height:40px;
+    width:40px;
+  }
+
+  button {
+    &:hover,
+    &:focus {
+      background-color: map.get($grey-palette, 400);
+    }
+  }
+}
+
+.text-blue {
+    color: #00B1FF;
+}
+.text-yellow {
+    color: #EDD200;
+}
+.text-purple {
+    color: #BE86FF;
+}
+.text-green {
+    color: #00B500;
+}
+.text-brown {
+    color: #8E620F;
+}
+.text-ink {
+    color: #0027FF;
+}
+.text-light-green {
+    color: #00D98E;
+}
+
+.ref-title {
+  font-size: 14px !important;
+  line-height:14px !important;
+}
+
+.ref-id {
+  font-size: 12px !important;
+  line-height:12px !important;
+}
+

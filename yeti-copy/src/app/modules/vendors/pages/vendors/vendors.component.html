@@ -1,0 +1,133 @@
+<ng-container *ngIf="pageReady">
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchComponent"
+                  (request)="updateTabs(filtersComp.getQuery(),collection.getSearch());updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+        <div class="d-flex justify-content-between align-items-center">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer ml-20" (click)="onExport()">
+            <mat-icon>download</mat-icon>
+          </button>
+          <span *ngIf="downloading" class="p-2 ml-20"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      </div>
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let vendor" class="justify-content-center">
+             <app-vendor-status-icon [vendor]="vendor"></app-vendor-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_id">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+          <span mat-sort-header="_id" arrowPosition="after" class="stack">Vendor No. </span>
+          <span mat-sort-header="vendname" arrowPosition="after" class="stack">Name</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let vendor" class="pl-25">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ vendor._id }}</div>
+            <div class="text-truncate"><b>{{ vendor.vendname }}</b></div>
+            <div *ngIf="vendor.notes">
+              <i class="text-primary icon-contacts-list" appToolTip [content]="notes"></i>
+            </div>
+            <ng-template #notes>
+              <div class="vendor-notes-tooltip">
+                <div class="row">
+                  <div class="col"><p><b>Notes for {{vendor._id}}</b></p></div>
+                  <div class="col-36">
+                    <mat-divider></mat-divider>
+                  </div>
+                  <div class="col"><br>
+                    <p>{{vendor.notes}}</p></div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="idgrp">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+          <span mat-sort-header="idgrp" arrowPosition="after" class="stack">Group </span>
+        </mat-header-cell>
+        <mat-cell   class="pl-25" *matCellDef="let item">
+          <div *ngIf="item" class="mat-cell-contents">
+            <div class="text-truncate">{{item.idgrp}}</div>
+          </div>
+          <div *ngIf="!item" class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="address.city" arrowPosition="after" class="stack">City</span>
+          <span mat-sort-header="address.state" arrowPosition="state" class="stack">State</span>
+          <span mat-sort-header="address.zip" arrowPosition="after" class="stack">Zip</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let vendor">
+          <div class="mat-cell-contents">
+            <div class="info-block">
+              <div class="left">
+                <div class="text-truncate">{{ vendor.address.city }}, {{ vendor.address.state }}</div>
+                <div class="text-truncate">{{ vendor.address.zip }}</div>
+              </div>
+              <div class="right pl-10">
+                <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="address"></i>
+              </div>
+            </div>
+            <ng-template #address>
+              <div class="address-tooltip p-2">
+                <div class="row">
+                  <div class="col-2" *ngIf="vendor.address.country === 'USA'">
+                    <mat-icon *ngIf="vendor.address.isValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                    <mat-icon *ngIf="vendor.address.isValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                    <mat-icon *ngIf="vendor.address.isValid === 'invalid' || vendor.address.isValid === ''" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+                  </div>
+                  <div class="col">
+                    <p>{{ vendor.address.address }}</p>
+                    <p *ngIf="vendor.address.notes" [innerHTML]="vendor.address.notes | preserveNewLine"></p>
+                    <p>{{ vendor.address.city }}, {{ vendor.address.state }}, {{ vendor.address.zip }}</p>
+                    <p>{{ vendor.address.country | map:getCountryName.bind(this) }}</p>
+                    <p *ngIf="vendor.address.rdi" class="mt-10"><span class="text-capitalize">{{vendor.address.rdi | lowercase}} </span>address</p>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="datestart">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="datestart">Created On</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div *ngIf="item"
+               class="mat-cell-contents">
+            <div class="text-truncate">{{ item.datestart !== 0 ? (item.datestart * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+          </div>
+          <div *ngIf="!item" class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="audtuser">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="audttime">Last Maintained</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div *ngIf="item"
+               class="mat-cell-contents flex-column">
+            <div class="text-truncate test">{{item.audtuser}}</div>
+            <div class="text-truncate">on {{ item.audttime !== 0 ? (item.audttime * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+          </div>
+          <div *ngIf="!item"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="['status','_id', 'idgrp', 'city', 'datestart', 'audtuser']" class="three-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: ['status','_id', 'idgrp', 'city', 'datestart', 'audtuser']; let i = index" [id]="entity._id" (click)="goToVendors($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>
+</ng-container>

@@ -1,0 +1,248 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "/src/assets/style/material/variables";
+
+.mat-expansion-panel {
+  box-shadow: none !important;
+  border: 1px solid;
+}
+
+.activity {
+    .user-info {
+        max-width: 100%;
+        font-size: 14px;
+        line-height: 18px;
+        i {
+            vertical-align: middle;
+            font-weight: 400;
+        }
+        .badge {
+            font-size: 12px;
+            line-height: 14px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            padding: 2px 9px;
+        }
+        .material-icons {
+            font-size: 16px;
+        }
+        div {
+            margin-bottom: 5px;
+        }
+    }
+    .email-recipients {
+        font-size: 14px;
+        .label {
+            width: 45px !important;
+        }
+        .mail-address {
+            max-width: 300px;
+        }
+    }
+
+    .activity-body {
+        max-width: 100%;
+        font-size: 14px;
+        line-height: 16px;
+        .title {
+            margin: 0 ;
+            font-size: 16px;
+            line-height: 21px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color:#404040 !important;
+        }
+        .attachment {
+            font-size: 14px;
+            line-height: 14px;
+            a {
+                cursor: pointer !important;
+            }
+            .material-icons {
+                font-size: 16px;
+                vertical-align: middle;
+
+            }
+        }
+        .actions {
+            padding-top: 15px;
+            margin-top: 25px;
+            .material-icons {
+                vertical-align: middle;
+            }
+        }
+    }
+
+}
+
+.activities-date,
+.activities-user {
+  i {
+    font-size:18px;
+  }
+}
+
+.activities-user {
+    span {
+        margin-bottom: 5px;
+    }
+}
+
+.mat-expanded {
+    .activity-body {
+        .title {
+            overflow: auto;
+            text-overflow: unset;
+            white-space: normal;
+        }
+    }
+}
+:host ::ng-deep .mat-expansion-panel {
+    box-shadow: 0 0 2px rgba(0,0,0, 0.16);
+    transition: none !important;
+    border-radius: 4px !important;
+    position: relative;
+
+    .title {
+      color:#404040 !important;
+    }
+
+  .user-info {
+    .badge {
+      font-size: 12px;
+      line-height: 14px;
+      border-radius: 8px;
+      padding: 2px 9px;
+    }
+  }
+
+    .attachment {
+      .material-icons {
+        margin-right:5px;
+        font-size: 20px;
+        display:flex;
+        height: 20px;
+        width:20px;
+      }
+    }
+
+    &:before {
+        content: " ";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+        border-radius: 4px 0 0 4px;
+    }
+    &.seen {
+        &:before {
+            background: transparent;
+        }
+    }
+    &.not-seen {
+        &:before {
+            background: #ff4081;
+        }
+    }
+
+    .activity-type,
+    .spam-icon-wrapper {
+      margin-top:2px;
+    }
+
+    .email-recipients {
+        .label {
+            width: 52px !important;
+        }
+    }
+  &.mat-expanded {
+  
+    .activities-date {
+      align-items: flex-start !important;
+    }
+    .mat-expansion-indicator {
+      &:after {
+        margin-top:-6px;
+      }
+    }
+  }
+
+}
+:host ::ng-deep .mat-expansion-panel-header {
+    padding: 15px 10px 10px 19px;
+}
+:host ::ng-deep .mat-expansion-panel .mat-expansion-panel-header:hover,
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded:focus,
+:host ::ng-deep .mat-expansion-panel-header.mat-expanded:hover  {
+    background: none !important;
+}
+:host ::ng-deep .mat-expansion-panel .mat-expansion-panel-content {
+    height: 0px !important;
+    padding: 0;
+    margin: 0;
+}
+:host ::ng-deep .mat-expansion-indicator {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    margin-top: -8px;
+    &:hover {
+        background: mat.get-color-from-palette($grey-palette, 100);
+    }
+}
+
+:host ::ng-deep .mat-expansion-indicator::after {
+    border-width: 0 2px 2px 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -4px 0 0 -4px;
+}
+.mat-expansion-panel-spacing {
+    margin-top: 0 !important;
+}
+:host .mat-expansion-panel {
+    margin-bottom: 10px;
+    border-radius: 4px;
+    overflow: visible;
+}
+:host ::ng-deep  .ql-container.ngx-quill-view-html {
+    height: auto !important;
+}
+:host ::ng-deep .ql-editor {
+    padding: 0;
+    font-size: 14px;
+    line-height: 16px;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+.spam-notice {
+    border: 1px solid #fff;
+    font-size: 12px;
+    line-height: 14px;
+    border-radius: 6px;
+    text-align: center;
+    background: map.get($red-palette, A200);
+    color: #fff;
+}
+.select-cursor {
+    cursor: default;
+}
+.pointer-cursor {
+    cursor: pointer;
+}
+
+.top-border {
+  border-top: 1px solid;
+}
+
+.bottom-border {
+  border-bottom: 1px solid;
+}
+
+.v-align-bottom {
+  vertical-align:bottom;
+}

@@ -1,0 +1,107 @@
+.ticket-card {
+    min-width: 226px;
+    margin-right: 3px;
+    padding-bottom: 10px !important;
+    cursor: pointer;
+    position: relative;
+    &.unseen-ticket {
+      border-left: none;
+        &.high-priority {
+            border-color: #ff040073 !important;
+        }
+    }
+     .left-border {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+        border-radius: 4px 0 0 4px;
+    }
+    &.seen-ticket {
+        .left-border {
+            background: #fff;
+        }
+    }
+
+  .whats-hot-container {
+    position:absolute;
+    right:0;
+    top:12px;
+  }
+
+    .ticket-no {
+        font-size: 12px;
+    }
+
+
+
+    .references {
+        i {
+            font-size: 15px;
+            margin-left: 10px;
+        }
+    }
+    .ticket-due-date {
+        font-size: 10px;
+        span {
+            font-size: 15px;
+            margin-right: 4px;
+        }
+    }
+    .badge {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 10px;
+        line-height: 15px;
+    }
+    .avatar-wrapper {
+        min-height: 36px;
+        align-items: center;
+        margin-top: 10px;
+
+        app-profile-image {
+            --profile-image-size: 36px;
+        }
+    }
+
+    h4:focus {
+        outline: none;
+    }
+
+    &:focus {
+      outline: none;
+    }
+}
+
+.text-blue {
+    color: #00B1FF;
+}
+.text-yellow {
+    color: #EDD200;
+}
+.text-purple {
+    color: #BE86FF;
+}
+.text-green {
+    color: #00B500;
+}
+.text-brown {
+    color: #8E620F;
+}
+.text-ink {
+    color: #0027FF;
+}
+.text-light-green {
+    color: #00D98E;
+}
+
+.bottom-border {
+  border-bottom: 1px solid;
+}
+
+.pr-24 {
+  padding-right: 24px;
+}

@@ -1,0 +1,273 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <input #customerSearchInput matInput
+               formControlName="custno"
+               placeholder="Customer" 
+               [readonly]="!!customer"
+               (keyup.enter)="searchForCustomers(customerSearchInput.value, searchResultsCustomers)">
+        <mat-icon *ngIf="!searchingCustomers && !customer" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForCustomers(customerSearchInput.value, searchResultsCustomers)">search</mat-icon>
+        <mat-icon *ngIf="!searchingCustomers && !!customer" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); clearCustomer()">close</mat-icon>
+        <mat-spinner *ngIf="searchingCustomers" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+        <app-form-control-error *ngIf="!searchingCustomers" [control]="formGroup.get('custno')" controlFriendlyName="Customer" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Source</mat-label>
+        <mat-select (selectionChange)="onSourceChange(sourceSelect.value)" #sourceSelect formControlName="source">
+          <mat-option value="OE">Order Entry Credit</mat-option>
+          <mat-option value="AR">AR Credit</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('source')" controlFriendlyName="source" matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input #invoiceSearchInput matInput 
+               formControlName="invno"
+               placeholder="Invoice"
+               [readonly]="!!invoice"
+               (keyup.enter)="searchForInvoices(invoiceSearchInput.value, searchResultsInvoices)">
+        <mat-icon *ngIf="!searchingInvoices && !invoice" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForInvoices(invoiceSearchInput.value, searchResultsInvoices)">search</mat-icon>
+        <mat-icon *ngIf="!searchingInvoices && !!invoice" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); clearInvoice()">close</mat-icon>
+        <mat-spinner *ngIf="searchingInvoices" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+        <app-form-control-error *ngIf="!searchingInvoices" [control]="formGroup.get('invno')" controlFriendlyName="invoice" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>
+
+<ng-container>
+  <div class="row">
+    <div class="col-36 col-xl-18">
+      <div *ngIf="invoice" class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Invoice Details
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Invoice #:</div>
+              <div class="value">{{invoice._id}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Invoice Date:</div>
+              <div class="value">{{invoice.invdate * 1000 | date: 'MM/dd/yyyy'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Order #:</div>
+              <div class="value">{{invoice.ordno ? invoice.ordno : 'N/A'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Order Date:</div>
+              <div class="value">{{invoice.orddate * 1000 | date: 'MM/dd/yyyy'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Cust. PO #:</div>
+              <div class="value">{{ invoice.ponumber }}</div>
+            </div>
+            <br>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Item Value:</div>
+              <div class="value">{{invoice.itemtotal | currency}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Discount:</div>
+              <div class="value">{{invoice.discamt | currency}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Misc Value:</div>
+              <div class="value">{{invoice.misctotal | currency}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Invoice NET:</div>
+              <div class="value">{{invoice.invoicenet | currency}}</div>
+            </div>
+            <br>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Price List:</div>
+              <div class="value">{{invoice.pricelist}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Terms:</div>
+              <div class="value">{{invoice.terms}}</div>
+            </div>
+            <br>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Ship Via:</div>
+              <div class="value">{{invoice.shipvia}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Ship Via Desc.:</div>
+              <div class="value">{{invoice.shipviadesc}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="customer" class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Customer Details
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Customer No.:</div>
+              <div class="value">{{ customer._id }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Name:</div>
+              <div class="value">{{ customer.custname }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Group:</div>
+              <div class="value">{{ customer.idgrp }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Tax Exempt:</div>
+              <div class="value">{{ customer.options.taxexempt }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="invoice" class="col-36 col-xl-18">
+      <div class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Billing Information
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Address:</div>
+              <div class="value">
+                {{ invoice.billto.address }}<br>
+                {{ invoice.billto.city }}, {{ invoice.billto.state }}, {{ invoice.billto.zip }}<br>
+                {{ invoice.billto.country }}
+              </div>
+            </div>
+            <br>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Buyer Name:</div>
+              <div class="value">{{ invoice.billcontact.name }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Phone:</div>
+              <div class="value">{{ invoice.billcontact.phone }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Email:</div>
+              <div class="value">{{ invoice.billcontact.email }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Shipping Information
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Address:</div>
+              <div class="value">
+                {{ invoice.shipto.address }}<br>
+                {{ invoice.shipto.city }}, {{ invoice.shipto.state }}, {{ invoice.shipto.zip }}<br>
+                {{ invoice.shipto.country }}
+              </div>
+            </div>
+            <br>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Contact Name:</div>
+              <div class="value">{{ invoice.shipcontact.name }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Phone:</div>
+              <div class="value">{{ invoice.shipcontact.phone }}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Email:</div>
+              <div class="value">{{ invoice.shipcontact.email }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #searchResultsCustomers>
+  <mat-spinner *ngIf="!customerSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="customerSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="customerSearchResults">
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.custname }} </td>
+      </ng-container>
+      <ng-container matColumnDef="custno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. #</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.city }} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.state }} </td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.country }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['custname', 'custno', 'city', 'state', 'country']"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: ['custname', 'custno', 'city', 'state', 'country']; let customerIndex=index"
+          (click)="selectCustomer(customerSearchResults[customerIndex])"></tr>
+    </table>
+  </div>
+</ng-template>
+
+<ng-template #searchResultsInvoices>
+  <mat-spinner *ngIf="!invoiceSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="invoiceSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="invoiceSearchResults">
+      <ng-container matColumnDef="invno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Invoice #</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="custno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer #</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice.custno ? invoice.custno : 'N/A' }} </td>
+      </ng-container>
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice.custname ? invoice.custname : 'N/A' }} </td>
+      </ng-container>
+      <ng-container matColumnDef="invvalue">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Invoice Value</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice.invoicetotal | currency }} </td>
+      </ng-container>
+      <ng-container matColumnDef="ponumber">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> PO #</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice.ponumber ? invoice.ponumber : 'N/A' }} </td>
+      </ng-container>
+      <ng-container matColumnDef="invdate">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Invoice Date</th>
+        <td mat-cell *matCellDef="let invoice"> {{ invoice.invdate * 1000 | date: 'MM/dd/yyyy' }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['invno', 'custname', 'custno', 'invvalue', 'ponumber', 'invdate']"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: ['invno', 'custname', 'custno', 'invvalue', 'ponumber', 'invdate']; let invoiceIndex = index"
+          (click)="selectInvoice(invoiceSearchResults[invoiceIndex])"></tr>
+    </table>
+  </div>
+</ng-template>

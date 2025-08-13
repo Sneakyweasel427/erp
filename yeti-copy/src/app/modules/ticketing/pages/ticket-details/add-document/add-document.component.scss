@@ -1,0 +1,13 @@
+mat-form-field {
+    i {
+        cursor: pointer;
+    }
+}
+.items-list-wrapper {
+    max-height: 40vh;
+    overflow-y: scroll;
+}
+.item-row:hover {
+    cursor: pointer;
+    background:  #EBEBEB;
+}

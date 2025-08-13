@@ -1,0 +1,21 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="comments" type="text" placeholder="Credit Comments">
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row py-5">
+    <div *ngIf="source === 'OE'" class="col">
+      <div class="w-100">
+        <mat-checkbox formControlName="applytoinvoice" class="fs-16 lh-24 text-grey-1000">Apply to Invoice</mat-checkbox>
+      </div>
+    </div>
+    <div class="col">
+      <div class="w-100">
+        <mat-checkbox formControlName="refundable" class="fs-16 lh-24 text-grey-1000">Credit is Refundable</mat-checkbox>
+      </div>
+    </div>
+  </div>
+</form>

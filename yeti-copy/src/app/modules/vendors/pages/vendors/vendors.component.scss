@@ -1,0 +1,45 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.ghost-placeholder {
+  &.inline {
+    .line-placeholder {
+      margin-left: 5px;
+      width: 100%;
+      vertical-align: middle;
+    }
+  }
+}
+
+.address-tooltip {
+  .icon-pin {
+    font-size: 18px;
+    color: mat.get-color-from-palette($green-palette, 500);
+  }
+}
+
+.mat-column-status {
+  max-width: 80px;
+}
+
+.mat-column-datestart {
+  max-width: 120px;
+}
+.mat-column-idgrp {
+  max-width: 150px;
+}
+
+.mat-column-audtuser {
+  max-width: 190px;
+}
+.mat-column-status {
+  padding: 0 0 0 24px;
+}
+.mat-column-city  {
+  max-width: 250px;
+}
+
+.status-icon {
+  font-size: 18px;
+  margin: 0 auto;
+}

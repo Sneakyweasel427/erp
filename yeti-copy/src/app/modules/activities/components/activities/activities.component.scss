@@ -1,0 +1,35 @@
+@import "src/assets/style/material/variables";
+
+    
+.filters-wrapper {
+    form {
+        display: flex;
+        flex-direction: column;
+        width: 280px;
+        padding-right: 40px;
+    }
+
+    button[mat-flat-button] {
+        height: 52px;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 400;
+    }
+}
+
+
+@media (max-width: 1024px) {
+    .activities-list-wrapper {    
+        flex-direction: column;
+
+        .filters-wrapper {
+            form {
+                flex-direction: row;
+                justify-content: flex-start;
+                mat-form-field {
+                    margin-right: 20px;
+                }
+            }
+        }
+    }
+}

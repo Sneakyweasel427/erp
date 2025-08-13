@@ -1,0 +1,411 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-purchase-receipt-loading-skeleton *ngIf="loading"></app-purchase-receipt-loading-skeleton>
+    <mat-card *ngIf="purchasereceipt && !loading" class="mb-3 document-main-details">
+      <mat-card-header
+        class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{purchasereceipt._id}}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="customer-status" *ngIf="purchasereceipt.status">
+            <mat-label class="m-auto">
+              <app-purchase-receipt-status-icon [purchaseReceipt]="purchasereceipt"></app-purchase-receipt-status-icon>
+              <span class="text-primary align-middle">{{ purchasereceipt.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <div class="edit-space row-actions">
+            <button *ngIf="purchasereceipt | map:_hasApprove.bind(this)" (click)="showPostPrDialog()" mat-icon-button matTooltip="Post Receipt"><i class="text-primary material-icons">check_circle</i></button>
+            <app-print-button *ngIf="printTemplates && printTemplates.length" resource="poreceipts" [identifier]="purchasereceipt._id" [printTemplates]="printTemplates" [documentStatus]="purchasereceipt.status"></app-print-button>
+          </div>
+        </div>
+        <div class="edit-space row-actions">
+          <button matTooltip="Delete" *ngIf="purchasereceipt | map:_hasDelete.bind(this)" class="action text-primary edit cursor-pointer" mat-icon-button (click)="$event.stopPropagation(); deletePR()">
+            <i class="material-icons">delete</i>
+          </button>
+          <button  *ifAllowed="['poreceipts.methods.update']" matTooltip="Edit"
+            mat-icon-button (click)="$event.stopPropagation(); openReceiptEditInfo()"
+            class="action text-primary edit cursor-pointer"><i class="material-icons">edit</i></button>
+      </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                  <div class="row m-0 p-0">
+                      <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label pr-0 pl-0">
+                                  <i class="material-icons">villa</i>Vendor No:
+                              </div>
+                              <div class="col-sm value text-truncate margin-icon-left">
+                                  <a *ifAllowed="['vendors.methods.read']" [routerLink]="['/', 'vendors', 'vendors', purchasereceipt.vendno]" class="text-accent-A600">{{ purchasereceipt.vendno }}</a>
+                                  <span *ngIf="!isAllowed('vendors.methods.read')">{{ purchasereceipt.vendno }}</span>
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                                  Vendor Name:
+                              </div>
+                              <div class="col-sm value text-truncate">
+                                  <span>{{ purchasereceipt.vendname }}</span>
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                                  Group:
+                              </div>
+                              <div class="col-sm value">
+                                  {{ purchasereceipt.idgrp }}
+                              </div>
+                          </div>
+                          <div class="divider"></div>
+                          <div class="row item mr-0 ml-0" *ngIf="purchasereceipt.vendor">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Address:
+                              </div>
+                              <div class="col-sm value line-height-address">
+                                  <div *ngIf="purchasereceipt.vendor.address || purchasereceipt.vendor.city || purchasereceipt.vendor.state || purchasereceipt.vendor.zip">
+                                      <i *ngIf="purchasereceipt.vendor.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                                      <i *ngIf="purchasereceipt.vendor.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                                      <i *ngIf="purchasereceipt.vendor.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                                      <span>{{ purchasereceipt.vendor.address }}</span><br/>
+                                      <span class="d-block" [innerHTML]="purchasereceipt.vendor.notes | preserveNewLine"></span>
+                                      <span>{{ purchasereceipt.vendor.city }}, <span *ngIf="purchasereceipt.vendor.city && purchasereceipt.vendor.state"></span> {{ purchasereceipt.vendor.state }}, {{ purchasereceipt.vendor.zip }}</span><br/>
+                                      <span>{{ countriesService.getCountryByIso3(purchasereceipt.vendor.country)?.countryName }}</span>
+                                  </div>
+                                  <span *ngIf="!purchasereceipt.vendor.address && !purchasereceipt.vendor.city && !purchasereceipt.vendor.state && !purchasereceipt.vendor.zip">N/A</span>
+                              </div>
+                          </div>
+                          <div class="divider"></div>
+                          <div class="row item mr-0 ml-0" *ngIf="purchasereceipt.vendorcontact">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Vendor Contact:
+                              </div>
+                              <div class="col-sm value line-height-address">
+                                  <div>
+                                      <span>{{ purchasereceipt.vendorcontact.name }}</span><br/>
+                                      <span>{{ purchasereceipt.vendorcontact.phone }}</span><br/>
+                                      <span>{{ purchasereceipt.vendorcontact.email }}</span><br/>
+                                  </div>
+                                  <span *ngIf="!purchasereceipt.vendorcontact.name && !purchasereceipt.vendorcontact.phone && !purchasereceipt.vendorcontact.email">N/A</span>
+                              </div>
+                          </div>
+                          <div class="expand-button margin-icon-left text-center" (click)="isColVisible = !isColVisible">
+                              <span class="expand material-icons text-primary">{{ isColVisible ? 'expand_less' : 'more_horiz' }}</span>
+                          </div>
+                      </div>
+
+                      <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': isColVisible,'hidden':!isColVisible}">
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label  pr-0 pl-0 d-flex">
+                                  <i class="material-icons">receipt</i>Billing Loc.:
+                              </div>
+                              <div class="col-sm margin-icon-left value">
+                                  {{ purchasereceipt.billloc }}
+                              </div>
+                          </div>
+                          <div class="divider"></div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label  pr-0 pl-0 d-flex">
+                                  <i class="material-icons">local_shipping</i>Ship Loc.:
+                              </div>
+                              <div class="col-sm margin-icon-left value">
+                                  {{ purchasereceipt.shiploc }}
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+
+                  <div class="info-col comments-wrapper ">
+                      <div class="divider"></div>
+                      <div class="row item mr-0 ml-0" *ifAllowed="['poreceipts.properties.comments.read']">
+                          <div class="col-36 label px-0">
+                              <i class="material-icons">textsms</i>Comments:
+                          </div>
+                          <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                              {{ purchasereceipt.comments ? purchasereceipt.comments : 'N/A' }}
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                  <div class="row m-0 p-0">
+                      <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm  d-flex label pr-0 pl-0 d-flex">
+                                  <i class="material-icons">settings</i>Receipt Date:
+                              </div>
+                              <div class="col-sm margin-icon-left value text-right">
+                                  {{ purchasereceipt.recdate * 1000 | date }}
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                            <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                CI Date:
+                            </div>
+                            <div class="col-sm value text-right">
+                              {{ purchasereceipt.invdate * 1000 | date }}
+                            </div>
+                        </div>
+                        <div class="row item mr-0 ml-0">
+                          <div class="col-sm label margin-icon-left pr-0 pl-0">
+                              CI No:
+                          </div>
+                          <div class="col-sm value text-right">
+                              {{ purchasereceipt.invno | notAvailableInfo }}
+                          </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                            Container:
+                        </div>
+                        <div class="col-sm value text-right">
+                            {{ purchasereceipt.shpno | notAvailableInfo }}
+                        </div>
+                    </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Entered by:
+                              </div>
+                              <div class="col-sm value text-right">
+                                  {{ purchasereceipt.enteredby | notAvailableInfo }}
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Last maintained:
+                              </div>
+                              <div class="col-sm value text-right line-height-address">
+                                  {{ purchasereceipt.audttime * 1000 | date }}
+                                  <span class="d-block">by {{ purchasereceipt.audtuser }}</span>
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                            <div class="col-sm label margin-icon-left pr-0 pl-0">
+                              Purchase Orders:
+                            </div>
+                            <div class="col-sm value text-right">
+                              <ng-container  *ifAllowed="['purchases.methods.read']">
+                                <a *ngFor="let po of _getUniquePoNumbers(purchasereceipt.items)" target="_blank" [routerLink]="['/','purchasing','purchase-orders', po]">{{po}}</a>
+                              </ng-container>
+                              <ng-container *ngIf="!isAllowed('purchases.methods.read')">
+                                <span *ngFor="let po of _getUniquePoNumbers(purchasereceipt.items)" >{{po}}</span>
+                              </ng-container>
+                             </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                            <div class="col-sm label margin-icon-left pr-0 pl-0">
+                              Customer:
+                            </div>
+                            <div class="col-sm value text-right" *ngIf="purchasereceipt.custname && purchasereceipt.custno">
+                              <ng-container  *ifAllowed="['customers.methods.read']">
+                                <a target="_blank" [routerLink]="['/','customers','customers', purchasereceipt.custno]">{{purchasereceipt.custname}}</a>
+                              </ng-container>
+                              <ng-container *ngIf="!isAllowed('customers.methods.read')">
+                                <span >{{purchasereceipt.custname}}</span>
+                              </ng-container>
+                            </div>
+                            <div  *ngIf="!purchasereceipt.custname && !purchasereceipt.custno">
+                              <span>N/A</span>
+                            </div>
+                         </div>
+                        <div class="row item mr-0 ml-0">
+                          <div class="col-sm label margin-icon-left pr-0 pl-0">
+                            Order:
+                          </div>
+                          <div class="col-sm value text-right" *ngIf="purchasereceipt.orderno">
+                            <ng-container  *ifAllowed="['orders.methods.read']">
+                              <a target="_blank" [routerLink]="['/','sales', 'orders', purchasereceipt.orderno]">{{purchasereceipt.orderno}}</a>
+                            </ng-container>
+                            <ng-container *ngIf="!isAllowed('orders.methods.read')">
+                              <span >{{purchasereceipt.orderno}}</span>
+                            </ng-container>
+                          </div>
+                          <div  *ngIf="!purchasereceipt.orderno">
+                            <span>N/A</span>
+                          </div>
+                        </div>
+                          <div class="divider"></div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm  d-flex label pr-0 pl-0 d-flex">
+                                  <i class="material-icons">paid</i>Terms:
+                              </div>
+                              <div class="col-sm margin-icon-left value text-right">
+                                  {{ purchasereceipt.terms | notAvailableInfo }}
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Items Value:
+                              </div>
+                              <div class="col-sm value currency text-right">
+                                  {{ purchasereceipt.itemtotal | currency:'USD' }}
+                              </div>
+                          </div>
+                          <div class="row item mr-0 ml-0">
+                            <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                Misc Value:
+                            </div>
+                            <div class="col-sm value currency text-right">
+                                {{ purchasereceipt.misctotal | currency:'USD' }}
+                            </div>
+                        </div>
+                        <div class="row item mr-0 ml-0">
+                          <div class="col-sm label margin-icon-left pr-0 pl-0">
+                              Receipt Net:
+                          </div>
+                          <div class="col-sm value currency text-right">
+                              {{ purchasereceipt.recnet | currency:'USD' }}
+                          </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                            Tax:
+                        </div>
+                        <div class="col-sm value currency text-right">
+                            {{ purchasereceipt.taxamt | currency:'USD' }}
+                        </div>
+                    </div>
+                          <div class="row item mr-0 ml-0">
+                              <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                  Receipt Total:
+                              </div>
+                              <div class="col-sm value currency text-right">
+                                  {{ purchasereceipt.rectotal | currency:'USD' }}
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+              <div class="info-col w-100">
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['poreceipts.properties.comments.read']">
+                      <div class="col-36 label px-0">
+                          <i class="material-icons">textsms</i>Comments:
+                      </div>
+                      <div class="mw-100 margin-icon-left p-0 text-black value multi-line line-height-address">
+                          {{ purchasereceipt.comments ? purchasereceipt.comments : 'N/A' }}
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      </mat-card-content>
+    </mat-card>
+    <mat-accordion *ngIf="purchasereceipt && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Items</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit items on this Purchase Receipts</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0">
+            <ng-container>
+              <button mat-icon-button matTooltip="Edit" class="d-inline-block" (click)="$event.stopPropagation();openReceiptEditItems()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </ng-container>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+            <table class="items-table">
+              <thead class="row-border-bottom row-border-top">
+                <tr class="mat-header-row cdk-header-row ng-star-inserted">
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top"></th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Product</th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Qty. Inv</th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Qty. Rec</th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Loc.</th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Unit Cost</th>
+                  <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+              <ng-container *ngFor="let item of purchasereceipt.items; let isLast = last">
+                <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !(item.comments) }">
+                  <ng-container matColumnDef="image">
+                    <td class="mat-cell text-center">
+                      <img width="80" height="50" [item]="item.itemno">
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="product">
+                    <td class="mat-cell">
+                      <div class="text-black">
+                        <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+                        <span class="text-truncate">{{ item.description }}</span><br/>
+                        <div *ngIf="item.comments" class="mt-3 d-flex">
+                          <mat-icon class="text-primary-700">comment</mat-icon>
+                          <div class="ml-2">{{item.comments}}</div>
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="qty">
+                    <td class="mat-cell">
+                      <div class="text-black">{{ item.qtyinvoiced }}</div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="qtyrec">
+                    <td class="mat-cell font-weight-normal">
+                      <span class="text-black">{{ item.qtyreceived }}</span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="location">
+                    <td class="mat-cell">
+                      <div class="text-black">{{ item.location }}</div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="unitcost">
+                    <td class="mat-cell">
+                      <div class="text-align-right text-black">{{ item.unitprice | currency }}</div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="total">
+                    <td class="mat-cell">
+                      <div class="text-align-right text-black">{{ item.itemnet | currency }}</div>
+                    </td>
+                  </ng-container>
+                </tr>
+              </ng-container>
+              </tbody>
+            </table>
+            <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+              <div class="row m-0 p-0">
+                <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+                <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  mt-3 px-0">
+                  <div class="row item mx-0 my-2">
+                    <div class="col-sm label pr-0 pl-0 text-primary">Items Value:</div>
+                    <div class="col-sm value text-align-right font-500">{{ purchasereceipt.itemtotal | currency }}</div>
+                  </div>
+                  <div class="row item mx-0 my-2">
+                    <div class="col-sm label pr-0 pl-0 text-primary">Discount:</div>
+                    <div class="col-sm value text-align-right font-500"> - {{ purchasereceipt.discamt | currency }}</div>
+                  </div>
+                  <div class="row item mx-0 my-2">
+                    <div class="col-sm label pr-0 pl-0 text-primary">Misc Value:</div>
+                    <div class="col-sm value text-align-right font-500"> + {{ purchasereceipt.misctotal | currency }}</div>
+                  </div>
+                  <div class="row-border-bottom"></div>
+                  <div class="row item mx-0 my-2">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value text-capitalize">Receipt Total:</div>
+                    <div class="col-sm value  text-accent-950 font-700  text-right sm-icon">{{ purchasereceipt.rectotal | currency }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<div class="dialog-content-wrapper ">
+    <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">Shipping status for {{modalData.orderId}}</h2>
+        </div>
+        <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
+    <mat-dialog-content>
+        <mat-spinner class="mt-0" *ngIf="loading" [color]="['accent']"></mat-spinner>
+        <table mat-table [dataSource]="shippingStatus" *ngIf="!loading" class="mb-5">
+            <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Date </th>
+                <td mat-cell *matCellDef="let element" class="pl-4"> {{ element.date !== 0 ? (element.date * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) :'N/A'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="document">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Document </th>
+                <td mat-cell *matCellDef="let element" class="pl-4"> <a [routerLink]="getDocumentUrl(element)"
+                    target="_blank"  class="text-decoration-none text-accent-300">{{element.document}}</a> </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Status </th>
+                <td mat-cell *matCellDef="let element" class="pl-4"> {{element.status}} </td>
+            </ng-container>
+            <ng-container matColumnDef="shipvia">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Ship Via </th>
+                <td mat-cell *matCellDef="let element" class="pl-4"> {{element.shipvia}} </td>
+            </ng-container>
+            <ng-container matColumnDef="tracking">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Tracking </th>
+                <td mat-cell *matCellDef="let element" class="pl-4"> {{element.tracking}} </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['date','document','status','shipvia','tracking']; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['date','document','status','shipvia','tracking'];"></tr>
+        </table>
+
+        <p *ngIf="!shippingStatus?.length && !loading" class="px-4 py-4 text-grey-1000">No data available</p>
+    </mat-dialog-content>
+</div>

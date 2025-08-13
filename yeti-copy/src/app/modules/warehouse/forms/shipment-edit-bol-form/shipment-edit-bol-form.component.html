@@ -1,0 +1,62 @@
+<form [formGroup]="formGroup">
+  <div formGroupName="bol">
+    <div class="row">
+      <div class="col-18 d-flex align-items-end">
+        <div class="w-100">
+          <mat-label class="pr-3">Require Bill of Lading</mat-label>
+          <mat-slide-toggle matInput formControlName="bolrequired" [checked]="formGroup.get('bol.bolrequired').value"></mat-slide-toggle>
+          <app-form-control-error [control]="formGroup.get('bol.bolrequired')" controlFriendlyName="Require Bill of Lading" matSuffix></app-form-control-error>
+        </div>
+      </div>
+      <div class="col-18">
+        <mat-form-field class="w-100">
+          <mat-label>BOL Number</mat-label>
+          <input matInput formControlName="bolnumber">
+          <app-form-control-error [control]="formGroup.get('bol.bolnumber')" controlFriendlyName="BOL Number" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row pt-3">
+      <div class="col-18">
+        <mat-form-field class="w-100">
+          <mat-label>Item Class</mat-label>
+          <input type="text" matInput formControlName="itemclass" [matAutocomplete]="itemClass">
+          <mat-autocomplete #itemClass="matAutocomplete" >
+            <mat-option class="d-none"></mat-option>
+            <mat-option *ngFor="let itemClass of  itemClassOptions" [value]="itemClass.value">
+              <div class="d-flex justify-content-between">
+                <div class="text-align-left">
+                  <span class="d-flex align-items-center">
+                    {{ itemClass.label }}
+                  </span>
+                </div>
+              </div>
+            </mat-option>
+          </mat-autocomplete>
+          <app-form-control-error [control]="formGroup.get('bol.itemclass')" controlFriendlyName="Item Class" matSuffix></app-form-control-error>
+          <mat-icon matSuffix>arrow_drop_down</mat-icon>
+        </mat-form-field>
+      </div>
+      <div class="col-18">
+        <mat-form-field class="w-100">
+          <mat-label>NMFC No.</mat-label>
+          <input type="text" matInput formControlName="nmfc" [matAutocomplete]="nmfc">
+          <mat-autocomplete #nmfc="matAutocomplete" >
+            <mat-option class="d-none"></mat-option>
+            <mat-option *ngFor="let  nmfc of nmfcOptions" [value]="nmfc.value">
+              <div class="d-flex justify-content-between">
+                <div class="text-align-left">
+                  <span class="d-flex align-items-center">
+                    {{ nmfc.label }}
+                  </span>
+                </div>
+              </div>
+            </mat-option>
+          </mat-autocomplete>
+          <app-form-control-error [control]="formGroup.get('bol.nmfc')" controlFriendlyName="NMFC No." matSuffix></app-form-control-error>
+          <mat-icon matSuffix>arrow_drop_down</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+</form>

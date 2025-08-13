@@ -1,0 +1,89 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <ng-container *ngIf="pageReady">
+        <app-collection [collection]="collection" [searchControl]="searchComponent" [limit]="30"
+                        (request)="updateTabs('', collection.getSearch()); updatePageTitle()">
+            <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+
+            <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+                <ng-container matColumnDef="status">
+                    <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <span class="status-icon">
+                            <app-sales-rep-status-icon [salesRep]="salesRep"></app-sales-rep-status-icon>
+                        </span>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="id">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="_id" arrowPosition="after">Code</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <div class="mat-cell-contents">
+                            <div class="text-truncate"><b>{{ salesRep._id }}</b></div>
+                        </div>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="firstname">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="firstname">First Name</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <div class="mat-cell-contents">
+                            <div class="text-truncate"><b>{{ salesRep.firstname }}</b></div>
+                        </div>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="lastname">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="lastname">Last Name</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <div class="mat-cell-contents">
+                            <div class="text-truncate"><b>{{ salesRep.lastname }}</b></div>
+                        </div>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="email">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="email">Email</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <div class="mat-cell-contents">
+                            <a href="mailto:{{ salesRep.email }}" class="text-truncate" (click)="$event.stopPropagation()">{{ salesRep.email }}</a>
+                        </div>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="phone">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="phone">Phone</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <span>
+                            <ng-container *ngIf="salesRep.phone">{{ salesRep.phone | formatPhone }}</ng-container>
+                            <ng-container *ngIf="!salesRep.phone">N/A</ng-container>
+                        </span>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="commplanid">
+                    <mat-header-cell *matHeaderCellDef mat-sort-header="commplanid">Commision Plan ID</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <div class="mat-cell-contents">
+                            <div class="text-truncate">{{ salesRep.commplanid }}</div>
+                        </div>
+                    </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="default">
+                    <mat-header-cell *matHeaderCellDef>Default</mat-header-cell>
+                    <mat-cell *matCellDef="let salesRep">
+                        <ng-container class="mat-cell-contents">
+                            <div class="text-truncate" [ngClass]="{ 'text-success': salesRep.default, 'text-error': !salesRep.default }">
+                                {{ salesRep.default | readableBoolean }}
+                            </div>
+                        </ng-container>
+                    </mat-cell>
+                </ng-container>
+
+                <mat-row *matRowDef="let entity; columns: ['status', 'id', 'firstname', 'lastname', 'email', 'phone', 'commplanid', 'default']; let i = index" [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+            </app-collection-results>
+
+            <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+        </app-collection>
+    </ng-container>
+</div>

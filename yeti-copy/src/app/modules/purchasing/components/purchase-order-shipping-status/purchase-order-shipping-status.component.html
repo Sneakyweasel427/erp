@@ -1,0 +1,55 @@
+<div class="dialog-content-wrapper ">
+    <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0">Shipping status for {{ modalData.purchaseOrderId }}</h2>
+        </div>
+        <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </div>
+
+    <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+        <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+        {{ errorMessage }}
+    </div>
+
+    <mat-dialog-content class="mat-dialog-content">
+        <mat-spinner *ngIf="loading" [color]="['accent']" diameter="40" class="centered"></mat-spinner>
+
+        <div *ngIf="!loading && commercialInvoices?.length === 0" class="text-center mt-30">
+            <span class="text-black font-500">No Shipments found</span>
+        </div>
+        <table *ngIf="!loading && commercialInvoices?.length > 0" class="items-table mb-5">
+            <thead class="row-border-bottom row-border-top">
+                <tr class="mat-header-row cdk-header-row ng-star-inserted">
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Date</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Commercial Invoice / ETA</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Status</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Container</th>
+                    <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">ETA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let ci of commercialInvoices; let isLast = last">
+                    <tr class="row-border-top">
+                        <td class="mat-cell">
+                            <span>{{ ci.createdon * 1000 | date }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <a [routerLink]="['/', 'purchasing', 'shipments', ci._id]">{{ ci._id }}</a>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ ci.status }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ ci.container }}</span>
+                        </td>
+                        <td class="mat-cell">
+                            <span>{{ ci.exparvdate * 1000 | date }}</span>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </mat-dialog-content>
+</div>

@@ -1,0 +1,187 @@
+<ng-container *ngIf="isReady">
+    <app-collection [collection]="collection" 
+                    [searchControl]="searchControl"
+                    [limit]="30"
+                    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()" 
+                    (response)="onResponse(); updateTableColumns()" 
+                    (errors)="onErrors()">
+
+        <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+            <div class="d-flex justify-content-between align-items-center">
+                <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+                <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer ml-20" (click)="export()"> 
+                    <mat-icon>download</mat-icon>
+                </button>
+                <span *ngIf="downloading" class="p-2 ml-20"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+                <button mat-flat-button color="accent" [routerLink]="['/', 'purchasing', 'purchase-orders', 'create']" [queryParams]="createParams" *ngIf="showCreate" class="pl-1 pr-20 ml-20 br-16 add-new-btn">
+                    <span class="d-flex">
+                        <i class="material-icons align-self-center text-white mr-15">add_circle</i> 
+                        <span class="align-self-center btn-label">Create Purchase Order</span>
+                    </span>
+                </button>
+                <button class="pl-15 pr-20 ml-20 br-16 add-new-btn" mat-flat-button   color="accent" (click)="showPostPosDialog()"   *ngIf="selectedPos.selected.length >0">
+                    <mat-icon matTooltip="Post PO" class="mr-2">check_circle_outline</mat-icon> Click to Post {{ selectedPos.selected.length > 1 ? selectedPos.selected.length + ' PO' : selectedPos.selected.length + ' PO' }}
+                </button>
+            </div>
+        </div>
+
+        <app-collection-results matSort>
+            <ng-container matColumnDef="check">
+                <mat-header-cell *matHeaderCellDef class="justify-content-center">
+                  <mat-checkbox *ngIf="collection.getResults()[0]?.status === 'PENDING'"
+                                (change)="selectAllPos($event.checked)"
+                                matTooltip="Mark all POs for post"></mat-checkbox>
+                </mat-header-cell>
+                <mat-cell class="justify-content-center" *matCellDef="let po" (click)="$event.stopPropagation()">
+                  <mat-checkbox *ngIf="po.status === 'PENDING'"
+                                [checked]="selectedPos.isSelected(po)"
+                                (change)="selectPo(po, $event.checked)"
+                                matTooltip="Mark PO for post"></mat-checkbox>
+                </mat-cell>
+              </ng-container>
+            <ng-container matColumnDef="status" >
+                <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+                <mat-cell *matCellDef="let entity" class="justify-content-center">
+                    <app-purchase-order-status-icon [purchaseOrder]="entity"></app-purchase-order-status-icon>
+                </mat-cell>
+            </ng-container>
+    
+            <ng-container matColumnDef="_id">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                    <span mat-sort-header="ponumber" arrowPosition="after" class="stack">PO No.</span>
+                    <span mat-sort-header="_id" arrowPosition="after" class="stack">PO ID</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><b>{{ entity.ponumber }}</b></div>
+                        <div class="text-truncate">{{ entity._id }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+    
+            <ng-container matColumnDef="vendor">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                    <span mat-sort-header="vendno" arrowPosition="after" class="stack">Vend. No.</span>
+                    <span mat-sort-header="vendname" arrowPosition="after" class="stack">Vendor</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><b>{{ entity.vendno }}</b></div>
+                        <div class="text-truncate">{{ entity.vendname }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="orderno">
+              <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="orderno" arrowPosition="after" class="stack">Order No.</span>
+                <span mat-sort-header="custname" arrowPosition="after" class="stack">Customer</span>
+              </mat-header-cell>
+              <mat-cell *matCellDef="let entity">
+                <div class="mat-cell-contents">
+                  <div class="text-truncate">
+                    <a [routerLink]="['/', 'sales', 'orders', entity.orderno]" (click)="$event.stopPropagation(); $event.preventDefault()" *ngIf="authService.isAllowed('orders.methods.read')">{{ entity.orderno }}</a>
+                    <span *ngIf="!authService.isAllowed('orders.methods.read')">{{ entity.orderno }}</span>
+                  </div>
+                  <div class="text-truncate">
+                    <a [routerLink]="['/', 'customers', 'customers', entity.custno]" (click)="$event.stopPropagation(); $event.preventDefault()" *ngIf="authService.isAllowed('customers.methods.read')">{{ entity.custname }}</a>
+                    <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ entity.custname }}</span>
+                  </div>
+                </div>
+              </mat-cell>
+            </ng-container>
+
+<!--            <ng-container matColumnDef="custname">-->
+<!--              <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">-->
+<!--                <span mat-sort-header="custname" arrowPosition="after">Customer</span>-->
+<!--              </mat-header-cell>-->
+<!--              <mat-cell *matCellDef="let entity">-->
+<!--                <div class="mat-cell-contents">-->
+<!--                  <div class="text-truncate">-->
+<!--                    <a [routerLink]="['/', 'customers', 'customers', 'list', entity.custno]" (click)="$event.stopPropagation(); $event.preventDefault()" *ngIf="authService.isAllowed('customers.methods.read')">{{ entity.custname }}</a>-->
+<!--                    <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ entity.custname }}</span>-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              </mat-cell>-->
+<!--            </ng-container>-->
+
+            <ng-container matColumnDef="audit">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                    <span mat-sort-header="podate" arrowPosition="after" class="stack">PO Date</span>
+                    <span mat-sort-header="placedby" arrowPosition="after" class="stack">Entered By</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ entity.podate * 1000 | date: 'MM/dd/yyyy' }}</div>
+                        <div class="text-truncate">by {{ entity.placedby }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+<!--            <ng-container matColumnDef="terms">-->
+<!--                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">-->
+<!--                    <span mat-sort-header="terms" arrowPosition="after">Terms</span>-->
+<!--                </mat-header-cell>-->
+<!--                <mat-cell *matCellDef="let entity">-->
+<!--                    <div class="mat-cell-contents">-->
+<!--                        <div class="text-truncate">{{ entity.terms }}</div>-->
+<!--                    </div>-->
+<!--                </mat-cell>-->
+<!--            </ng-container>-->
+
+            <ng-container matColumnDef="values">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                    <span mat-sort-header="pototal" arrowPosition="after" class="stack">PO Value</span>
+                    <span mat-sort-header="backordtotal" arrowPosition="after" class="stack">Outstand. Value</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ entity.pototal | currency }}</div>
+                        <div class="text-truncate">{{ entity.backordtotal | currency }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="last_update">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="audttime" class="flex-column align-items-start justify-content-center">Last Maintained</mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ entity.audttime * 1000 | date: 'MM/dd/yyyy' }}</div>
+                        <div class="text-truncate">by {{ entity.audtuser }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="_actions">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let entity">
+                    <div class="mat-cell-contents">
+                        <div class="row-actions-container">
+                            <div class="row-actions">
+                                <button mat-icon-button matTooltip="Preview Shipping Status" (click)="$event.stopPropagation(); showShippingStatus(entity)">
+                                    <mat-icon>local_shipping</mat-icon>
+                                </button>
+                                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(entity)" class="ml-10">
+                                    <mat-icon>preview</mat-icon>
+                                </button>
+                                <app-print-button resource="purchases" [identifier]="entity._id" [printTemplates]="printTemplates" [documentStatus]="entity.status"></app-print-button>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="tableColumns" class="two-levels-header"></mat-header-row>
+            <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+        </app-collection-results>
+        <div class="row stickyFooter">
+            <div class="col px-0">
+                <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+            </div>
+          </div>
+       
+    </app-collection>
+</ng-container>

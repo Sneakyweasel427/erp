@@ -1,0 +1,20 @@
+@import "../../../../../../assets/style/material/variables";
+
+.bottom-border {
+  border-bottom: 1px solid;
+}
+
+app-order-add-item-form {
+  border-radius: 4px;
+}
+
+.pt-cust-11 {
+  padding-top: 11px;
+}
+
+.icon-info.align-fix {
+    &:before {
+      position:relative;
+      top:-2px;
+    }
+}

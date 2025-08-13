@@ -1,0 +1,76 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+    <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="pageReady">
+      <div class="dasboard-tabs-wrapper mb-30">
+        <div class="row p-0 pb-4 pt-2 m-0 justify-content-start">
+          <div class="col px-0 status-border" *ngFor="let tab of statuses">
+            <a mat-button [color]="tab.color" class="w-100 h-100" [routerLink]="['/', 'inventory', 'transfers', 'list' ]" [queryParams]="{ f__tab: tab.name }" tabindex="1">
+              <span class="fs-16 lh-24">{{tab.label | titlecase}}</span>
+              <span class="text-black fs-20 d-block negative-top">{{ tab.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row m-0 p-0  dashboard-cards">
+        <div class="col-17 col-sm-36 col-md-36 col-lg-36 col-xl-17 pr-xl-4 pl-0 card">
+          <app-advanced-search module="transfers" [route]="['/', 'inventory', 'transfers', 'list']" [filters]="filters" placeholder="Search Transfers..." (save)="refSearches.saveSearch($event)"></app-advanced-search>
+          <app-saved-searches #refSearches module="transfers" [route]="['/', 'inventory', 'transfers', 'list']"></app-saved-searches>
+        </div>
+        <div class="col-18 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 pl-xl-4 card">
+          <div class="pt-3 px-0 w-100">
+            <span class="text-black d-block search-label pb-10 fs-16 lh-24 row-border-bottom border-primary-600">Entered Transfers:</span>
+            <mat-table mat-table class="app-collection-results" [ngClass]="{ 'no-border': transfersCollection.getResults().length === 1 }" [dataSource]="transfersCollection.getResults()">
+              <ng-conatiner matColumnDef="status">
+                <mat-cell *matCellDef="let transfer" class="justify-content-center">
+                  <app-transfers-status-icon [transfer]="transfer"></app-transfers-status-icon>
+                </mat-cell>
+              </ng-conatiner>
+              <ng-container matColumnDef="transfer">
+                <mat-cell *matCellDef="let transfer" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate">{{transfer._id}}</div>
+                    <div class="text-truncate">{{transfer.createdon * 1000 | date: 'MM/dd/yyyy'}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="description">
+                <mat-cell *matCellDef="let transfer" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate">{{transfer.description}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="type">
+                <mat-cell *matCellDef="let transfer" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div *ngIf="transfer.type; else notAvail" class="text-truncate">{{transfer.type}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="transdate">
+                <mat-cell *matCellDef="let transfer" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate">{{transfer.transdate * 1000 | date: 'MM/dd/yyyy'}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-12"> No documents found</td>
+              </tr>
+              <mat-row *matRowDef="let transfer; columns: tableColumns" (click)="goToTransferDetails($event, transfer)"></mat-row>
+            </mat-table>
+            <div *ngIf="transfersCollection.getTotal() > transfersCollection.getLimit()" class="load-more-button mt-2 mb-2 text-center"
+                 [routerLink]="['/', 'transfers', 'list']" [queryParams]="{ f__tab: 'open' }">
+              <span class="text-primary">show all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #notAvail>
+  <span class="not-available text-truncate">N/A</span>
+</ng-template>

@@ -1,0 +1,11 @@
+.icon-info.align-fix {
+    &:before {
+      position:relative;
+      top:-2px;
+    }
+}
+
+.mat-table .mat-cell,
+.mat-table .mat-header-cell {
+  text-align: center !important;
+}

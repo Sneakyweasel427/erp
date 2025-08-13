@@ -1,0 +1,98 @@
+<div class="p-3 bg-primary-100">
+    <div class="row">
+        <div class="col" *ngIf="!selectedItem">
+            <mat-form-field class="w-100">
+                <input type="text" matInput #searchInput placeholder="Search for items" (keyup.enter)="searchForItems(itemsSearchResultsTpl, searchInput.value)">
+                <mat-icon *ngIf="!searching" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForItems(itemsSearchResultsTpl, searchInput.value)">search</mat-icon>
+                <mat-spinner *ngIf="searching" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+            </mat-form-field>
+        </div>
+        <div class="col" *ngIf="selectedItem">
+            <div class="row">
+                <div class="col-33">
+                    <app-po-lineitem-form [formGroup]="itemPrepareForm" [locations]="locations" class="d-block py-3 px-0" (remove)="clearSelectedItem()" (add)="addSelectedItem()" [itemPreview]="true"></app-po-lineitem-form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div [formGroup]="formGroup" class="col-36 col-xl-28">
+        <div formArrayName="items">
+            <div *ngFor="let itemForm of itemForms; let itemIndex = index" class="row">
+                <div class="col">
+                    <app-po-lineitem-form [formGroup]="itemForm" [locations]="locations" class="d-block py-3 px-0 row-border-bottom" (split)="splitLine(itemIndex, $event.value)" (remove)="removeLineItem(itemIndex)" [itemPreview]="false"></app-po-lineitem-form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="order-totals col-36 col-xl-8 mt-3">
+        <div class="order-total row align-items-end flex-column">
+            <div class="left totals order-total bottom-border border-primary-600 col-18 col-xl-36">
+                <strong>TOTALS</strong></div>
+            <div class="right order-total total-components col-18 col-xl-36">
+                <div class="line-item order-total d-flex justify-content-between pt-2 pb-1">
+                    <div class="desc label order-total d-block text-primary">Items Value:</div>
+                    <div class="amnt order-total d-block font-500">{{ purchaseOrder.itemtotal | currency }}</div>
+                </div>
+                <div class="line-item order-total d-flex justify-content-between py-1">
+                    <div class="desc label order-total d-block text-primary">Discount:</div>
+                    <div class="amnt value order-total d-block font-500">- {{ purchaseOrder.discamt | currency }}</div>
+                </div>
+                <div class="row-border-bottom"></div>
+                <div class="line-item order-total total pt-2 pb-1">
+                    <strong class="d-flex justify-content-between">
+                        <div class="desc label strong order-total d-block text-accent-950 font-700 align-self-center">
+                            Order Total:
+                        </div>
+                        <div class="amnt value strong order-total d-block text-accent-950 font-700 sm-icon">
+                            {{ purchaseOrder.pototal | currency }}
+                        </div>
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #itemsSearchResultsTpl>
+    <div class="container px-0">
+        <table mat-table [dataSource]="searchResults">
+            <ng-container matColumnDef="img">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4 border-top-0"></th>
+                <td mat-cell *matCellDef="let item" class="pl-4">
+                    <img [item]="item" class="img-fluid" width="140" />
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="sku">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal border-top-0">SKU</th>
+                <td mat-cell *matCellDef="let item">{{ item._id }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fullname">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal border-top-0">Description / Size</th>
+                <td mat-cell *matCellDef="let item">{{ item.fullname }}</td>
+            </ng-container>
+            <ng-container matColumnDef="qtyavailable">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal border-top-0">Available</th>
+                <td mat-cell *matCellDef="let item">
+                    <div class="d-flex justify-content-end align-items-center">
+                        {{ item.qtyavailable }}
+                    </div>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="defaultprice">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal border-top-0">Price</th>
+                <td mat-cell *matCellDef="let item">
+                    {{ item | map:getItemPriceByVendor:purchaseOrder.vendno | currency:'USD' | notAvailableInfo }}
+                </td>
+            </ng-container>
+            <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-14" colspan="5">No matching items were found</td>
+            </tr>
+            <tr class="sticky-top" mat-header-row *matHeaderRowDef="['img', 'sku', 'fullname', 'qtyavailable', 'defaultprice']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['img', 'sku', 'fullname', 'qtyavailable', 'defaultprice']; let itemIndex=index"
+                (click)="onSearchResultSelect(searchResults[itemIndex])"></tr>
+        </table>
+    </div>
+</ng-template>

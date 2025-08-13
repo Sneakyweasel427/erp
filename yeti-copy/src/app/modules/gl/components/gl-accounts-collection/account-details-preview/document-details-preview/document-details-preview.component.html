@@ -1,0 +1,39 @@
+<div class="dialog-content-wrapper">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Document Details</h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="close();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <table class="items-table mb-5">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Account</th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Description</th>
+        <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Amount</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container *ngFor="let item of document.details; let isLast = last">
+        <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+          <td class="mat-cell">
+            <div>
+              <span>{{ item.accnt }}</span>
+            </div>
+          </td>
+          <td class="mat-cell">
+            <div>{{ item.desc }}</div>
+          </td>
+          <td class="mat-cell">
+            <div>{{ item.amount | currency }}</div>
+          </td>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+</div>

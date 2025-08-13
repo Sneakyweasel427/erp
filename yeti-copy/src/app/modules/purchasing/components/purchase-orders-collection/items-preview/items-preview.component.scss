@@ -1,0 +1,7 @@
+.items-table {
+    tr {
+        &.disabled {
+            opacity: 0.3;
+        }
+    }
+}

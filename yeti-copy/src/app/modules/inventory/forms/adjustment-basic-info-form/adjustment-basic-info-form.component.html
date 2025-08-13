@@ -1,0 +1,33 @@
+<form [formGroup]="formGroup">
+  <div class="row mb-5">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Description</mat-label>
+        <input matInput required formControlName="description">
+        <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Reference</mat-label>
+        <input matInput formControlName="reference">
+        <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Reference" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Adjustment Date</mat-label>
+        <input matInput
+               required
+               [matDatepicker]="datePicker"
+               [value]="formGroup.get('adjustdate').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('adjustdate', $event.value)"
+               (focus)="datePicker.open()">
+        <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('adjustdate')" controlFriendlyName="Adjustment Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,40 @@
+<mat-card>
+    <mat-card-header class="bg-primary-100 border-bottom  border-primary-600">
+        <mat-card-title>{{ dialogData.title }}</mat-card-title>
+        <button mat-icon-button class="close" (click)="onCancel()">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </mat-card-header>
+    <mat-card-content class="default-size">
+        <div class="container">
+            <div class="row" >
+                <div *ngFor="let document of dialogData.documents" (click)="openDocument(document)" [ngClass]="{'col-18':dialogData.documents?.length > 2}" class="w-100 border-bottom border-primary-600 py-1">
+                    <span class="d-inline-flex text-accent-300 cursor-pointer">
+                        <ng-container [ngSwitch]="document.fileName | map:getFileExtension">
+                            <i *ngSwitchCase="'pdf'" class="material-icons align-self-center mr-1 text-grey-1000">adobe</i>
+                            <i *ngSwitchCase="'doc'" class="material-icons align-self-center mr-1 text-grey-1000">text_snippet</i>
+                            <i *ngSwitchCase="'docx'" class="material-icons align-self-center mr-1 text-grey-1000">text_snippet</i>
+                            
+                            <i *ngSwitchCase="'png'" class="material-icons align-self-center mr-1 text-grey-1000">image</i>
+                            <i *ngSwitchCase="'jpeg'" class="material-icons align-self-center mr-1 text-grey-1000">image</i>
+                            <i *ngSwitchCase="'jpg'" class="material-icons align-self-center mr-1 text-grey-1000">image</i>
+
+                            <i *ngSwitchCase="'xls'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+                            <i *ngSwitchCase="'xlsx'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+                            <i *ngSwitchCase="'csv'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+                            <i *ngSwitchCase="'xml'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+                            <i *ngSwitchCase="'odf'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+                            <i *ngSwitchCase="'odt'" class="material-icons align-self-center mr-1 text-grey-1000">view_list</i>
+
+                            <i *ngSwitchCase="'zip'" class="material-icons align-self-center mr-1 text-grey-1000">inventory_2</i>
+                            <i *ngSwitchCase="'rar'" class="material-icons align-self-center mr-1 text-grey-1000">inventory_2</i>
+
+                            <i *ngSwitchDefault class="material-icons align-self-center mr-1 text-grey-1000">insert_drive_file</i>
+                        </ng-container>
+                        {{ document.fileName }}
+                    </span>
+                 </div>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>

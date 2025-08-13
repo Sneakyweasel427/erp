@@ -1,0 +1,33 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import 'src/assets/style/material/variables';
+
+.sales-rep-status {
+    border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+    border-radius: 4px;
+    align-items: center;
+    display: flex;
+    height: 32px;
+    font-size: 12px;
+    width: 125px;
+    position: relative;
+
+    mat-label {
+        padding-right: 30px;
+    }
+
+    .mat-select {
+        position: absolute;
+        left: 0;
+        right: 0;
+        padding-right: 5px;
+
+        ::ng-deep .mat-select-value {
+            visibility: hidden !important;
+        }
+    }
+
+    .material-icons {
+        font-size: 18px !important;
+    }
+}

@@ -1,0 +1,6 @@
+<div class="pb-4">
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 ">
+    <app-customer-details *ngIf="!notFound" [customer]="customer"></app-customer-details>
+    <app-not-found *ngIf="notFound" message="Customer not found"></app-not-found>
+  </div>
+</div>

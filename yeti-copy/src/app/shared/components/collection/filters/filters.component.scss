@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+:host {
+  padding: 8px 0;
+  position: relative;
+  display: flex;
+}
+
+mat-card {
+  position: absolute !important;
+  margin-top: 0;
+  left: 125px;
+  top: 8px;
+  z-index: 110;
+  width: 300px;
+  max-height: 325px;
+  overflow-y: auto;
+
+  mat-card-content {
+    overflow-y: scroll;
+    max-height: 200px;
+  }
+
+  mat-card-header {
+    mat-icon-button {
+      font-size: 16px !important;
+    }
+  }
+
+  &.large {
+    width: 450px;
+    max-height: 550px;
+
+    mat-card-content {
+      max-height: 400px;
+    } 
+  }
+ 
+  &.filters-list {
+    position: absolute;
+    max-height: 640px;
+  }
+}
+
+mat-chip {
+  height: auto;
+}
+
+.add-filters-button {
+  border-width: 1px;
+  border-style: dashed;
+  &:focus {
+    border-style: solid;
+  }
+}
+.applied-filter-chip {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+.filters-search {
+  border-bottom: 1px solid map.get($grey-palette, A100 );
+}
+.filters-reset {
+  font-size: 10px;
+  line-height: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+  &:hover {
+    color: mat.get-color-from-palette($Yeti-accent, 500) !important;
+  }
+}

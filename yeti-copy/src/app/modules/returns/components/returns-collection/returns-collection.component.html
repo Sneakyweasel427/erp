@@ -1,0 +1,107 @@
+<div *ngIf="isReady">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchControl"
+                  [limit]="30"
+                  (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                  (response)="onResponse()"
+                  (errors)="onErrors()">
+
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+      </div>
+    </div>
+    <app-collection-results matSort>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let rma" class="justify-content-center">
+          <app-return-status-icon [rma]="rma"></app-return-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="rmano">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="_id" arrowPosition="after" class="stack">RMA No.</span>
+          <span mat-sort-header="dates.document.timestamp" arrowPosition="after" class="stack">Created</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let rma">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ rma._id }}</div>
+            <div class="text-truncate">{{ rma.dates.document.timestamp !== 0 ? (rma.dates.document.timestamp * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="customer">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="custno" arrowPosition="after" class="stack">Customer No.</span>
+          <span mat-sort-header="custname" arrowPosition="after" class="stack">Customer Name</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let rma">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">
+              <a *ngIf="authService.isAllowed('customers.methods.read')" [routerLink]="['/', 'customers', 'customers', rma.custno]" (click)="$event.stopPropagation(); $event.preventDefault()">{{ rma.custno }}</a>
+              <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ rma.custno }}</span>
+            </div>
+            <div class="text-truncate">{{rma.custname}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="audit">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="audit.updated.date.timestamp" arrowPosition="after" class="stack">Last Maintained</span>
+          <span mat-sort-header="audit.updated.by.user" arrowPosition="after" class="stack">Audit User</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let rma">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ rma.audit.updated.date.timestamp !== 0 ? (rma.audit.updated.date.timestamp * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+            <div class="text-truncate">{{ rma.audit.updated.by.user }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="type" arrowPosition="after" class="stack">Type</span>
+          <span mat-sort-header="freightcharges" arrowPosition="after" class="stack">Freight Charges</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let rma">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{rma.type}}</div>
+            <div class="text-truncate">{{rma.freightcharges}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="return_location">
+        <mat-header-cell *matHeaderCellDef class="">
+          <span mat-sort-header="return_location" arrowPosition="after">Return Location</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let rma" class="justify-content-center">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{rma.return_location}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+        <mat-cell *matCellDef="let rma">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(rma)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+                <app-print-button *ngIf="printTemplates && printTemplates.length" resource="returns" [identifier]="rma._id" [printTemplates]="printTemplates" [documentStatus]="rma.status"></app-print-button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" class="three-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+               (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]"
+                              class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>

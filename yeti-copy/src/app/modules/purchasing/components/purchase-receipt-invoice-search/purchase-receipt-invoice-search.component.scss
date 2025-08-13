@@ -1,0 +1,30 @@
+@use '@angular/material' as mat;
+@import "../../../../../assets/style/material/variables";
+
+button.bg-disable-accent {
+  &.mat-flat-button.mat-accent {
+    &.mat-button-disabled {
+      background-color: mat.get-color-from-palette($pink-palette, A200);
+      color: $white;
+    }
+  }
+}
+.add-item-btn {
+  width: 45px !important;
+  height: 45px !important;
+  mat-icon {
+    font-size: 35px;
+    line-height: 35px;
+    width: 35px;
+    height: 35px;
+  }
+}
+
+@media(max-width:1299px) {
+  .hide-text {
+    display:none;
+  }
+  .d-block-1300 {
+    display:none;
+  }
+}

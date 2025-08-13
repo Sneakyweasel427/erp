@@ -1,0 +1,36 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Price List</mat-label>
+        <mat-select formControlName="pricelist" required>
+          <mat-option *ngFor="let priceList of priceLists" [value]="priceList._id">{{ priceList._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('pricelist')" controlFriendlyName="Price List" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Unit of Measure</mat-label>
+        <input matInput formControlName="uom" placeholder="" required>
+        <app-form-control-error [control]="formGroup.get('uom')" controlFriendlyName="Unit of measure" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Factor</mat-label>
+        <input matInput formControlName="factor" type="number" placeholder="" required>
+        <app-form-control-error [control]="formGroup.get('factor')" controlFriendlyName="Factor" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Unit Price</mat-label>
+        <input matInput formControlName="price" type="number" appInputPatternOnly="[\d.]" placeholder="" required>
+        <app-form-control-error [control]="formGroup.get('price')" controlFriendlyName="Unit Price" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

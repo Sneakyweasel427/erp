@@ -1,0 +1,15 @@
+<ng-container [formGroup]="formGroup">
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Title</mat-label>
+                <input matInput formControlName="subject" required>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <app-input-files formControlName="documents" [multiple]="true"></app-input-files>
+        </div>
+    </div>
+</ng-container>

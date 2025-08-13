@@ -1,0 +1,29 @@
+@import "src/assets/style/material/variables";
+
+.mat-column-status {
+    max-width: 55px;
+    .status-icon {
+        line-height: 1;
+    }
+}
+.filters-wrapper {
+    border-top: 1px solid #DADADA;
+}
+.mat-column-credno {
+    max-width: 130px;
+}
+.mat-column-crddate {
+    max-width: 120px;
+}
+.mat-column-invno {
+    max-width: 120px;
+}
+.mat-column-terms {
+    max-width: 100px;
+}
+.mat-column-salereps {
+    max-width: 140px;
+}
+.mat-column-amount {
+    max-width: 120px;
+}

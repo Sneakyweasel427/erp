@@ -1,0 +1,162 @@
+<mat-accordion class="mb-3">
+  <mat-expansion-panel *ngFor="let address of addressBook; let i = index"
+                       [expanded]="indexOpenPanel === i"
+                       (opened)="indexOpenPanel = i"
+                       class="border-primary-600" hideToggle>
+    <mat-expansion-panel-header expandedHeight="auto" collapsedHeight="auto" class="align-items-start p-0">
+      <div class="panel-content-wrapper m-0 w-100" (click)="$event.stopPropagation()">
+        <div class="mx-0 w-100 d-flex">
+          <div class="icon-wrapper">
+            <mat-icon class="text-primary-750 material-icons-outlined">{{getAddressIconByType(address.ctype, address.type)}}</mat-icon>
+          </div>
+          <div class="contact-info-wrapper pr-10">
+            <div class="info-gr">
+              <span  *ngIf="address.ctype === 'LOCATION'" class="name fs-16 lh-20 font-500 text-black text-capitalize">{{address.company | lowercase}}</span>
+              <span *ngIf="address.ctype === 'CONTACT'" class="name fs-16 lh-20 font-500 text-black text-capitalize">{{address.firstname | lowercase}} {{address.lastname  | lowercase}}</span>
+              <span *ngIf="address.ctype === 'GENERIC'" class="name fs-16 lh-20 font-500 text-black text-capitalize"> {{address.description}}</span>
+            </div>
+            <div *ngIf="indexOpenPanel === i">
+              <div class="info-gr"  *ngIf="address.notes">
+                <span class="label text-capitalize">Notes</span>
+                <span class="value" [innerHTML]="address.notes | preserveNewLine"></span>
+             </div>
+              <div class="info-gr text-truncate" *ngIf="address.webaccount?.active">
+                <span class="label text-capitalize">Web Account</span>
+                <span class="value lh-18">{{address.webaccount.type}} <br> {{address.webaccount.email}}</span>
+              </div>
+              <div class="sm-locations-list">
+                <div class="info-gr"  *ngFor="let location of  address.address">
+                  <span class="label text-capitalize">{{location.label}}</span>
+                  <div class="value lh-18 d-flex">
+                    <span class="icon-wrapper">
+                      <mat-icon *ngIf="location.value.isValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                      <mat-icon *ngIf="location.value.isValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                      <mat-icon *ngIf="location.value.isValid === 'invalid'" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+                    </span>
+                    <app-address-book-location [countries]="countries"
+                    [location]="location"></app-address-book-location>
+                  </div>
+                 </div>
+                 <div class="info-gr"  *ngIf="address.address.length === 0">
+                  <span class="label text-capitalize">Address</span>
+                  <span class="text-primary-750 fs-14 lh-18" [ngClass]="{'mb-10 d-inline-block':indexOpenPanel === i}">N/A</span>
+                 </div>
+
+              </div>
+
+            </div>
+          </div>
+          <div class="phone-wrapper pr-10">
+            <div class="info-gr text-truncate" *ngFor="let phone of phoneNumbers(address)">
+                <span class="label text-capitalize">{{phone.label}}</span>
+                <span class="value"> {{phone.value | formatPhone}}</span>
+            </div>
+            <div *ngIf="address.phone.length > visiblePhoneNumbersOnList && indexOpenPanel === i">
+              <div class="info-gr text-truncate" *ngFor="let phone of extraPhoneNumbers(address)">
+                <span class="label text-capitalize">{{phone.label}}</span>
+                <span class="value"> {{phone.value | formatPhone}}</span>
+              </div>
+            </div>
+            <span class="text-right d-block text-accent fs-12 lh-18" *ngIf="address.phone.length > visiblePhoneNumbersOnList && indexOpenPanel != i">( +{{extraPhoneNumbersCount(address)}} more )</span>
+
+            <div class="info-gr text-truncate"  *ngIf="address.phone.length == 0 && indexOpenPanel === i">
+              <span class="label text-capitalize">Phone</span>
+              <span class="text-primary-750 fs-14 lh-18" [ngClass]="{'mb-10 d-inline-block':indexOpenPanel === i}">N/A</span>
+            </div>
+
+            <div class="sm-email-list" *ngIf="indexOpenPanel === i">
+                <div class="info-gr" *ngFor="let email of address.email">
+                  <span class="label text-capitalize">{{email.label}}</span>
+                  <div  class="value"> <a  class="text-truncate d-block" [href]="'mailto: ' + email.value">{{email.value}}</a></div>
+                </div>
+            </div>
+          </div>
+
+          <div class="email-wrapper d-flex align-items-center pr-10">
+              <div class="web-account pr-20">
+                <span class="material-icons-outlined v-align-middle text-primary-600" [ngClass]="{'text-grey-1000': address.webaccount && address.webaccount.active}" *ngIf="indexOpenPanel != i && (address.webaccount && address.webaccount.active)">important_devices</span>
+              </div>
+              <div class="text-truncate">
+                <div class="info-gr" *ngFor="let email of emails(address)">
+                  <span class="label text-capitalize">{{email.label}}</span>
+                  <div  class="value"> <a  class="text-truncate  d-block" [href]="'mailto: ' + email.value">{{email.value}}</a></div>
+                </div>
+               <div  *ngIf="address.email.length > visibleEmailsOnList && indexOpenPanel === i">
+                  <div class="info-gr" *ngFor="let email of extraEmails(address)">
+                    <span class="label text-capitalize">{{email.label}}</span>
+                    <div  class="value"> <a  class="text-truncate d-block" [href]="'mailto: ' + email.value">{{email.value}}</a></div>
+                  </div>
+               </div>
+
+                <div class="info-gr text-truncate"  *ngIf="address.email.length == 0 && indexOpenPanel === i">
+                  <span class="label text-capitalize">Email</span>
+                  <span class="text-primary-750 fs-14 lh-18" [ngClass]="{'mb-10 d-inline-block':indexOpenPanel === i}">N/A</span>
+                </div>
+
+              </div>
+          </div>
+
+          <div class="address-wrapper  pr-10">
+           <div class="info-gr"  *ngFor="let location of locationAddresses(address)">
+            <span class="label text-capitalize">{{location.label}}</span>
+            <div class="value lh-18 d-flex">
+              <span class="icon-wrapper">
+                <mat-icon *ngIf="location.value.isValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                <mat-icon *ngIf="location.value.isValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                <mat-icon *ngIf="location.value.isValid === 'invalid'" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+              </span>
+              <app-address-book-location [countries]="countries"
+              [location]="location"></app-address-book-location>
+            </div>
+           </div>
+           <div *ngIf="address.address.length > visibleLocationsOnList && indexOpenPanel === i">
+              <div class="info-gr"  *ngFor="let location of extraLocationAddresses(address)">
+                <span class="label text-capitalize">{{location.label}}</span>
+                <div class="value lh-18 d-flex">
+                  <span class="icon-wrapper">
+                    <mat-icon *ngIf="location.value.isValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                    <mat-icon *ngIf="location.value.isValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                    <mat-icon *ngIf="location.value.isValid === 'invalid'" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+                  </span>
+                  <app-address-book-location [countries]="countries"
+                  [location]="location"></app-address-book-location>
+                </div>
+              </div>
+           </div>
+           <div class="info-gr text-truncate"  *ngIf="address.address.length == 0 && indexOpenPanel === i">
+            <span class="label text-capitalize">Address</span>
+            <span class="text-primary-750 fs-14 lh-18" [ngClass]="{'mb-10 d-inline-block':indexOpenPanel === i}">N/A</span>
+          </div>
+          </div>
+
+          <div class="default-wrapper">
+            <div class="default-flag">
+              <mat-icon *ngIf="address.default" matTooltip="Default Contact" class="text-grey-1000">flag_circle</mat-icon>
+            </div>
+          </div>
+
+          <div class="actions-wrapper text-right">
+            <button mat-icon-button *ngIf="indexOpenPanel === i" class="ml-10 text-grey-1000"  (click)="edit($event)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button *ngIf="indexOpenPanel === i" class="ml-10 text-grey-1000" (click)="remove($event)">
+              <mat-icon>delete</mat-icon>
+            </button>
+
+            <button mat-icon-button (click)="onAddressClick(address, i); indexOpenPanel != i ? indexOpenPanel = i : indexOpenPanel = null" class='ml-10 text-grey-1000'>
+              <mat-icon *ngIf="indexOpenPanel != i">expand_more</mat-icon>
+              <mat-icon *ngIf="indexOpenPanel === i">expand_less</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </mat-expansion-panel-header>
+  </mat-expansion-panel>
+</mat-accordion>
+<div class="fs-16" *ngIf="!addressBook.length && !loading"> No matching records were found</div>
+<div *ngIf="loading">
+  <div class="skelethon-background">
+    <app-skelethon [skelethonConfig]="skelethonConfig"></app-skelethon>
+  </div>
+</div>

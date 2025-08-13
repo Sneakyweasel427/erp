@@ -1,0 +1,158 @@
+<mat-accordion class="mb-3">
+  <mat-expansion-panel *ngFor="let activity of activities; let i = index;"
+                       [expanded]="indexOpenPanel === i"
+                       [id]="activity._id" class="activity"
+                       [ngClass]="{ 'bg-primary-100 seen':activity.seen, 'bg-white not-seen': !activity.seen, 'bg-white':indexOpenPanel === i}"
+                       (opened)="indexOpenPanel = i"
+                       (opened)="!activity.seen ? markAsSeen(activity, i) : null"
+                       (closed)="onPanelClosed(i)"
+                       class="border-primary-600">
+    <mat-expansion-panel-header expandedHeight="auto" collapsedHeight="auto" class="align-items-start">
+      <div class="mx-0 w-100">
+        <div class="user-info pl-0 text-grey-1000 row ml-0">
+          <div class="col-auto px-0 d-flex align-items-start activity-type">
+            <span class="badge badge-pill text-uppercase mr-2 w-100" [ngClass]="{ 'bg-grey-600 seen':activity.seen, 'bg-accent-300 text-white': !activity.seen }">{{ activity.type }}</span>
+          </div>
+         <div class="col-auto px-0 d-flex align-items-start spam-icon-wrapper" *ngIf="activity.markAsSpam === true">
+            <span class="badge badge-pill text-uppercase bg-danger text-white mr-2">Spam</span>
+         </div>
+         <div class="col-auto pl-0 mr-auto email-recipients" *ngIf="activity.type === 'EMAIL'" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" >
+          <div class="row m-0 justify-content-start mb-0" *ngIf="activity.from?.length"  [ngClass]="{'select-cursor':indexOpenPanel === i}">
+            <div class="col-auto pr-1  pl-0 text-uppercase font-400 mb-0 label">From:</div>
+            <div class="col-auto p-0 align-self-top mb-0 mail-address">
+              {{ activity.from }}
+            </div>
+          </div>
+          <div class="row m-0 justify-content-start mb-0 select-cursor" *ngIf="activity.to?.length && indexOpenPanel === i"  >
+            <div class="col-auto pr-1 pl-0 text-uppercase font-400 mb-0 label align-self-top">To:</div>
+            <div class="col-auto p-0 align-self-top mb-0 mail-address">
+              <span *ngFor="let email of activity.to; let isLast=last" class="d-flex align-items-center text-truncate">
+                {{ email }}{{isLast ? '' : ', '}}
+                <ng-container *ngIf="activity.emailLog?.eventsByRecipient">
+                  <i *ngIf="activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1 text-accent-300">done_all</i>
+                  <i *ngIf="activity.emailLog.eventsByRecipient.delivered.includes(email) && !activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1">done_all</i>
+                  <i *ngIf="!activity.emailLog.eventsByRecipient.delivered.includes(email) && !activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1">done</i>
+                </ng-container>
+              </span>
+            </div>
+          </div>
+          <div class="row m-0 justify-content-start mb-0 select-cursor" *ngIf="activity.cc?.length && indexOpenPanel === i"  >
+            <div class="col-auto pl-0 pr-1 text-uppercase font-400 mb-0 label align-self-top">CC:</div>
+            <div class="col-auto p-0 align-self-top mb-0 mail-address">
+              <span *ngFor="let email of activity.cc; let isLast=last" class="d-flex align-items-center text-truncate">
+                {{ email }}{{isLast ? '' : ', '}}
+                <ng-container *ngIf="activity.emailLog?.eventsByRecipient">
+                  <i *ngIf="activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1 text-accent-300">done_all</i>
+                  <i *ngIf="activity.emailLog.eventsByRecipient.delivered.includes(email) && !activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1">done_all</i>
+                  <i *ngIf="!activity.emailLog.eventsByRecipient.delivered.includes(email) && !activity.emailLog.eventsByRecipient.open.includes(email)"
+                      class="material-icons align-self-center ml-1">done</i>
+                </ng-container>
+              </span>
+            </div>
+          </div>
+         </div>
+         <div class="col-auto ml-auto activities-user d-flex align-items-center" *ngIf="activity.type !== 'EMAIL'" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" [ngClass]="{'select-cursor':indexOpenPanel === i}">
+           <span class="d-inline-flex"> <i class="material-icons align-self-center mr-1">account_circle</i> {{ activity.audtuser }} </span>
+         </div>
+
+          <div class="col-auto activities-date  align-items-center pr-4" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" [ngClass]="{'select-cursor':indexOpenPanel === i}">
+            <span class="d-inline-flex" *ngIf="indexOpenPanel === i"><i class="material-icons align-self-center mr-1 v-align-text-bottom">insert_invitation</i>{{ activity.createdat * 1000 | date:'MMM d, y, h:mm a' }}</span>
+            <span class="d-inline-flex" *ngIf="indexOpenPanel !== i"><i class="material-icons align-self-center mr-1 v-align-text-bottom">insert_invitation</i>{{ activity.createdat * 1000 | date:'mediumDate' }}</span>
+
+            <ng-container *ngIf="activity.type === 'EMAIL' && indexOpenPanel === i" >
+              <div *ngIf="activity.totaldocuments > 0" class="pl-0 text-left">
+                <span class="d-inline-flex text-accent-300 pointer-cursor" (click)="openAttachedDocumentsList(activity.documents)"><i class="material-icons align-self-center mr-1">attachment</i> {{activity.totaldocuments}} attachment<ng-container *ngIf="activity.totaldocuments>1">s</ng-container></span>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+        <div class="w-100" *ngIf="indexOpenPanel === i" (click)="$event.stopPropagation(); $event.preventDefault()">
+          <div *ngIf="activity.markAsSpam === true" class="badge bg-accent-150 text-danger font-400 my-2 py-2 w-100 text-left px-2 d-inline-flex border border-danger" (click)="openSpamReport(activity)">
+            <i class="material-icons mr-1">warning</i>
+            <span class="align-self-center">This email was marked as spam. You can see the spam details <span class="text-decoration-underline">here.</span></span>
+          </div>
+        </div>
+        <div class="activity-body pr-0" [ngClass]="{'pt-2':indexOpenPanel != i, 'pt-20':indexOpenPanel === i}" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" >
+          <h4 class="title" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" [ngClass]="{'select-cursor':indexOpenPanel === i, 'bottom-border border-primary-600 mb-2 pb-2':activity.body}">{{ activity.subject }}</h4>
+          <div *ngIf="indexOpenPanel !== i && activity.body" (click)="indexOpenPanel === i ? $event.stopPropagation() : null;" class="text-grey-1000 p-0 " [ngClass]="{'select-cursor':indexOpenPanel === i}">
+            <div [innerHTML]="activity.body | stripHtml | slice:0:90" class="d-inline"></div>
+            <div class="d-inline">{{!!activity.body && activity.body.length > 90 ? '...' : ''}}</div>
+          </div>
+
+          <quill-view-html *ngIf="indexOpenPanel === i && activity.body"
+                           class="text-grey-1000" format="html" sanitize="true" theme="snow"
+                           [ngClass]="{'select-cursor':indexOpenPanel === i}"
+                           [content]="(activity.markAsSpam === true) ? (activity.body | stripHtml) : activity.body"
+                           (click)="indexOpenPanel === i ? $event.stopPropagation() : null;"> </quill-view-html>
+
+          <div *ngIf="activity.totaldocuments > 0" class="attachment pt-3 select-cursor" (click)="$event.stopPropagation()">
+            <div *ngIf="!activity.markAsSpam" class="d-flex align-items-center flex-wrap">
+                  <ng-container *ngIf="indexOpenPanel !== i">
+                    <a *ngFor="let document of activity.documents | slice:0:1; let i =index" class="d-inline-flex my-1 mr-1 text-accent-300 cursor-pointer" (click)="openAttachedDocument(document.id); $event.stopPropagation()">
+                      <mat-icon class="material-icons text-grey-750">attachment</mat-icon>
+                      {{ document.name }}
+                    </a>
+                    <span class="text-accent-300 ml-2 d-inline-block pointer-cursor" *ngIf="activity.documents.length > 1" (click)="openAttachedDocumentsList(activity.documents)">+{{activity.documents.length-1}} more</span>
+                  </ng-container>
+                  <ng-container *ngIf="indexOpenPanel === i">
+                    <a *ngFor="let document of activity.documents; let i =index" class="d-inline-flex my-1 mr-3 text-accent-300 cursor-pointer" (click)="openAttachedDocument(document.id); $event.stopPropagation()">
+                      <i class="material-icons text-grey-750">attachment</i>
+                      {{ document.name }}
+                    </a>
+                  </ng-container>
+              </div>
+            <div *ngIf="activity.markAsSpam === true">
+              <span *ngFor="let document of activity.documents" class="d-inline-flex my-1 mr-1 text-grey-700">
+                <i class="material-icons text-grey-750">attachment</i>
+                {{ document.name }}
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="indexOpenPanel === i && !this.readonly" class="actions border-primary-600 select-cursor" (click)="$event.stopPropagation(); $event.preventDefault()" [ngClass]="activity.type === 'EMAIL' || activity.type === 'DOCUMENT' || activity.type === 'NOTE' ? 'top-border mt-30 pt-2' : '' ">
+            <div class="row mx-0 justify-content-start">
+              <ng-container *ngIf="activity.type ==='EMAIL'">
+                <ng-container *ngIf="!activity.markAsSpam">
+                  <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="emailReply.emit(activity)">
+                    <i class="material-icons v-align-bottom">reply</i> Reply
+                  </div>
+                  <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="emailForward.emit(activity)">
+                    <i class="material-icons v-align-bottom">forward</i> Forward
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="activity.markAsSpam === false">
+                  <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="markAsSpam(activity, i)">
+                    <i class="material-icons v-align-bottom">report</i> Report spam
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="activity.markAsSpam === true">
+                  <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="markNotSpam(activity, i)">
+                    <i class="material-icons v-align-bottom">outlined_flag</i> Mark not spam
+                  </div>
+                </ng-container>
+                <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="markAsUnseen(activity, i)" *ngIf="activity.seen">
+                  <i class="material-icons v-align-bottom">markunread</i> Mark as unread
+                </div>
+              </ng-container>
+              <ng-container *ngIf="activity.type ==='NOTE'">
+                <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="emailForward.emit(activity)">
+                  <i class="material-icons v-align-bottom">forward</i> Forward
+                </div>
+              </ng-container>
+              <ng-container *ngIf="activity.type ==='DOCUMENT'">
+                <div class="col-auto pl-0 align-self-center text-grey-1000 text-hover-accent cursor-pointer pr-0 mr-15" (click)="emailForward.emit(activity)">
+                  <i class="material-icons v-align-bottom">forward</i> Forward
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-expansion-panel-header>
+  </mat-expansion-panel>
+</mat-accordion>

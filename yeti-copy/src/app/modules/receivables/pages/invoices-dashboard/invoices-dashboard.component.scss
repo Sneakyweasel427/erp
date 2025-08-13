@@ -1,0 +1,76 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.status-border {
+  border-right: 1px solid #707070;
+  max-width:150px;
+  @media(min-width: 1200px) {
+   max-width: 150px;
+  }
+
+  &:last-of-type {
+    border-right:none;
+  }
+
+}
+
+.load-more-button {
+  margin: auto;
+  width: 60%;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+  background: mat.get-color-from-palette($grey-palette, 300);
+  height: 24px;
+  cursor: pointer;
+}
+
+.address-tooltip,
+.sale-reps-tooltip {
+  p {
+    margin: 0px;
+  }
+
+  mat-divider {
+    margin: 5px 0px;
+  }
+}
+
+.status-icon {
+  font-size: 18px;
+  margin: 0 auto;
+}
+
+.address-tooltip {
+  .icon-pin {
+    font-size: 18px;
+    color: mat.get-color-from-palette($green-palette, 500);
+  }
+}
+
+.fixed-width {
+  width: 100px;
+}
+
+.mat-column-invno {
+  max-width: 120px;
+}
+
+.mat-column-shipno {
+  max-width: 120px;
+}
+
+.mat-column-invdate {
+  max-width: 120px;
+}
+
+.mat-column-amount {
+  max-width:100px;
+}
+
+
+
+:host ::ng-deep .mat-button:hover:not(.mat-button-disabled){
+  .mat-button-focus-overlay {
+    opacity: .08;
+  }
+}

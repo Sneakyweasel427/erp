@@ -1,0 +1,116 @@
+<div class="pb-4 pt-2">
+    <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+        <div class="py-4">
+            <div class="container px-0">
+                <!-- <app-customer-loading-skeleton *ngIf="loading"></app-customer-loading-skeleton> -->
+        
+                <app-collection *ngIf="!loading" [collection]="collection" (request)="onRequest()">
+                    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+                        <ng-container matColumnDef="repcode">
+                            <mat-header-cell *matHeaderCellDef mat-sort-header="repcode" arrowPosition="after">Rep. Code</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="text-truncate">{{ salesTerritory.repcode | notAvailableInfo }}</div>
+                                    <div class="text-truncate">{{ salesTerritory.subrepcode }}</div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="description">
+                            <mat-header-cell *matHeaderCellDef mat-sort-header="description" arrowPosition="after">Description</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="text-truncate">{{ salesTerritory.description }}</div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="groups">
+                            <mat-header-cell *matHeaderCellDef>Groups</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="text-truncate">{{ salesTerritory.groups[0] }}</div>
+                                    <div class="text-accent cursor-pointer" *ngIf="salesTerritory.groups.length > 1" (click)="$event.stopPropagation(); openGroupsModal(salesTerritory)">
+                                        (+{{ salesTerritory.groups.length - 1 }} more)
+                                    </div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="country-state">
+                            <mat-header-cell *matHeaderCellDef mat-sort-header="country">Country / State</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="text-truncate">
+                                        <b>
+                                            {{ salesTerritory.country }}
+                                            <ng-container *ngIf="salesTerritory.state">/ {{ salesTerritory.state }}</ng-container>
+                                        </b>
+                                    </div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="zipcodes">
+                            <mat-header-cell *matHeaderCellDef>Zipcodes</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <ng-container *ngIf="salesTerritory.zipinput">
+                                        <div class="text-truncate">{{ salesTerritory.zipinput.split(',').slice(0, 3).join(',') }}</div>
+                                        <div class="text-accent cursor-pointer" *ngIf="salesTerritory.zipinput.split(',').length > 3" (click)="$event.stopPropagation(); openZipcodesModal(salesTerritory)">(seel all)</div>
+                                    </ng-container>
+                                    <div *ngIf="!salesTerritory.zipinput" class="text-primary">N/A</div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="target">
+                            <mat-header-cell *matHeaderCellDef mat-sort-header="target">Target</mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="text-truncate">{{ salesTerritory.target | currency }}</div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <ng-container matColumnDef="_actions">
+                            <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                            <mat-cell *matCellDef="let salesTerritory">
+                                <div class="mat-cell-contents">
+                                    <div class="row-actions-container">
+                                        <div class="row-actions">
+                                            <button mat-icon-button matTooltip="Delete territory"
+                                                (click)="$event.stopPropagation(); openDeleteModal(salesTerritory)">
+                                                <mat-icon>delete</mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </mat-cell>
+                        </ng-container>
+        
+                        <mat-row *matRowDef="let entity; columns: ['repcode', 'description', 'groups', 'country-state', 'zipcodes', 'target', '_actions']; let i = index" [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+                    </app-collection-results>
+        
+                    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+                </app-collection>
+            </div>
+        </div>
+    </div>
+</div>
+  
+<ng-template #templateGroups>
+    <table>
+        <tr class="row">
+            <td class="col-9" *ngFor="let group of selectedTerritory.groups">{{ group.trim() }}</td>
+        </tr>
+    </table>
+</ng-template>
+
+<ng-template #templateZipcodes>
+    <table>
+        <tr class="row">
+            <td class="col-9" *ngFor="let zipcode of selectedTerritory.zipinput.split(',')">{{ zipcode.trim() }}</td>
+        </tr>
+    </table>
+</ng-template>

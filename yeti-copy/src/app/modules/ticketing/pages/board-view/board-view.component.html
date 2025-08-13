@@ -1,0 +1,318 @@
+<div *ngIf="!loading" class="fluid-container pt-4 pb-3 mb-1 px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <mat-card class="filters">
+    <div class="mx-0 row">
+      <div class="col-9 pl-0">
+        <mat-form-field class="ticketing-board-filter w-100">
+          <mat-label class="text-grey-1000">Select Board</mat-label>
+          <mat-select multiple disableRipple (selectionChange)="updateQueryParams()" [(value)]="filters.board">
+            <mat-select-trigger>
+              {{ filters.board ? filters.board[0] : ''}}
+              <span *ngIf="filters.board?.length > 1">
+                (+{{ filters.board.length - 1}} {{ filters.board?.length === 2 ? 'other' : 'others'}})
+              </span>
+            </mat-select-trigger>
+            <mat-option *ngFor="let board of boards" [value]="board._id">{{ board.label }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-9 pl-0">
+        <mat-form-field class="ticketing-board-filter w-100">
+          <mat-label class="text-grey-1000">Assigned To</mat-label>
+          <mat-select disableRipple multiple (selectionChange)="updateQueryParams()" [(value)]="filters.assignedto">
+            <mat-select-trigger>
+              {{ returnUserName(filters.assignedto[0]) }}
+              <span *ngIf="filters.assignedto?.length > 1">
+                (+{{ filters.assignedto.length - 1}} {{ filters.assignedto?.length === 2 ? 'other' : 'others'}})
+              </span>
+            </mat-select-trigger>
+            <mat-option *ngFor="let user of users" [value]="user._id">{{ user.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-9 pl-0">
+        <mat-form-field class="ticketing-board-filter w-100">
+          <mat-label class="text-grey-1000">Priority</mat-label>
+          <mat-select disableRipple multiple (selectionChange)="updateQueryParams()" [(value)]="filters.priority">
+            <mat-select-trigger>
+              {{ filters.priority ? filters.priority[0] : '' }}
+              <span *ngIf="filters.priority?.length > 1">
+                (+{{ filters.priority.length - 1}} {{ filters.priority?.length === 2 ? 'other' : 'others'}})
+              </span>
+            </mat-select-trigger>
+            <mat-option value="LOW">Low</mat-option>
+            <mat-option value="NORMAL">Normal</mat-option>
+            <mat-option value="HIGH">High</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-9 pr-0 pl-0">
+        <mat-form-field class="ticketing-board-filter w-100">
+          <mat-label class="text-grey-1000">Sort By</mat-label>
+          <mat-select disableRipple (selectionChange)="updateQueryParams()" [(value)]="sorting.value">
+            <mat-option value="latestActivity:desc">Newest first</mat-option>
+            <mat-option value="latestActivity:asc">Oldest first</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-card>
+</div>
+
+<div *ngIf="!loading" class="fluid-container pt-0 pb-0 board px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <div *ngIf="tickets" class="row justify-content-start flex-nowrap board-columns-wrapper mx-0" cdkDropListGroup>
+    <div *ngFor="let stack of stacks | sortBy:'asc':'order'; let i = index; last as isLast"  [ngClass]="{'last':isLast}" class="col-auto pr-3 pl-0 board-columns">
+      <div class="px-2 pb-0 board-column">
+        <h3 class="text-grey-1000 stack-title">{{ stack.label }}</h3>
+        <div class="h-100 pb-5" cdkDropList [id]="stack._id" (cdkDropListDropped)="onTicketDrop($event)">
+          <ng-container *ngFor="let ticket of getStackTickets(stack, tickets) | arrayFilter:applyFilters.bind(this) | sortBy:sorting.direction: sorting.property">
+            <div cdkDrag [cdkDragData]="ticket" (cdkDragStarted)="onDragStarted($event)">
+              <app-ticketing-card [ticket]="ticket"></app-ticketing-card>
+            </div>
+          </ng-container>
+          <div class="no-tickets text-grey-700 text-center" *ngIf="getStackTickets(stack, tickets).length == 0">Drop tickets here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading">
+  <div class="fluid-container pt-4 pb-3 mb-1 px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <mat-card class="filters">
+      <div class="mx-0 row"> 
+        <div class="col-9 pl-0">
+          <mat-form-field class="ticketing-board-filter w-100">
+            <mat-label class="text-grey-1000" style="height:100%;">
+              <app-skelethon [skelethonConfig]="headerSkeleton"></app-skelethon>
+            </mat-label>
+            <mat-select></mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-9 pl-0">
+          <mat-form-field class="ticketing-board-filter w-100">
+            <mat-label class="text-grey-1000">
+              <app-skelethon [skelethonConfig]="headerSkeleton"></app-skelethon>
+            </mat-label>
+            <mat-select></mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-9 pl-0">
+          <mat-form-field class="ticketing-board-filter w-100">
+            <mat-label class="text-grey-1000">
+              <app-skelethon [skelethonConfig]="headerSkeleton"></app-skelethon>
+            </mat-label>
+            <mat-select></mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-9 pl-0 pr-0">
+          <mat-form-field class="ticketing-board-filter w-100">
+            <mat-label class="text-grey-1000">
+              <app-skelethon [skelethonConfig]="headerSkeleton"></app-skelethon>
+            </mat-label>
+            <mat-select></mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+  <div class="fluid-container pt-0 pb-3 board px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <div class="row justify-content-start flex-nowrap board-columns-wrapper mx-0" cdkDropListGroup>
+      <div class="col-auto pr-3 pl-0 board-columns">
+        <div class="px-2 pb-0 board-column">
+          <h3 class="text-grey-1000 stack-title">
+            <app-skelethon [skelethonConfig]="columnHeaderSkeleton"></app-skelethon>
+          </h3>
+          <div class="h-100 pb-5 w-100">
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+      <div class="col-auto pr-3 pl-0 board-columns">
+        <div class="px-2 pb-0 board-column">
+          <h3 class="text-grey-1000 stack-title">
+            <app-skelethon [skelethonConfig]="columnHeaderSkeleton"></app-skelethon>
+          </h3>
+          <div class="h-100 pb-5 w-100">
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+            <div class="bottom-border border-primary-600">
+              <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+            </div>
+            <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+          </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+      <div class="col-auto pr-3 pl-0 board-columns">
+        <div class="px-2 pb-0 board-column">
+          <h3 class="text-grey-1000 stack-title">
+            <app-skelethon [skelethonConfig]="columnHeaderSkeleton"></app-skelethon>
+          </h3>
+          <div class="h-100 pb-5 w-100">
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+      <div class="col-auto pr-3 pl-0 board-columns">
+        <div class="px-2 pb-0 board-column">
+          <h3 class="text-grey-1000 stack-title">
+            <app-skelethon [skelethonConfig]="columnHeaderSkeleton"></app-skelethon>
+          </h3>
+          <div class="h-100 pb-5 w-100">
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+      <div class="col-auto pr-3 pl-0 board-columns">
+        <div class="px-2 pb-0 board-column">
+          <h3 class="text-grey-1000 stack-title">
+            <app-skelethon [skelethonConfig]="columnHeaderSkeleton"></app-skelethon>
+          </h3>
+          <div class="h-100 pb-5 w-100">
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="ticket-card mb-3 bg-white ">
+              <div class="bottom-border border-primary-600">
+                <app-skelethon [skelethonConfig]="columnSkeleton"></app-skelethon>
+              </div>
+              <app-skelethon [skelethonConfig]="columnBottomSkeleton"></app-skelethon>
+            </mat-card>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

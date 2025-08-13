@@ -1,0 +1,15 @@
+
+<ng-container *ngIf="printTemplates.length === 1">
+    <button mat-icon-button matTooltip="Print File" (click)="$event.stopPropagation(); print(printTemplates[0])" class="ml-10">
+        <mat-icon class="text-primary">print</mat-icon>
+    </button>
+</ng-container>
+<ng-container  *ngIf="printTemplates.length > 1">
+    <button [matMenuTriggerFor]="printMenu" (click)="$event.stopPropagation()" mat-icon-button matTooltip="Print File" class="ml-10">
+        <mat-icon class="text-primary">print</mat-icon>
+    </button>
+    <mat-menu #printMenu="matMenu">
+        <button *ngFor="let template of printTemplates" mat-menu-item (click)="print(template)">{{ template.description }}</button>
+    </mat-menu>
+</ng-container>
+

@@ -1,0 +1,43 @@
+
+<mat-card class="modal-content">
+    <mat-card-header class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex">
+      <mat-card-title class="my-0"> 
+          Costs for {{data._id}}
+      </mat-card-title>
+        <button mat-icon-button class="close" (click)="close()">
+          <mat-icon>clear</mat-icon>
+        </button>
+    </mat-card-header>
+    <mat-card-content class="p-0 ml-n3 mr-n3 pb-4">
+        <table mat-table [dataSource]="data.vendors">
+            <ng-container matColumnDef="vendorid">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal pl-4"> Vendor </th>
+              <td mat-cell *matCellDef="let element" class="pl-4"> {{element.vendorid}} <i class="icon-in-collection text-primary-A100 align-middle ml-1" *ngIf="data.defaultvendor === element.vendorid"></i></td>
+            </ng-container>
+            <ng-container matColumnDef="vendorname">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal"> Vendor Name </th>
+              <td mat-cell *matCellDef="let element">
+                <a [routerLink]="['/']" class="text-decoration-none text-accent-300">{{element.vendorname}}</a>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="country">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal"> Vendor Country </th>
+              <td mat-cell *matCellDef="let element"> {{element.country}} </td>
+            </ng-container>
+            <ng-container matColumnDef="cost">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal">  Cost </th>
+              <td mat-cell *matCellDef="let element"> {{element.cost | currency}} </td>
+            </ng-container>
+            <ng-container matColumnDef="mrcost">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal"> Most Recent Cost </th>
+              <td mat-cell *matCellDef="let element"> {{element.mrcost | currency}} </td>
+            </ng-container>
+            <ng-container matColumnDef="avgcost">
+              <th mat-header-cell *matHeaderCellDef  class="font-weight-normal"> Avg. Cost </th>
+              <td mat-cell *matCellDef="let element"> {{element.avgcost | currency}} </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="vendorsListColumns"></tr> 
+            <tr mat-row *matRowDef="let row; columns: vendorsListColumns;"></tr>
+          </table>
+    </mat-card-content>
+  </mat-card>

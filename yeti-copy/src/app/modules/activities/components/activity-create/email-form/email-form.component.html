@@ -1,0 +1,50 @@
+<ng-container [formGroup]="formGroup">
+    <div class="row">
+        <div class="col-36 col-lg-18 align-self-start">
+            <mat-form-field class="w-100">
+                <mat-label>From</mat-label>
+                <mat-select formControlName="from" required>
+                    <mat-option *ngFor="let email of aliasEmails" [value]="email">{{ email }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="col-36 col-lg-18  align-self-start">
+            <mat-form-field class="w-100">
+                <mat-label>To</mat-label>
+                <app-input-chips formControlName="to" (keyup)="updateSuggestedEmailsTo($event.target.value)" [skipFilter]="true" required>
+                    <mat-option *ngFor="let email of suggestedEmailsTo" [value]="email">{{ email }}</mat-option>
+                </app-input-chips>
+                <span matSuffix *ngIf="!showCc" (click)="showCc = true; $event.stopPropagation()">+ Cc</span>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row" *ngIf="showCc">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Cc</mat-label>
+                <app-input-chips formControlName="cc" (keyup)="updateSuggestedEmailsCc($event.target.value)" [skipFilter]="true">
+                    <mat-option *ngFor="let email of suggestedEmailsCc" [value]="email">{{ email }}</mat-option>
+                </app-input-chips>
+                <mat-icon matSuffix (click)="showCc = false; $event.stopPropagation()">remove_circle_outline</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Subject</mat-label>
+                <input matInput formControlName="subject">
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row mt-25">
+        <div class="col">
+            <quill-editor formControlName="body" [modules]="_quillConfig" [styles]="{ height: '250px', border: 'none' }" format="html" sanitize="true"></quill-editor>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <app-input-files formControlName="documents" [multiple]="true"></app-input-files>
+        </div>
+    </div>
+</ng-container>

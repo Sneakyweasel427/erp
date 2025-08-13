@@ -1,0 +1,21 @@
+<form [formGroup]="formGroup">
+  <div class="pt-5 pb-3">
+    <h4>Applications</h4>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <div class="w-100">
+        <div class="row">
+          <mat-checkbox *ngFor="let application of applications"
+                        (change)="applicationsChanged(application._id, $event.checked)"
+                        class="pr-3 col-12">{{ application.name | titlecase }}</mat-checkbox>
+        </div>
+        <span [hidden]="!hasError" class="d-flex align-items-center my-3 text-accent-600">
+          <mat-icon class="cursor-pointer mr-2 text-accent-600" matTooltip="Choose at least one application">warning</mat-icon>
+          At least one application is required
+        </span>
+      </div>
+    </div>
+  </div>
+</form>

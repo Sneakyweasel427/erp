@@ -1,0 +1,6 @@
+<mat-paginator [pageIndex]="page ? page - 1 : 0" 
+               [pageSize]="limit" 
+               [length]="total" 
+               [pageSizeOptions]="limitOptions" 
+               [disabled]="disabled || loading"
+               (page)="handlePageEvent($event)"></mat-paginator>

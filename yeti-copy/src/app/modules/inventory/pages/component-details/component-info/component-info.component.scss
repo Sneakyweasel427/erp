@@ -1,0 +1,9 @@
+.mat-chip.mat-standard-chip {
+  background: #DFDFDF !important;
+}
+.img-fluid {
+  border: 1px solid;
+}
+.img-fluid:not([src]) {
+  display: none;
+}

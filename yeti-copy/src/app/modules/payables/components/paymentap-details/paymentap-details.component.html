@@ -1,0 +1,416 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-paymentap-loading-skeleton *ngIf="loading || !payment"></app-paymentap-loading-skeleton>
+    <mat-card *ngIf="payment && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-headerjustify-content-between">
+        <mat-card-title>{{payment._id}}</mat-card-title>
+        <div *ngIf="payment.type!=='CANCELED'" class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="bill-status" *ngIf="this.payment.status">
+            <mat-label class="m-auto">
+              <app-paymentap-status-icon [payment]="payment"></app-paymentap-status-icon>
+              <span class="text-primary align-middle">{{ this.payment.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div *ngIf="this.payment.type ==='CANCELED'" class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="bill-status">
+            <mat-label class="m-auto">
+              <i class="material-icons text-primary">cancel</i>
+              <span class="text-primary align-middle">{{ this.payment.type | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div *ngIf="this.payment.type !=='CANCELED'" class="edit-space row-actions">
+          <button *ngIf="payment.status ==='ENTERED'&& authService.isAllowed('payments.methods.update')"
+                  matTooltip="Post Payment" mat-icon-button
+                  (click)="$event.stopPropagation();showPostPaymentModal();"
+                  class="action text-primary edit cursor-pointer">
+            <i class="material-icons">check_circle</i>
+          </button>
+          <button *ngIf="payment.status === 'ENTERED' && authService.isAllowed('payments.methods.delete')"
+                  matTooltip="Delete Payment" mat-icon-button
+                  (click)="$event.stopPropagation();showDeletePaymentModal();"
+                  class="action text-primary edit cursor-pointer">
+            <i class="material-icons">delete</i>
+          </button>
+          <button *ngIf="payment.status === 'POSTED'" matTooltip="Cancel Payment" mat-icon-button
+                  (click)="$event.stopPropagation();cancelPayment(cancelPaymentRef)"
+                  class="action text-primary edit cursor-pointer">
+            <i class="material-icons">cancel</i>
+          </button>
+        </div>
+        <div class="edit-space row-actions">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="payments" [identifier]="payment._id" [printTemplates]="printTemplates" [documentStatus]="payment.status"></app-print-button>
+        </div>
+        <div *ngIf="payment.status === 'ENTERED'&& authService.isAllowed('payments.methods.update')" class="edit-space row-actions">
+          <button matTooltip="Edit" mat-icon-button (click)="$event.stopPropagation();openPaymentEditModal()"
+                  class="action text-primary edit cursor-pointer">
+            <i class="material-icons">edit</i>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0"><i class="material-icons">info</i>Vendor:</div>
+                    <div class="col-sm {{payment.vendno?'text-accent-A600':'text-black'}} margin-icon-left value">
+                      <a *ngIf="payment.vendno" [href]="'vendors/vendors/'+ payment.vendno + '/info'">{{payment.vendno}}</a>
+                      <span *ngIf="!payment.vendno">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Method:
+                    </div>
+                    <div class="col-sm  value">
+                      {{payment.method | notAvailableInfo}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Bank:
+                    </div>
+                    <div class="col-sm value">
+                      {{ payment.bankcode | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left d-flex label pr-0 pl-0">
+                      Date:
+                    </div>
+                    <div class="col-sm value">
+                      {{ payment.date !== 0 ? (payment.date * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left d-flex label pr-0 pl-0">
+                      Added by:
+                    </div>
+                    <div class="col-sm value">
+                      {{ payment.audtuser | notAvailableInfo }}</div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{showMidColumn ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order"
+                     [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left text-truncate pr-0 pl-0">
+                      Document No:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.document | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left text-truncate pr-0 pl-0">
+                      Reference:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.reference | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left text-truncate pr-0 pl-0">
+                      Paid To:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.payto | notAvailableInfo }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0" *ifAllowed="['payments.properties.notes.read']">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">textsms</i>Notes:
+                  </div>
+                  <div *ifAllowed="['payments.properties.notes.read']" class="mw-100 margin-icon-left text-black value line-height-address text-truncate multi-line">{{payment.notes | notAvailableInfo }}</div>
+                </div>
+                <ng-container *ngIf="payment && (payment.payments?.length || payment.bills?.length || payment.credits?.length || payment.purchases?.length || payment.misc?.length)">
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="label pr-0 pl-0 position-absolute"><i class="material-icons">description</i></div>
+                    <div class="col-sm  margin-icon-left label">
+                      <div class="row mb-3 row-border-bottom mx-0">
+                        <div class="w-100">
+                          <div class="row mb-3">
+                            <div class="col-8"></div>
+                            <div class="col-14"><b>Document</b></div>
+                            <div class="col-14"><b>Amount</b></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="payment.bills?.length" class="row mb-3 mx-0">
+                        <div class="w-100">
+                          <div *ngFor="let bill of payment.bills; let i = index" class="row">
+                            <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Applied To:
+                            </span>
+                            </div>
+                            <div class="col-14">
+                              <a class="text-accent-A600"
+                                 [routerLink]="['/', 'payables', 'bills', bill.billid, 'info']"
+                                 *ngIf="bill.billid && authService.isAllowed('bills.methods.read')">{{bill.billid}}</a>
+                              <span *ngIf="!authService.isAllowed('bills.methods.read')">{{bill.billid}}</span>
+                              <span *ngIf="!bill.billid">N/A</span>
+                            </div>
+                            <div class="col-14">{{bill.amount | currency}}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="payment.purchases?.length" class="row mb-3 mx-0">
+                        <div class="w-100">
+                          <div *ngFor="let purchase of payment.purchases; let i = index" class="row">
+                            <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Prepayment For:
+                            </span>
+                            </div>
+                            <div class="col-14">
+                              <a class="text-accent-A600"
+                                 [routerLink]="['/', 'receivables', 'purchase-orders', purchase.ponumber, 'info']"
+                                 *ngIf="purchase.ponumber && authService.isAllowed('purchase-orders.methods.read')">{{purchase.ponumber}}</a>
+                              <span *ngIf="!authService.isAllowed('purchase-orders.methods.read')">{{purchase.ponumber}}</span>
+                              <span *ngIf="!purchase.ponumber">N/A</span>
+                            </div>
+                            <div class="col-14">{{purchase.amount | currency}}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="payment.payments?.length" class="row mb-3 mx-0">
+                        <div class="w-100">
+                          <div *ngFor="let payment of payment.payments; let i = index" class="row">
+                            <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Payments Applied:
+                            </span>
+                            </div>
+                            <div class="col-14">
+                              <a class="text-accent-A600"
+                                 [routerLink]="['/', 'payables', 'payments', payment.recno, 'info']"
+                                 *ngIf="payment.recno && authService.isAllowed('payments.methods.read')">{{payment.recno}}</a>
+                              <span *ngIf="!authService.isAllowed('payments.methods.read')">{{payment.recno}}</span>
+                              <span *ngIf="!payment.recno">N/A</span>
+                            </div>
+                            <div class="col-14">{{payment.amount | currency}}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="payment.credits?.length" class="row mb-3 mx-0">
+                        <div class="w-100">
+                          <div *ngFor="let credit of payment.credits; let i = index" class="row">
+                            <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Credits Applied:
+                            </span>
+                            </div>
+                            <div class="col-14">
+                              <a class="text-accent-A600"
+                                 [routerLink]="['/', 'payables', 'credits', credit.crdno, 'info']"
+                                 *ngIf="credit.crdno && authService.isAllowed('creditsap.methods.read')">{{credit.crdno}}</a>
+                              <span *ngIf="!authService.isAllowed('creditsap.methods.read')">{{credit.crdno}}</span>
+                              <span *ngIf="!credit.crdno">N/A</span>
+                            </div>
+                            <div class="col-14">{{credit.amount | currency}}</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="payment.misc?.length" class="row mb-3 mx-0">
+                        <div class="w-100">
+                          <div *ngFor="let misc of payment.misc; let i = index" class="row">
+                            <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Misc. Applied:
+                            </span>
+                            </div>
+                            <div class="col-14">{{misc.glaccount}}</div>
+                            <div class="col-14">{{misc.amount | currency}}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label  pr-0 pl-0">
+                      Amount:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.amount | currency }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left text-truncate pr-0 pl-0">
+                      Discount Taken:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.discamt | currency}} <span *ngIf="payment.discper > 0">({{payment.discper}}%)</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left text-truncate pr-0 pl-0">
+                      UC / PP:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      {{payment.unapplied | currency }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0 text-accent-950">
+                    <div class="col-sm label margin-icon-left text-accent-950 pr-0 pl-0 fs-20 font-weight-medium">
+                      Paid:
+                    </div>
+                    <div class="col-sm value text-align-right font-weight-medium fs-20">
+                      {{payment.amounttotal | currency:'USD'}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">
+                    textsms</i>Notes:
+                </div>
+                <div *ifAllowed="['payments.properties.notes.read']" class="mw-100  p-0 text-black value line-height-address">{{payment.notes | notAvailableInfo }}</div>
+              </div>
+              <ng-container *ngIf="payment && (payment.payments?.length || payment.bills?.length || payment.credits?.length || payment.purchases?.length || payment.misc?.length)">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0">
+                  <div class="label pr-0 pl-0 position-absolute"><i class="material-icons">description</i></div>
+                  <div class="col-sm  margin-icon-left label">
+                    <div class="row mb-3 row-border-bottom mx-0">
+                      <div class="w-100">
+                        <div class="row mb-3">
+                          <div class="col-8"></div>
+                          <div class="col-14"><b>Document</b></div>
+                          <div class="col-14"><b>Amount</b></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="payment.bills?.length" class="row mb-3 mx-0">
+                      <div class="w-100">
+                        <div *ngFor="let bill of payment.bills; let i = index" class="row">
+                          <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Applied To:
+                            </span>
+                          </div>
+                          <div class="col-14">
+                            <a class="text-accent-A600"
+                               [routerLink]="['/', 'payables', 'bills', bill.billid, 'info']"
+                               *ngIf="bill.billid && authService.isAllowed('bills.methods.read')">{{bill.billid}}</a>
+                            <span *ngIf="!authService.isAllowed('bills.methods.read')">{{bill.billid}}</span>
+                            <span *ngIf="!bill.billid">N/A</span>
+                          </div>
+                          <div class="col-14">{{bill.amount | currency}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="payment.purchases?.length" class="row mb-3 mx-0">
+                      <div class="w-100">
+                        <div *ngFor="let purchase of payment.purchases; let i = index" class="row">
+                          <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Prepayment For:
+                            </span>
+                          </div>
+                          <div class="col-14">
+                            <a class="text-accent-A600"
+                               [routerLink]="['/', 'receivables', 'purchase-orders', purchase.ponumber, 'info']"
+                               *ngIf="purchase.ponumber && authService.isAllowed('purchase-orders.methods.read')">{{purchase.ponumber}}</a>
+                            <span *ngIf="!authService.isAllowed('purchase-orders.methods.read')">{{purchase.ponumber}}</span>
+                            <span *ngIf="!purchase.ponumber">N/A</span>
+                          </div>
+                          <div class="col-14">{{purchase.amount | currency}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="payment.payments?.length" class="row mb-3 mx-0">
+                      <div class="w-100">
+                        <div *ngFor="let payment of payment.payments; let i = index" class="row">
+                          <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Payments Applied:
+                            </span>
+                          </div>
+                          <div class="col-14">
+                            <a class="text-accent-A600"
+                               [routerLink]="['/', 'payables', 'payments', payment.recno, 'info']"
+                               *ngIf="payment.recno && authService.isAllowed('payments.methods.read')">{{payment.recno}}</a>
+                            <span *ngIf="!authService.isAllowed('payments.methods.read')">{{payment.recno}}</span>
+                            <span *ngIf="!payment.recno">N/A</span>
+                          </div>
+                          <div class="col-14">{{payment.amount | currency}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="payment.credits?.length" class="row mb-3 mx-0">
+                      <div class="w-100">
+                        <div *ngFor="let credit of payment.credits; let i = index" class="row">
+                          <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Credits Applied:
+                            </span>
+                          </div>
+                          <div class="col-14">
+                            <a class="text-accent-A600"
+                               [routerLink]="['/', 'payables', 'credits', credit.crdno, 'info']"
+                               *ngIf="credit.crdno && authService.isAllowed('creditsap.methods.read')">{{credit.crdno}}</a>
+                            <span *ngIf="!authService.isAllowed('creditsap.methods.read')">{{credit.crdno}}</span>
+                            <span *ngIf="!credit.crdno">N/A</span>
+                          </div>
+                          <div class="col-14">{{credit.amount | currency}}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="payment.misc?.length" class="row mb-3 mx-0">
+                      <div class="w-100">
+                        <div *ngFor="let misc of payment.misc; let i = index" class="row">
+                          <div class="col-8">
+                            <span *ngIf="i === 0 ">
+                              Misc. Applied:
+                            </span>
+                          </div>
+                          <div class="col-14">{{misc.glaccount}}</div>
+                          <div class="col-14">{{misc.amount | currency}}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+<ng-template #cancelPaymentRef>
+  <div>
+    <div class="row">
+      <mat-form-field class="w-100">
+        <input [(ngModel)]="reasonToCancel" required matInput placeholder="Reason to Cancel">
+      </mat-form-field>
+    </div>
+    <div class="row mt-2">Press <span class="ml-2 mr-2"><b>Ok</b></span>to cancel payment
+    </div>
+  </div>
+</ng-template>

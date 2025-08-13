@@ -1,0 +1,66 @@
+<div class="row mt-3">
+  <div class="col-36 px-0">
+    <app-purchase-receipt-items-search
+                                   (addItem)="addItem($event, 'item')"
+                                   (addMisc)="addItem($event, 'misc')"
+                                   (itemSelected)="itemSelected($event)"
+                                   [poNumbers]="poNumbers"
+                                   class="d-block w-100 bg-primary-100 py-3 mb-3">
+    </app-purchase-receipt-items-search>
+  </div>
+</div>
+<div *ngIf="itemForms.length"><h4 class="title text-grey-A300 font-weight-medium mt-20">Items</h4></div>
+<div class="row mb-5">
+  <div class="col px-0">
+    <div class="row m-0" *ngFor="let itemForm of itemForms; let itemIndex = index">
+      <div class="col">
+        <app-purchasing-receipt-item-form 
+        [formGroup]="itemForm"  
+        class="d-block py-3 px-0 row-border-bottom"></app-purchasing-receipt-item-form>
+      </div>
+      <div class="col-2 d-flex align-items-center">
+        <button  mat-icon-button type="button" matTooltip="Remove item"
+        class="icon-close" (click)="removeItem(itemIndex, 'item')"></button>
+      </div>
+  </div>
+  <div *ngFor="let miscForm of miscForms; let miscIndex = index"  class="row m-0">
+    <div class="col">
+      <app-purchasing-receipt-misc-form 
+      [formGroup]="miscForm"  
+      [poNumbers]="poNumbers"
+      class="d-block py-3 px-0 row-border-bottom"></app-purchasing-receipt-misc-form>
+    </div>
+    <div class="col-2 d-flex align-items-center">
+      <button  mat-icon-button type="button" matTooltip="Remove misc"
+      class="icon-close" (click)="removeItem(miscIndex, 'misc')"></button>
+    </div>
+  </div>
+
+  </div>
+</div>
+<div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+  <div class="row m-0 p-0">
+      <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+      <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  mt-3 px-0">
+          <div class="row item mx-0 my-2">
+              <div class="col-sm label pr-0 pl-0 text-primary">Items Value:</div>
+              <div class="col-sm value text-align-right font-500">{{ _receiptItemsTotal() | currency }}</div>
+          </div>
+          <div class="row item mx-0 my-2">
+              <div class="col-sm label pr-0 pl-0 text-primary">Misc Charges:</div>
+              <div class="col-sm value text-align-right font-500">  {{ _receiptMiscTotal() | currency }}</div>
+          </div>
+          <div class="row-border-bottom"></div>
+          <div class="row item mx-0 my-2">
+              <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value text-capitalize">
+                  Receipt Net: </div>
+              <div class="col-sm value  text-accent-950 font-700 text-right sm-icon">
+                {{_receiptItemsTotal() + _receiptMiscTotal() | currency}}
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
+
+
+

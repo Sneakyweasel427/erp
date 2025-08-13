@@ -1,0 +1,26 @@
+<form [formGroup]="formGroup">
+  <div class="mt-5 mb-4">
+    <h4>Submit As</h4>
+  </div>
+  <div class="row mb-5">
+    <div class="col">
+      <mat-radio-group class="w-100" aria-label="Order Type" formControlName="type" required>
+        <div class="row mr-0">
+          <div *ngFor="let type of orderTypesList" class="col mb-3 pr-0">
+            <mat-card class="radio-button-card text-center {{ selected === type ? 'selected' : ''}}" [ngClass]="{'disabled': disableOrder && type === 'order'}" (click)="!(disableOrder && type === 'order') ? onTypeSelected(type) : null">
+              <mat-card-content>
+                <div *ngIf="type !== 'orderHFC'" class="fs-18 w-100 mb-3">{{ type | titlecase }}</div>
+                <div *ngIf="type === 'orderHFC'" class="fs-18 w-100 mb-3">Order <br><span class="fs-16">Hold for Confirmation</span></div>
+                <div class="w-100 text-center pt-2 pb-4">
+                  <mat-icon>check_circle_outline</mat-icon>
+                </div>
+                <span *ngIf="disableOrder && type === 'order'">*CC Required</span>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-radio-group>
+    </div>
+  </div>
+
+</form>

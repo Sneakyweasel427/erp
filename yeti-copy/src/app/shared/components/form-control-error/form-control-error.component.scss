@@ -1,0 +1,7 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../assets/style/material/variables";
+
+mat-icon {
+  color: map.get($red-palette, 500);
+}

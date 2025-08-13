@@ -1,0 +1,30 @@
+<div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();">
+  <div class="row py-3">
+    <div class="col-26">
+      <mat-form-field class="w-100">
+        <mat-label>{{ formGroup.get('miscno').value }}</mat-label>
+        <input matInput formControlName="description">
+        <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-5">
+      <mat-form-field class="w-100">
+        <mat-label>PO no.</mat-label>
+        <mat-select formControlName="ponumber" required>
+          <mat-option *ngFor="let pono of poNumbers" [value]="pono">{{ pono }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('ponumber')"
+                                controlFriendlyName="PO Number"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-5">
+      <mat-form-field class="w-100">
+        <mat-label>Value</mat-label>
+        <input matInput formControlName="value" type="number">
+        <app-form-control-error [control]="formGroup.get('value')" controlFriendlyName="Value" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</div>

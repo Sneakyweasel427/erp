@@ -1,0 +1,6 @@
+<div class="input-phone-container d-flex">
+   <mat-select #select [formControl]="_selectControl" (selectionChange)="onCountryChanged($event)" style="width: 75px;">
+      <mat-option *ngFor="let option of _countryCodes" [value]="option.dial_code">{{ option.code }}</mat-option>
+   </mat-select>
+   <input matInput #input [formControl]="_inputControl" (keyup)="onPhoneTyping($event)" (blur)="formatPhoneInput()" [placeholder]="_placeholder" appInputPatternOnly="[0-9\-\+\(\)\ .]" >
+ </div>

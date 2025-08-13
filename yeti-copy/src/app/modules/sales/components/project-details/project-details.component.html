@@ -1,0 +1,193 @@
+<div class="pb-4 pt-2" [ngClass]="{'readonly-container': readonly}">
+    <div class="py-4">
+      <div class="container px-0">
+        <app-loading-skeleton *ngIf="!project"></app-loading-skeleton>
+
+        <mat-card class="mb-3 document-main-details" *ngIf="project">
+          <mat-card-header
+            class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+            <mat-card-title class="font-700">{{project.name}}</mat-card-title>
+            <mat-card-subtitle *ngIf="project.description.usage || project.description.projecttype.description">
+               <span class="text-black">{{ project.description.usage | titlecase }} / {{project.description.projecttype.description | titlecase}}</span>
+            </mat-card-subtitle>
+            <div class="d-flex row-actions header-margin-right">
+              <div *ngIf="project.description.repservicing" class="chip-container">
+                <div class="chip-label-2">
+                  <div class="chip-label">
+                    <div class="chip">Serviced by Reps</div>
+                  </div>
+                </div>
+              </div>
+              <button mat-icon-button class="readonly" (click)="showEditBasicInfoModal()" matTooltip="Edit" *ifAllowed="['projects.methods.create']">
+                <i class="material-icons text-primary">edit</i>
+              </button>
+            </div>
+          </mat-card-header>
+
+          <mat-card-content>
+            <div class="overview-block">
+              <div class="row p-0 m-0 info-col-wrapper">
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                  <div class="row m-0 p-0">
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label pr-0 pl-0 text-primary">
+                          <i class="material-icons text-primary-750">info</i><span>Type:</span>
+                        </div>
+                        <div class="col-sm value margin-icon-left">
+                          {{project?.description?.projecttype?.description ? (project.description.projecttype.description | titlecase) : 'N/A'}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm pr-0 pl-0 margin-icon-left label text-primary">
+                          Used In:
+                        </div>
+                        <div class="col-sm value">
+                          {{project?.description?.usage ? (project.description.usage | titlecase) : 'N/A'}}
+                        </div>
+                      </div>
+                      <div class="expand-button margin-icon-left text-center" (click)="isColVisible = !isColVisible">
+                        <span class="expand material-icons text-primary">{{isColVisible ? 'expand_less' : 'more_horiz'}}</span>
+                      </div>
+                    </div>
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': isColVisible,'hidden':!isColVisible}">
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm pr-0 pl-0 margin-icon-left label text-primary">
+                          Install Date:
+                        </div>
+                        <div class="col-sm value">
+                          {{project?.description?.installdate !== 0 ? (project?.description.installdate * 1000 | date:'MM/dd/yyyy' | notAvailableInfo):'N/A'}}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label text-primary pr-0 pl-0 margin-icon-left">
+                          Created On:
+                        </div>
+                        <div class="col-sm value">
+                          {{ project?.createdon !== 0 ? (project.createdon * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+                  <div class="row m-0 p-0">
+                    <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label text-primary  margin-icon-left pr-0 pl-0">
+                          Last Update At:
+                        </div>
+                        <div class="col-sm value text-right">
+                          {{project?.audttime !== 0 ? (project.audttime * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}
+                        </div>
+                      </div>
+                      <div class="row item mr-0 ml-0">
+                        <div class="col-sm label text-primary pr-0 pl-0 margin-icon-left">
+                          Updated By:
+                        </div>
+                        <div class="col-sm value text-right ">
+                          {{project?.audtuser ? (project.audtuser| titlecase) : 'N/A'}}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-5 small-screen-table" *ngIf="project && project.participants">
+                <table mat-table [dataSource]="project.participants" *ifAllowed="['projects.properties.participants.read']"
+                       class="large-screen-table" [ngClass]="{'no-border':(project.participants.length===1),'':(project.participants.length!==1)}">
+                  <ng-container matColumnDef="role">
+                    <th mat-header-cell *matHeaderCellDef class="text-primary font-weight-normal">Role</th>
+                    <td mat-cell *matCellDef="let item" class="text-primary pl-6">
+                      {{item.type ? (item.type | titlecase) : 'N/A'}}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="custno">
+                    <th mat-header-cell *matHeaderCellDef class="text-primary font-weight-normal flex-column">
+                      <span>Customer</span>
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="lh-20">
+                      <span class="text-red small-bottom-margin">
+                        <a [routerLink]="['/', 'customers', 'customers', item.custno]" target="_blank">{{item.custno}}</a>
+                      </span>
+                      <br/>
+                      <span class="text-primary">{{item.custname}}</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal text-primary">
+                      Name <span class="show-email">/Email</span>
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="text-primary lh-20">
+                      <div class="text-truncate d-block">{{ item.contact.name ? item.contact.name : 'N/A' }}</div>
+                      <a *ngIf="item.contact.email" class="text-truncate {{ item.contact.email ? 'text-accent':'text-primary' }} show-email"
+                        [href]="'mailto:' + item.contact.email">
+                        {{item.contact.email}}
+                      </a>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="email">
+                    <th mat-header-cell *matHeaderCellDef class="hide-col text-primary font-weight-normal">
+                      Email
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="{{item.contact.email?'text-accent':'text-primary'}} hide-col">
+                      <a *ngIf="item.contact.email" [href]="'mailto:' + item.contact.email">{{item.contact.email}}</a>
+                      <span *ngIf="!item.contact.email">N/A</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="phone">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal text-primary">
+                      Phone
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="text-primary">
+                      <div class="text-truncate">{{item.contact.phone ? (item.contact.phone | formatPhone) : 'N/A'}}</div>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="split">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal text-primary">
+                      Rep.<span class="block-col">(Split)</span>
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="text-primary">
+                      <span *ngIf="item.salereps.reps.length">
+                        <span *ngFor="let rep of item.salereps.reps" class="w-100 d-block">
+                          {{ rep.repcode }}
+                          <span class="block-col">({{rep.percentage | number:'1.0-2' }}%)</span>
+                        </span>
+                      </span>
+                      <span *ngIf="!item.salereps.reps.length">N/A</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="action">
+                    <th mat-header-cell *matHeaderCellDef class="font-weight-normal text-center">
+                      <div class="text-accent-300 min-width-button-table cursor-pointer readonly" (click)="showAddNewParticipantModal()"  *ifAllowed="['projects.properties.participants.create']">
+                        <span class="material-icons align-icon-center pr-3">add_circle</span>
+                        <span class="plus">Add Participant</span>
+                      </div>
+                    </th>
+                    <td mat-cell class="text-center" *matCellDef="let item; let i = index">
+                      <button mat-icon-button class="readonly" (click)="showEditParticipantModal(item)" matTooltip="Edit Participant"  *ifAllowed="['projects.properties.participants.update']">
+                        <span class="text-primary material-icons"> edit </span>
+                      </button>
+                      <button class="ml-1 readonly" mat-icon-button (click)="showRemoveParticipantModal(i)" matTooltip="Delete Participant"  *ifAllowed="['projects.properties.participants.delete']">
+                        <span class="text-primary material-icons"> delete </span>
+                      </button>
+                    </td>
+                  </ng-container>
+                  <tr class="no-border mat-row" *matNoDataRow>
+                    <td colspan="5" class="mat-cell">No matching records were found</td>
+                  </tr>
+                  <tr mat-header-row *matHeaderRowDef="['role', 'custno', 'name', 'email', 'phone','split','action']"></tr>
+                  <tr mat-row *matRowDef="let row; columns: ['role', 'custno', 'name', 'email', 'phone','split','action']; let participantIndex = index"></tr>
+                </table>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>

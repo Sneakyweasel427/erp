@@ -1,0 +1,70 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+    <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="pageReady">
+      <div class="dasboard-tabs-wrapper mb-30">
+        <div class="row p-0 pb-4 pt-2 m-0 justify-content-start">
+          <div class="col px-0 status-border" *ngFor="let tab of stats">
+            <a mat-button [color]="tab.color" class="w-100 h-100" [routerLink]="['/', 'inventory', 'components', 'list']" [queryParams]="{ f__tab: tab.name }" tabindex="1">
+              <span class="fs-16 lh-24">{{tab.label | titlecase}}</span>
+              <span class="text-black fs-20 d-block negative-top">{{ tab.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row m-0 p-0 dashboard-cards">
+        <div class="col-17 col-sm-36 col-md-36 col-lg-36 col-xl-17 pr-xl-4 pl-0 card">
+          <app-advanced-search module="inventory" [route]="['/', 'inventory', 'components', 'list']" [filters]="filters" placeholder="Search components..." (save)="refSearches.saveSearch($event)"></app-advanced-search>
+          <app-saved-searches #refSearches module="inventory" [route]="['/', 'inventory', 'components', 'list']"></app-saved-searches>
+        </div>
+        <div class="col-18 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 pl-xl-4 card">
+
+          <div class="pt-3 px-0 w-100 stickyHeader">
+            <span class="text-black d-block search-label pb-10 fs-16 lh-24 row-border-bottom border-primary-600">Best Sellers In Stock:</span>
+            <mat-table mat-table  matSort class="app-collection-results"  [ngClass]="{ 'no-border': report?.lines?.length === 1 }" [dataSource]="report?.lines?.slice(0, 10)">
+              <ng-container matColumnDef="image" >
+                <mat-cell *matCellDef="let item">
+                  <img [item]="item._id" class="img-fluid" width="100"/>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="item">
+                <mat-cell *matCellDef="let item" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ item._id }}</div>
+                    <div class="text-truncate text-primary">{{ item.desc }}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="orders">
+                <mat-cell *matCellDef="let item" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">Orders: {{ item.orders }} <!--{{ item.orders }}--></div>
+                    <div class="text-truncate text-primary">Customers: {{ item.customers }}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="qty">
+                <mat-cell *matCellDef="let item" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">Qty: {{ item.qty }} <!--{{ item.qty }}--></div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <mat-row *matRowDef="let item; columns: tableColumns" (click)="goToItemDetails($event, item)"></mat-row>
+              <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-12">No Components found</td>
+              </tr>
+            </mat-table>
+
+            <div class="load-more-button mt-2 mb-2 text-center" *ngIf="report?.lines?.length"
+                 [routerLink]="['/', 'inventory', 'components', 'list']" [queryParams]="{ f__tab: 'active' }">
+              <span class="text-primary">show all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

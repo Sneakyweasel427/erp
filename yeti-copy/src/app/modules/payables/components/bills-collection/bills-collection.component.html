@@ -1,0 +1,146 @@
+<ng-container *ngIf="!loading">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchControl"
+                  [limit]="30"
+                  (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                  (response)="onResponse(); updateTableColumns()"
+                  (errors)="onErrors()">
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer" (click)="onExport()">
+          <mat-icon>download</mat-icon>
+        </button>
+        <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+      </div>
+    </div>
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container matColumnDef="check">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center">
+          <mat-checkbox *ngIf="collection.getResults()[0]?.status === 'ENTERED'"
+                        (change)="selectAllBills($event.checked)"
+                        matTooltip="Mark all bills for post"></mat-checkbox>
+        </mat-header-cell>
+        <mat-cell class="justify-content-center" *matCellDef="let bill" (click)="$event.stopPropagation()">
+          <mat-checkbox *ngIf="bill.status === 'ENTERED'"
+                        [checked]="selectedBills.isSelected(bill)"
+                        (change)="selectBill(bill, $event.checked)"
+                        matTooltip="Mark bill for post"></mat-checkbox>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center align-items-center"></mat-header-cell>
+        <mat-cell class="justify-content-center align-items-center" *matCellDef="let bill">
+          <app-bill-status-icon [bill]="bill"></app-bill-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="billno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="billno" arrowPosition="after" class="stack">Bill No. </span>
+          <span mat-sort-header="_id" arrowPosition="after" class="stack">Bill ID</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-truncate">{{bill.billno}}</div>
+            <div class="text-truncate">{{bill._id}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="vendno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="vendno" arrowPosition="after" class="stack">Vend No. </span>
+          <span mat-sort-header="vendname" arrowPosition="after" class="stack">Name</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-accent-300" (click)="$event.stopPropagation()"><a [routerLink]="['/', 'vendors', 'vendors', bill.vendno,'info']">{{bill.vendno}}</a></div>
+            <div class="text-truncate">{{bill.vendname}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="billdate">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="billdate" arrowPosition="after" class="stack">Bill Date </span>
+          <span mat-sort-header="createdon" arrowPosition="after" class="stack">Entered On</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill" (click)="goToDetails($event, bill._id)">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-truncate">{{ bill.billdate !== 0 ? (bill.billdate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+            <div class="text-truncate">{{ bill.createdon !== 0 ? (bill.createdon * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="ponumber">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="ponumber" arrowPosition="after" class="stack">PO No. </span>
+          <span mat-sort-header="recno" arrowPosition="after" class="stack">Rec. No. </span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-truncate">{{ bill.ponumber ? bill.ponumber : 'N/A' }}</div>
+            <div class="text-truncate">{{ bill.recno ? bill.recno : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="group">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="idgrp" arrowPosition="after" class="stack">Group</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{bill.idgrp}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="terms">
+        <mat-header-cell *matHeaderCellDef class="table-header">
+          <span mat-sort-header="terms">Terms</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{bill.terms}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="billtotal">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="billtotal" arrowPosition="after" class="stack">Amount </span>
+          <span mat-sort-header="amtbaldue" arrowPosition="after" class="stack">Bal. Due</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-truncate">{{bill.billtotal | currency}}</div>
+            <div class="text-truncate">{{bill.amtbaldue | currency}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+        <mat-cell *matCellDef="let bill">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <app-print-button *ngIf="printTemplates && printTemplates.length" resource="bills" [identifier]="bill._id" [printTemplates]="printTemplates" [documentStatus]="bill.status"></app-print-button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns"
+                      class="three-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+    <div class="row stickyFooter">
+      <div class="col px-0 bg-white" *ngIf="selectedBills.selected.length >0">
+        <mat-divider></mat-divider>
+        <button class="post-button" mat-button (click)="showPostBillsDialog()" style="height:100%;">
+          <mat-icon matTooltip="Post Bills" class="mr-2">check_circle_outline</mat-icon> Click to Post {{ selectedBills.selected.length > 1 ? selectedBills.selected.length + ' Bills' : selectedBills.selected.length + ' Bill' }}
+        </button>
+      </div>
+      <div class="col px-0">
+        <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100"></app-collection-paginator>
+      </div>
+    </div>
+  </app-collection>
+</ng-container>

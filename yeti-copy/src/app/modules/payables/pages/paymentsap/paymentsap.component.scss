@@ -1,0 +1,32 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.ghost-placeholder {
+  &.inline {
+    .line-placeholder {
+      margin-left: 5px;
+      width: 100%;
+      vertical-align: middle;
+    }
+  }
+}
+
+.mat-column-status {
+  max-width: 70px;
+}
+.mat-column-idgrp {
+  max-width: 150px;
+}
+
+.mat-column-audtuser {
+  max-width: 190px;
+}
+.mat-column-status {
+  padding: 0 0 0 24px;
+}
+.mat-column-check {
+  max-width: 100px;
+}
+.grid-display {
+  display: grid;
+}

@@ -1,0 +1,33 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.load-more-button {
+  margin: auto;
+  width: 60%;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+  background: mat.get-color-from-palette($grey-palette, 300);
+  height: 24px;
+  cursor: pointer;
+}
+
+.saved-searches-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  flex-direction: column;
+  border-top: 1px solid #ADADAD;
+}
+
+.list-view {
+  border-bottom: 1px solid #ADADAD;
+  padding-bottom: 10px;
+  padding-top: 10px;
+  width: 100%;
+  margin: 0;
+  line-height: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+}

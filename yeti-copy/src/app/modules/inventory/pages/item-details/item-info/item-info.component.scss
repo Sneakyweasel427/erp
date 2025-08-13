@@ -1,0 +1,23 @@
+.mat-chip.mat-standard-chip {
+  background: #DFDFDF !important;
+}
+.img-fluid {
+  border: 1px solid;
+}
+.img-fluid:not([src]) {
+  display: none;
+}
+:host ::ng-deep .viewAsTable {
+  tr {
+    border-bottom: 0.5px solid #dadada;
+  }
+  td {
+    padding: 10px;
+    &:first-child {
+      padding-right: 25px;
+    }
+    &:last-child {
+      padding-left: 25px;
+    }
+  }
+}

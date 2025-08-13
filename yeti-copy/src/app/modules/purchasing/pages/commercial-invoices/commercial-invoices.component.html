@@ -1,0 +1,145 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <ng-container *ngIf="pageReady">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchComponent"
+                    [limit]="30"
+                    (request)="updateTabs(collection.getSearch()); updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <div class="d-flex justify-content-end">
+        <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer m-2"
+                (click)="onExport()">
+          <mat-icon>download</mat-icon>
+        </button>
+        <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+      </div>
+      <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+          <mat-cell *matCellDef="let entity" class="justify-content-center">
+            <app-commercial-invoice-status-icon [commercialInvoice]="entity"></app-commercial-invoice-status-icon>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="ci">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="_id" arrowPosition="after" class="stack">CI No. </span>
+            <span mat-sort-header="invoiceno" arrowPosition="after" class="stack">Shipment No. </span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{ entity._id }}</div>
+              <div class="text-truncate">{{ entity.invoiceno }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="container">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="container" arrowPosition="after" class="stack">Container</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{ entity.container }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="po">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span class="stack">PO Number</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"  *ngFor="let item of entity.items.slice(0,2)">
+                <a *ifAllowed="['purchases.methods.read']" [routerLink]="['/', 'purchasing', 'purchase-orders',item.ponumber]">{{ item.ponumber }}</a><br/>
+                <div *ngIf="!authService.isAllowed('purchases.methods.read')">{{item.ponumber}}</div>
+            </div>
+              <div class="text-primary" *ngIf="entity.items.length >=3">+{{entity.items.length - 2}} more</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="customername">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="custname" arrowPosition="after" class="stack">Customer Name </span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div *ngFor="let customer of entity._headers.customers">
+                <ng-container *ngIf="authService.isAllowed('customers.methods.read')" >
+                  <a [routerLink]="['/', 'customers', 'customers', customer.custno]" (click)="$event.stopPropagation();" target="_blank">{{customer.custname}}</a>
+                </ng-container>
+                <ng-container *ngIf="!authService.isAllowed('customers.methods.read')">
+                  {{customer[0]}}
+                </ng-container>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="orderno">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="orderno" arrowPosition="after" class="stack">Order No. </span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div *ngFor="let order of entity._headers.orders">
+                <ng-container *ngIf="authService.isAllowed('orders.methods.read')" >
+                  <a [routerLink]="['/', 'sales', 'orders', order]" (click)="$event.stopPropagation();" target="_blank">{{order}}</a>
+                </ng-container>
+                <ng-container *ngIf="!authService.isAllowed('orders.methods.read')">
+                  {{order}}
+                </ng-container>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="cidate">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="invdate" arrowPosition="after" class="stack">CI Date </span>
+            <span mat-sort-header="exparvdate" arrowPosition="after" class="stack">ETA </span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div>{{ entity.invdate * 1000 | date:'MM/dd/yyyy' }}</div>
+              <div>{{ entity.exparvdate * 1000 | date:'MM/dd/yyyy' }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="civalue">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="itemtotal" arrowPosition="after" class="stack">CI Value</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div> {{ entity.itemtotal | currency }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="createdon">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="createdon">Created On</mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{entity.audtuser}}</div>
+              <div class="text-truncate"> on {{ entity.createdon * 1000 | date:'MM/dd/yyyy' }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="_actions">
+          <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+          <mat-cell *matCellDef="let entity">
+            <div class="mat-cell-contents">
+              <div class="row-actions-container">
+                <div class="row-actions">
+                  <button mat-icon-button matTooltip="Preview Items"
+                          (click)="$event.stopPropagation(); showItemsPreview(entity)">
+                    <mat-icon>preview</mat-icon>
+                  </button>
+                  <app-print-button *ngIf="printTemplates && printTemplates.length" resource="poshipments" [identifier]="entity._id" [printTemplates]="printTemplates" [documentStatus]="entity.status"></app-print-button>
+                </div>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="['status','ci','container','po', 'customername', 'orderno', 'cidate','civalue','createdon','_actions']" class="three-levels-header"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: ['status','ci','container','po', 'customername', 'orderno','cidate','civalue','createdon','_actions']; let i = index" [id]="entity._id" (click)="goToDetailsPage($event, entity._id)" appScrollTo></mat-row>
+      </app-collection-results>
+      <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+  </ng-container>
+</div>

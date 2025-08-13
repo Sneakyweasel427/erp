@@ -1,0 +1,640 @@
+<div class="py-4" [ngClass]="{'readonly-container': readonly}">
+  <div class="container px-0">
+      <app-customer-loading-skeleton *ngIf="loading"></app-customer-loading-skeleton>
+      <mat-card *ngIf="customer && !loading" class="mb-3 document-main-details">
+        <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+          <mat-card-title>{{customer.custname}} <span *ngIf="customer.dba?.length">dba {{customer.dba}}</span></mat-card-title>
+          <div class="pl-3 ml-auto header-margin-right d-flex">
+            <div class="outlined-customer customer-status" *ngIf="this.customer.status">
+              <mat-label class="m-auto">
+                <app-customer-status-icon [customer]="customer" class="mr-2"></app-customer-status-icon>
+                <span class="text-primary align-middle">{{ this.customer.status.toLowerCase() | titlecase }}</span>
+              </mat-label>
+
+              <mat-select class="readonly" (selectionChange)="statusChanged($event)" *ifAllowed="['customers.properties.status.update']">
+                <mat-option *ngFor="let status of statuses" [value]="status._id">{{ status.description }}</mat-option>
+              </mat-select>
+            </div>
+          </div>
+          <div class="edit-space row-actions">
+            <ng-container *ngIf="customer._lock">
+              <button matTooltip="Unlock Customer" *ifAllowed="['admin-unlock.methods.create']" mat-icon-button (click)="$event.stopPropagation(); unlockCustomer()" class="action text-primary edit cursor-pointer readonly">
+                <i class="material-icons">lock_open</i>
+              </button>
+            </ng-container>
+            <button matTooltip="Edit" *ifAllowed="['customers.properties.billing.address.update']" mat-icon-button (click)="$event.stopPropagation();openCustomerEditModal()" class="action text-primary edit cursor-pointer readonly">
+              <i class="material-icons">edit</i>
+            </button>
+          </div>
+          <mat-card-subtitle>
+            <span class="customer-id"> {{customer._id}} </span>
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="overview-block">
+            <div class="row p-0 m-0 info-col-wrapper">
+
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                <div class="row m-0 p-0">
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label pr-0 pl-0">
+                        <i class="material-icons">receipt</i>Bill to:
+                      </div>
+                      <div class="col-sm value margin-icon-left d-flex align-items-center line-height-address">
+                        <div
+                          *ngIf="customer.billing.address ||customer.billing.city || customer.billing.state || customer.billing.zip">
+                            <i *ngIf="customer.billing.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                            <i *ngIf="customer.billing.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                            <i *ngIf="customer.billing.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                          <span>{{customer.billing.address}}</span><br/>
+                          <span class="d-block" [innerHTML]="customer.billing.notes | preserveNewLine"></span>
+                          <span>{{customer.billing.city}}, <span
+                            *ngIf="customer.billing.city && customer.billing.state"></span> {{customer.billing.state}}
+                            , {{customer.billing.zip}}
+                            </span><br/>
+                          <span>{{ (customer.billing.country | map:countriesService.getCountryByIso.bind(countriesService))?.countryName}}</span>
+                        </div>
+                        <span
+                          *ngIf="!customer.billing.address && customer.billing.city && customer.billing.state && customer.billing.zip">
+                          N/A
+                        </span>
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Phone:
+                      </div>
+                      <div class="col-sm value">
+                        {{customer.billing.phone ? (customer.billing.phone | formatPhone) : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Fax:
+                      </div>
+                      <div class="col-sm value">
+                        {{customer.billing.fax ? (customer.billing.fax | formatPhone) : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Email:
+                      </div>
+                      <div
+                        class="col-sm {{customer.billing.email?'text-accent-A600':'text-black'}} value text-truncate">
+                        <a *ngIf="customer.billing && customer.billing.email"
+                           [href]="'mailto:' + customer.billing.email">{{customer.billing.email}}</a>
+                        <span *ngIf="!customer.billing.email">N/A</span>
+                      </div>
+                    </div>
+                    <div *ngIf="customer.billing && customer.billing.web" class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Web:
+                      </div>
+                      <div class="col-sm {{customer.billing.web?'text-accent-A600':'text-black'}} value text-truncate">
+                        <a [href]="customer.billing.web">{{customer.billing.web}}</a>
+                      </div>
+                    </div>
+                    <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                      <span
+                        class="expand material-icons text-primary">{{showMidColumn ? 'expand_less' : 'more_horiz'}}</span>
+                    </div>
+                  </div>
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order"
+                       [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.idgrp.read']">
+                      <div class="col-sm label  pr-0 pl-0">
+                        <i class="material-icons">settings</i>Group:
+                      </div>
+                      <div class="col-sm value text-align-right">
+                        {{customer.idgrp ? customer.idgrp : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label text-truncate margin-icon-left pr-0 pl-0">
+                        Require Exemption Certificate:
+                      </div>
+                      <div
+                        class="col-sm value text-align-right {{customer.options.exemptionrequired > 0?'text-success':'text-error'}} text-uppercase">
+                        {{customer.options.exemptionrequired > 0 ? ' YES' : 'NO'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Allow Backorders:
+                      </div>
+                      <div
+                        class="col-sm value text-align-right {{customer.options.allowbo?'text-success':'text-error'}} text-uppercase">
+                        {{customer.options.allowbo ? 'YES' : 'NO'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Allow Partial Shipments:
+                      </div>
+                      <div
+                        class="col-sm value text-align-right {{customer.options.partialship?'text-success':'text-error'}} text-uppercase">
+                        {{customer.options.partialship ? 'YES' : 'NO'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Communication:
+                      </div>
+                      <div class="col-sm value text-align-right">
+                        {{customer.options.communication ? customer.options.communication : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="divider" *ngIf="authService.isAllowed('customers.properties.options.shipfrom.read') || authService.isAllowed('customers.properties.options.shipvia.read') "></div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.options.shipfrom.read']">
+                      <div class="col-sm label pr-0 pl-0"><i class="material-icons">
+                        local_shipping
+                      </i>Ship From:
+                      </div>
+                      <div class="col-sm value text-align-right">
+                        {{customer.options.shipfrom ? customer.options.shipfrom : 'N/A'}}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.options.shipvia.read']">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">Ship Via:</div>
+                      <div class="col-sm value text-align-right">
+                        {{customer.options.shipvia ? customer.options.shipvia : 'N/A'}}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.options.shipmethod.read']">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">Freight Program:</div>
+                      <div class="col-sm value text-align-right">
+                        {{customer.options.shipmethod ? customer.options.shipmethod : 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="info-col comments-wrapper " *ifAllowed="['customers.properties.notes.read']">
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-36 label pr-0 pl-0">
+                      <i class="material-icons">
+                        textsms</i>Notes:
+                    </div>
+                    <div
+                      class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">{{customer.notes ? customer.notes : 'N/A'}}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                <div class="row m-0 p-0">
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.datestart.read']">
+                      <div class="col-sm  d-flex label pr-0 pl-0">
+                        <i class="material-icons">assessment</i>Account Created:
+                      </div>
+                      <div class="col-sm margin-icon-left value text-align-right">
+                        {{(customer.datestart * 1000 | date:'MM/dd/yyyy')}}</div>
+                    </div>
+                    <div class="row item ml-0 mr-0" *ifAllowed="['customers.properties.datelastmn.read']">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">Last Maintained:</div>
+                      <div class="col-sm value text-align-right">
+                        <span class="line-height-address"
+                              *ngIf="customer.audtuser || customer.audttime">{{customer.audtuser}}
+                          <br/><span>on {{customer.audttime * 1000 | date: 'MM/dd/yyy'}}</span></span>
+                        <span *ngIf="!customer.audtuser && !customer.audttime">N/A</span>
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0"  *ifAllowed="['customers.properties.stats.datelastord.read']">
+                      <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                        Last Order:
+                      </div>
+                      <div class="col-sm  value text-align-right">
+                        {{customer.stats.datelastord ? (customer.stats.datelastord * 1000 | date: 'MM/dd/yyyy') : 'N/A' }}</div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.payment.pricelist.read']">
+                      <div class="col-sm label  pr-0 pl-0">
+                        <i class="material-icons">monetization_on</i>Price List:
+                      </div>
+                      <div class="col-sm margin-icon-left value text-align-right">
+                        {{customer.payment.pricelist ? customer.payment.pricelist : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.payment.terms.read']">
+                      <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                        Terms:
+                      </div>
+                      <div class="col-sm  value text-align-right">
+                        {{customer.payment.terms ? customer.payment.terms : 'N/A' }}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0" *ifAllowed="['customers.properties.stats.amtbaldue.read']">
+                      <div class="col-sm label pr-0 pl-0 margin-icon-left">
+                        Outstanding Balance:
+                      </div>
+                      <div class="col-sm value text-align-right"
+                           [ngClass]="{'text-danger' : customer.stats.amtbaldue > 0}">
+                        <span class="material-icons pr-10" *ngIf="customer.stats.amtbaldue > 0">warning</span>
+                        <span [ngClass]="{'outstanding-value-warning': customer.stats.amtbaldue > 0}">
+                      {{customer.stats.amtbaldue | currency:'USD'}}
+                    </span>
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0" *ngIf="customer.stats.amtbaldue !== 0">
+                      <div class="pr-0 pl-0 margin-icon-left d-flex justify-content-start flex-wrap w-100">
+                        <!-- <button class="outlined-generate-button mr-15" *ngIf="customer.stats.amtbaldue > 0 && authService.isAllowed('invoices.methods.create')">
+                          Generate Interest Invoice
+                        </button> -->
+                        <button class="outlined-generate-button readonly" *ifAllowed="['invoices.methods.read']" (click)="goToStatementPreview(customer)">
+                          View Statement
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row" *ifAllowed="['customers.properties.notes.read']">
+              <div class="info-col w-100">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">
+                      textsms</i>Notes:
+                  </div>
+                  <div
+                    class="mw-100 margin-icon-left p-0 text-black value line-height-address">{{customer.notes ? customer.notes : 'N/A'}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-accordion *ngIf="customer && !loading">
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('customers.properties.payment.pricelist.read') ||
+        authService.isAllowed('customers.properties.payment.discount.read') || authService.isAllowed('customers.properties.payment.terms.read') || authService.isAllowed('customers.properties.payment.creditlimit.read')">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Payment Settings and Credit Limit</span>
+                <span class="panel-subtitle d-block text-primary-A100">View and edit payment terms and saved payment
+                  methods</span>
+              </div>
+            </mat-panel-title>
+            <mat-panel-description class="mr-0" >
+              <button mat-icon-button  *ngIf="authService.isAllowed('customers.properties.payment.pricelist.update') ||
+              authService.isAllowed('customers.properties.payment.discount.update') || authService.isAllowed('customers.properties.payment.terms.update') || authService.isAllowed('customers.properties.payment.creditlimit.update')"
+                      matTooltip="Edit"
+                      class="default-icon-button readonly"
+                      (click)="$event.stopPropagation();openCustomerEditPaymentModal($event)">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin">
+              <div class="row pr-30 mr-0 pb-20">
+                <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3">
+                    <div class="row pt-20 ">
+                      <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 ">
+                        <div class="row lh-24" *ifAllowed="['customers.properties.payment.pricelist.read']">
+                          <div class="label col-18 ">
+                            Price List:
+                          </div>
+                          <div class="col-18 value">
+                            {{customer.payment.pricelist ? customer.payment.pricelist : 'N/A'}}</div>
+                        </div>
+                        <div class="row lh-24"  *ifAllowed="['customers.properties.payment.discount.read']">
+                          <div class="label col-18">
+                            Discount:
+                          </div>
+                          <div class="col-18 value">{{customer.payment.discount.toPrecision(3)}}%</div>
+                        </div>
+                      </div>
+                      <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36">
+                        <div class="row lh-24"  *ifAllowed="['customers.properties.payment.terms.read']">
+                          <div class="col-18 label">Given Terms:</div>
+                          <div class="col-18 value">{{customer.payment.terms ? customer.payment.terms : 'N/A'}}</div>
+                        </div>
+                        <div class="row lh-24"  *ifAllowed="['customers.properties.payment.creditlimit.read']">
+                          <div class="col-18 label ">Credit Limit:</div>
+                          <div class="col-18 value ">{{customer.payment.creditlimit | currency: 'USD'}}</div>
+                        </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23" *ifAllowed="['customers.properties.payment.ccsaved.read']">
+                 <table mat-table class="large-screen-table {{creditCards.length ===1?'no-border':''}} mb-2 mt-2" [dataSource]="creditCards | map:mapTableData:!showMorePayments">
+                    <ng-container matColumnDef="creditCard.type">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Type</th>
+                      <td mat-cell *matCellDef="let item">{{item.creditCard.type ? (item.creditCard.type | titlecase) : 'N/A'}} </td>
+                    </ng-container>
+                    <ng-container matColumnDef="creditCard.holderName">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Card Holder Name</th>
+                      <td mat-cell *matCellDef="let item">{{ item.creditCard.holderName ? item.creditCard.holderName : 'N/A' }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="creditCard.number">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal text-truncate">Card Number</th>
+                      <td mat-cell class="text-truncate" *matCellDef="let item">{{ item.creditCard.number ? item.creditCard.number : 'N/A' }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="creditCard.expiration">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Expiration Date</th>
+                      <td mat-cell *matCellDef="let item">{{item.creditCard.expiration.month}} / {{item.creditCard.expiration.year}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="action">
+                      <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                        <span class="text-accent-300 d-flex justify-content-center cursor-pointer readonly" (click)="$event.stopPropagation();openNewCreditCardModal()" *ifAllowed="['customers.properties.payment.ccsaved.create']">
+                          <span class="material-icons align-self-center mr-1">add_circle</span>
+                          <span class="align-self-center min-width-button-table">Add New Card</span>
+                        </span>
+                      </th>
+                      <td mat-cell class="text-center" *matCellDef="let item; let i = index;">
+                        <button mat-icon-button class="readonly" (click)="removeCreditCard(item.id)" *ifAllowed="['customers.properties.payment.ccsaved.delete']"><mat-icon>delete</mat-icon></button>
+                      </td>
+                    </ng-container>
+                    <tr class="no-border mat-row" *matNoDataRow>
+                      <td colspan="5" class="mat-cell">No credit cards on file</td>
+                    </tr>
+                    <tr mat-header-row *matHeaderRowDef="['creditCard.type', 'creditCard.holderName', 'creditCard.number', 'creditCard.expiration', 'action']"></tr>
+                    <tr mat-row *matRowDef="let row; columns: ['creditCard.type', 'creditCard.holderName', 'creditCard.number', 'creditCard.expiration', 'action'];"></tr>
+                  </table>
+                  <div *ngIf="creditCards.length > 5" class="load-more-button mt-2 mb-2 text-center" (click)="showMorePayments = !showMorePayments">
+                    <span class="material-icons text-primary">{{ showMorePayments ? 'expand_less' : 'more_horiz' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('customers.properties.creditratings.cbnumber.read') || authService.isAllowed('customers.properties.creditratings.ratings.read')">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Credit Rating</span>
+                <span class="panel-subtitle d-block text-primary-A100">View and edit credit rating information</span>
+              </div>
+            </mat-panel-title>
+            <mat-panel-description class="mr-0">
+              <button mat-icon-button matTooltip="Edit" class="default-icon-button readonly" (click)="$event.stopPropagation(); openCreditRatingInfoEditModal();"
+              *ngIf="authService.isAllowed('customers.properties.creditratings.cbnumber.update') || authService.isAllowed('customers.properties.creditratings.ratings.update')">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin">
+              <div class="row pr-30 mr-0 pb-20">
+                <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3"  *ngIf="authService.isAllowed('customers.properties.creditratings.cbnumber.read') || authService.isAllowed('customers.properties.creditratings.cbdate.read')">
+                    <div class="row  pt-20 ">
+                          <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 " *ifAllowed="['customers.properties.creditratings.cbnumber.read']">
+                            <div class="row lh-24">
+                              <div class="label col-22">
+                                Credit Bureau Number:
+                              </div>
+                              <div class="col-14 value">
+                                {{ customer.creditratings.cbnumber ? customer.creditratings.cbnumber : 'N/A' }}
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23"  *ifAllowed="['customers.properties.creditratings.ratings.read']">
+                  <table mat-table class="large-screen-table {{ customer.creditratings.ratings.length === 1 ? 'no-border': '' }} mb-2 mt-2"
+                            [dataSource]="customer.creditratings.ratings | sortBy:'desc':'date' | map:mapTableData:!showMoreRatings">
+                      <ng-container matColumnDef="date">
+                        <th mat-header-cell *matHeaderCellDef class="font-500 text-primary"> Date </th>
+                        <td mat-cell *matCellDef="let item" class="text-primary">{{item.date ? ((item.date * 1000) | date:'MM/dd/yyyy') : 'N/A'}}</td>
+                      </ng-container>
+                      <ng-container matColumnDef="rating">
+                        <th mat-header-cell *matHeaderCellDef class="font-500 text-primary"> Rating </th>
+                        <td mat-cell class="text-primary text-uppercase" *matCellDef="let item">{{item.rating ? item.rating : 'N/A'}} </td>
+                      </ng-container>
+                      <ng-container matColumnDef="filedby">
+                        <th mat-header-cell *matHeaderCellDef class="font-500 text-primary"> Filled by </th>
+                        <td mat-cell class="text-primary" *matCellDef="let item">{{item.filedby ? item.filedby : 'N/A'}} </td>
+                      </ng-container>
+                      <ng-container matColumnDef="action">
+                        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+                          <span class="text-accent-300 d-flex justify-content-center cursor-pointer readonly" (click)="$event.stopPropagation();openNewRatingModal()" *ifAllowed="['customers.properties.creditratings.ratings.create']">
+                            <span class="material-icons align-self-center mr-1">add_circle</span>
+                            <span class="align-self-center">Add New Rating</span>
+                          </span>
+                        </th>
+                        <td mat-cell class="text-center" *matCellDef="let item; let i = index;">
+                          <button mat-icon-button class="readonly" (click)="removeCreditRating(item)" *ifAllowed="['customers.properties.creditratings.ratings.delete']"><mat-icon>delete</mat-icon></button>
+                        </td>
+                      </ng-container>
+                      <tr class="no-border mat-row" *matNoDataRow>
+                        <td class="mat-cell" colspan="4">No credit ratings found</td>
+                      </tr>
+                      <tr mat-header-row *matHeaderRowDef="['date', 'filedby', 'rating', 'action']"></tr>
+                      <tr mat-row *matRowDef="let row; columns: ['date', 'filedby', 'rating', 'action'];"></tr>
+                  </table>
+                  <div *ngIf="customer.creditratings.ratings.length > 5" class="load-more-button mt-2 mb-2 text-center" (click)="showMoreRatings = !showMoreRatings">
+                    <span class="material-icons text-primary">{{ showMoreRatings ? 'expand_less' : 'more_horiz' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('customers.properties.salereps.commission.read') || authService.isAllowed('customers.properties.salereps.reps.read')">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Sales Rep and Sales Commission</span>
+                <span class="panel-subtitle d-block text-primary-A100">View sales rep information, commission and commission split</span>
+              </div>
+            </mat-panel-title>
+            <mat-panel-description class="mr-0">
+              <button mat-icon-button
+                      matTooltip="Edit"
+                      class="default-icon-button readonly" *ngIf="authService.isAllowed('customers.properties.salereps.commission.update') || authService.isAllowed('customers.properties.salereps.reps.update')"
+                      (click)="$event.stopPropagation();openCustomerRepsModal()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+
+            <div class="expanded-margin">
+              <div class="row pr-30 mr-0 pb-20">
+                <ng-template *ngIf="saleRepsCommissionType !== 'line'">
+                  <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3"  *ifAllowed="['customers.properties.salereps.commission.read']">
+                    <div class="row pt-20">
+                          <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 " >
+                            <div class="row lh-24">
+                              <div class="label col-26">
+                                Commission Percentage:
+                              </div>
+                              <div class="col-10 value">
+                               {{customer.salereps.commission >= 0 ? (customer.salereps.commission.toFixed(2) + '%') : 'N/A'}}
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+                </div>
+                </ng-template>
+                <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23"  *ifAllowed="['customers.properties.salereps.reps.read']">
+                      <table mat-table
+                      class="large-screen-table {{extendedSalesReps?.length ===1?'no-border':''}} mb-2 mt-2"
+                      [dataSource]="extendedSalesReps | map:mapTableData:!showMoreCustomerReps">
+                            <ng-container matColumnDef="code">
+                              <th mat-header-cell
+                                  *matHeaderCellDef
+                                  class="font-500  text-primary">Code
+                              </th>
+                              <td mat-cell
+                                  *matCellDef="let item"
+                                  class="text-primary">{{item.repcode ? item.repcode : 'N/A'}} </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="name">
+                              <th mat-header-cell
+                                  *matHeaderCellDef
+                                  class="font-500 text-primary">Name
+                              </th>
+                              <td mat-cell
+                                  *matCellDef="let item"
+                                  class="text-primary">{{ item.__repDetails ? item.__repDetails.firstname + ' ' + item.__repDetails.lastname : 'N/A' }} </td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="split">
+                              <th mat-header-cell
+                                  *matHeaderCellDef
+                                  class="font-500 text-primary">Split
+                              </th>
+                              <td mat-cell class="text-primary"
+                                  *matCellDef="let item">{{item.percentage ? (item.percentage + '%') : 'N/A'}} </td>
+                            </ng-container>
+                            <tr class="no-border mat-row" *matNoDataRow>
+                              <td class="mat-cell" colspan="3">
+                                No sales reps found
+                              </td>
+                            </tr>
+                            <tr mat-header-row *matHeaderRowDef="['code', 'name', 'split']">
+                            </tr>
+                            <tr mat-row *matRowDef="let row; columns: ['code', 'name', 'split'];"></tr>
+                      </table>
+                      <div *ngIf="extendedSalesReps?.length >5" class="load-more-button mt-2 mb-2 text-center"
+                            (click)="showMoreCustomerReps = !showMoreCustomerReps">
+                                  <span class="material-icons text-primary">{{showMoreCustomerReps ? 'expand_less' : 'more_horiz'}}</span>
+                      </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ifAllowed="['customers.properties.ediconnection.useEDI.read']">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">EDI/Integrations</span>
+                <span class="panel-subtitle d-block text-primary-A100">View and edit EDI / integrations settings</span>
+              </div>
+            </mat-panel-title>
+            <mat-panel-description class="mr-0">
+              <button mat-icon-button
+                      matTooltip="Edit"
+                      class="default-icon-button readonly"
+                      (click)="$event.stopPropagation(); openEditEDIntegrations($event)">
+
+                <mat-icon>edit</mat-icon>
+              </button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin pt-3 pb-3">
+              <div class="row properties">
+                <div class="col-md-16 col-lg-16">
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Use EDI:
+                    </div>
+                    <div class="value col-sm  {{customer.ediconnection.useEDI?'text-success':'text-error'}}">
+                      {{customer.ediconnection.useEDI?'YES':'NO'}}</div>
+                  </div>
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Connector:
+                    </div>
+                    <div class="value col-sm">
+                      {{customer.ediconnection.connector? customer.ediconnection.connector:'N/A'}}</div>
+                  </div>
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Partner ID:
+                    </div>
+                    <div class="value col-sm ">
+                      {{customer.ediconnection.partnerid?customer.ediconnection.partnerid:'N/A'}}</div>
+                  </div>
+                </div>
+                <div class="col-md-16 col-lg-16">
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Vendor ID:
+                    </div>
+                    <div class="value col-sm">
+                      {{customer.ediconnection.vendorid?customer.ediconnection.vendorid:'N/A'}}</div>
+                  </div>
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Customer provided labels:
+                    </div>
+                    <div class="value col-sm {{customer.ediconnection.customerSSC?'text-success':'text-error'}}">
+                      {{customer.ediconnection.customerSSC?'YES':'NO'}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ifAllowed="['customers.properties.glprocessing.accountset.read']">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Accounting Settings</span>
+                <span class="panel-subtitle d-block text-primary-A100">View and edit accounting settings</span>
+              </div>
+            </mat-panel-title>
+            <mat-panel-description class="mr-0">
+              <button mat-icon-button
+                      matTooltip="Edit"
+                      class="default-icon-button readonly"
+                      (click)="$event.stopPropagation();openEditGlProcessingModal($event)">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin pt-3 pb-3">
+              <div class="row properties">
+                <div class="col-md-16 col-lg-16">
+                  <div class="row lh-24">
+                    <div class="label col-sm">
+                      Interest Profile:
+                    </div>
+                    <div class="value col-sm ">
+                      {{customer.glprocessing.interestprofile? customer.glprocessing.interestprofile:'N/A'}}</div>
+                  </div>
+                </div>
+                <div class="col-md-16 col-lg-16">
+                  <div class="row lh-24">
+                    <div class=" label col-sm">
+                      Account Set:
+                    </div>
+                    <div class="value col-sm">
+                      {{customer.glprocessing.accountset}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </mat-accordion>
+  </div>
+</div>

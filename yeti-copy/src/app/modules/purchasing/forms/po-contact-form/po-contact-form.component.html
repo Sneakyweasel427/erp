@@ -1,0 +1,75 @@
+<form [formGroup]="formGroup">
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Contact Name</mat-label>
+                <input *ngIf="!addressBook || addressBook.length == 0" type="text" matInput formControlName="name">
+                <input *ngIf="addressBook && addressBook.length > 0" type="text" matInput formControlName="name" [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectContact($event.option.value)">
+                    <mat-option class="d-none"></mat-option>
+                    <mat-option *ngFor="let contact of addressBook | arrayFilter: _typeFilter:'CONTACT'" [value]="contact">
+                        <div class="d-flex justify-content-between">
+                            <div class="col-12 text-truncate">
+                                <span *ngIf="contact.firstname || contact.lastname" class="d-flex align-items-center">
+                                    <span [ngSwitch]="true" class="d-flex " style="margin-left:-15px;">
+                                        <ng-container *ngSwitchCase="contact.type !== 'MAIN' && contact.type !== 'AP' && contact.type !== 'VIP' && contact.type !== 'OWNER' && contact.ctype !== 'LOCATION'">
+                                            <i class="material-icons-outlined text pr-1">person</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type !== 'MAIN' && contact.type !== 'AP' && contact.type !== 'VIP' && contact.type !== 'OWNER' && contact.ctype === 'LOCATION'">
+                                            <i class="material-icons-outlined pr-1">place</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="(contact.type === 'MAIN' || contact.type === 'AP' || contact.type === 'VIP') && contact.ctype === 'LOCATION'">
+                                            <i class="material-icons pr-1">place</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type === 'MAIN' && contact.ctype !== 'LOCATION'">
+                                            <i class="material-icons pr-1">person</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type === 'AP' && contact.ctype !== 'LOCATION'">
+                                            <i class="material-icons pr-1">paid</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type === 'VIP' && contact.ctype !== 'LOCATION'">
+                                            <i class="material-icons pr-1">star</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type === 'OWNER' && contact.ctype === 'LOCATION'">
+                                            <i class="material-icons text-accent-A300 pr-1">place</i>
+                                        </ng-container>
+                                        <ng-container *ngSwitchCase="contact.type === 'OWNER' && contact.ctype !== 'LOCATION'">
+                                            <i class="material-icons text-accent-A300 pr-1">person</i>
+                                        </ng-container>
+                                    </span>
+                                    {{ contact.firstname + ' ' + contact.lastname | titlecase }}
+                                </span>
+                            </div>
+                            <div class="col-12 text-align-left text-truncate">
+                                <span *ngIf="contact.email.length" class="d-flex align-items-center">
+                                    <i class="material-icons pr-1">email</i>
+                                    {{ contact.email[0].value }}
+                                </span>
+                            </div>
+                            <div class="col-12 text-truncate">
+                                <span *ngIf="contact.phone.length" class="d-flex align-items-center justify-content-end">
+                                    <i class="material-icons pr-1">phone</i>
+                                    {{ contact.phone[0].value }}
+                                </span>
+                            </div>
+                        </div>
+                    </mat-option>
+                </mat-autocomplete>
+                <app-form-control-error [control]="formGroup.get('name')" controlFriendlyName="Name" matSuffix></app-form-control-error>
+                <mat-icon *ngIf="addressBook && addressBook.length > 0" matSuffix>arrow_drop_down</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onCountryChange($event)"></app-phone-input>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="email">
+                <app-form-control-error [control]="formGroup.get('email')" controlFriendlyName="Email" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+</form>

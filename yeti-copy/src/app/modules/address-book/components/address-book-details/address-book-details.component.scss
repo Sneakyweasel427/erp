@@ -1,0 +1,97 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "src/assets/style/material/variables";
+
+mat-card {
+  mat-card-header {
+    .mat-card-header-text {
+      margin: 0px !important;
+    }
+  }
+}
+
+.basic-panel {
+  .header {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    color: map.get($grey-palette, A200);
+
+    i {
+      &.material-icons {
+        vertical-align: middle;
+      }
+    }
+
+    .left-actions {
+      flex-grow: 1;
+      max-width: 50px;
+    }
+
+    .title {
+      flex-grow: 8;
+
+      p {
+        margin: 0px;
+        font-size: 18px;
+      }
+    }
+
+    .right-actions {
+      flex-grow: 1;
+      max-width: 70px;
+    }
+
+    .action {
+      margin: 0px 5px;
+    }
+  }
+
+  .body {
+    padding: 15px;
+  }
+}
+
+.address-book-details {
+  padding: 30px !important;
+  color: map.get($grey-palette, A200);
+  background: #fff;
+
+  .section {
+    display: flex;
+    font-size: 13px;
+    padding: 5px 0px;
+
+    .icon {
+      max-width: 50px;
+      font-size: 20px;
+      min-width: 60px;
+
+      i {
+        line-height: 30px;
+      }
+    }
+
+    .content {
+      :first-child {
+        line-height: 30px;
+      }
+    }
+
+    p {
+      margin: 0px;
+    }
+
+    a {
+      display: block;
+    }
+  }
+  .label {
+    color: map.get($grey-palette, 800);
+  }
+}
+
+.mat-divider {
+  padding: 15px 0px;
+  margin-top: 15px;
+}

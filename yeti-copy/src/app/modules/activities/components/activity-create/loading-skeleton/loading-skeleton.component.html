@@ -1,0 +1,58 @@
+<div class="dialog-content-wrapper">
+    <div class="bg-primary-100 rounded-top d-flex w-100" mat-dialog-title>
+        <div class="row w-100 justify-content-between">
+            <div class="col-25 pl-0">
+                <app-skelethon [skelethonConfig]="titleSkeleton"></app-skelethon>
+            </div>
+            <div class="col-5 pr-0 text-right">
+                <button mat-icon-button class="close">
+                    <mat-icon>clear</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <mat-dialog-content *ngIf="!activity.type" class="justify-content-center d-flex align-items-center justify-content-center"> 
+        <div class="row m-0 p-0">
+            <mat-card class="col text-center activity-type" style="width: 220px; padding: 30px 25px 76px 25px;">
+                <div class="d-inline-flex rounded-circle p-3 mb-4 mt-2" style="background: #f6f7f8;">
+                </div>
+                <app-skelethon [skelethonConfig]="cardSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="col mx-4 text-center activity-type" style="width: 220px; padding: 30px 25px 76px 25px;">
+                <div class="d-inline-flex rounded-circle p-3 mb-4 mt-2" style="background: #f6f7f8;">
+                </div>
+                <app-skelethon [skelethonConfig]="cardSkeleton"></app-skelethon>
+            </mat-card>
+            <mat-card class="col text-center activity-type" style="width: 220px; padding: 30px 25px 76px 25px;">
+                <div class="d-inline-flex rounded-circle p-3 mb-4 mt-2" style="background: #f6f7f8;">
+                </div>
+                <app-skelethon [skelethonConfig]="cardSkeleton"></app-skelethon>
+            </mat-card>
+        </div>
+    </mat-dialog-content>
+    
+    <mat-dialog-content *ngIf="activity.type" style="width: 600px;">
+        <div class="w-100 mb-2">
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+        </div>
+        <div class="w-100 mb-4">
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+        </div>
+        <div class="w-100">
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+            <app-skelethon [skelethonConfig]="contentSkeleton"></app-skelethon>
+        </div>
+    </mat-dialog-content>
+    
+    <mat-dialog-actions class="row">
+        <button mat-flat-button disabled class="bg-primary-100 col">Cancel</button>
+        <button  mat-flat-button color="accent" disabled *ngIf="activity.type" class="col">Save</button>
+    </mat-dialog-actions>
+</div>

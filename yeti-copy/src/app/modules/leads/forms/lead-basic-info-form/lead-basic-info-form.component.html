@@ -1,0 +1,143 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <input matInput
+               required
+               formControlName="company"
+               placeholder="Company">
+        <app-form-control-error [control]="formGroup.get('company')"
+                                controlFriendlyName="Company"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="companytype"
+               placeholder="Company Type">
+        <app-form-control-error [control]="formGroup.get('companytype')"
+                                controlFriendlyName="Company Type"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Customer Group</mat-label>
+        <mat-select formControlName="idgrp">
+          <mat-option *ngFor="let group of customerGroups"
+                      [value]="group._id">{{group._id}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('idgrp')"
+                                controlFriendlyName="Customer Group"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <input matInput
+               required
+               formControlName="firstname"
+               placeholder="First Name">
+        <app-form-control-error [control]="formGroup.get('firstname')"
+                                controlFriendlyName="First Name"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="lastname"
+               placeholder="Last Name">
+        <app-form-control-error [control]="formGroup.get('lastname')"
+                                controlFriendlyName="Last Name"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row mb-30 pb-10">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="jobtitle"
+               placeholder="Job Title">
+        <app-form-control-error [control]="formGroup.get('jobtitle')"
+                                controlFriendlyName="Job Title"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Sales Rep</mat-label>
+        <mat-select formControlName="salesrep">
+          <mat-option *ngFor="let rep of salesReps"
+                      [value]="rep._id">{{rep._id + ' - ' + rep.firstname + ' ' + rep.lastname}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('salesrep')"
+                                controlFriendlyName="Sales Rep"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+      <div class="row">
+        <div class="col-18">
+          <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onCountryChange($event)"></app-phone-input>
+        </div>
+        <div class="col-18">
+          <mat-form-field class="w-100">
+            <input matInput
+                   formControlName="web"
+                   placeholder="Web">
+            <app-form-control-error [control]="formGroup.get('web')"
+                                    controlFriendlyName="Web"
+                                    matSuffix>
+            </app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-18">
+          <mat-form-field class="w-100">
+            <input matInput
+                   formControlName="email1"
+                   placeholder="Email">
+            <app-form-control-error [control]="formGroup.get('email1')"
+                                    controlFriendlyName="Email"
+                                    matSuffix>
+            </app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-18">
+          <mat-form-field class="w-100">
+            <input matInput
+                   formControlName="email2"
+                   placeholder="2nd Email">
+            <app-form-control-error [control]="formGroup.get('email2')"
+                                    controlFriendlyName="Email2"
+                                    matSuffix>
+            </app-form-control-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-36">
+          <mat-form-field class="w-100">
+                <textarea formControlName="notes"
+                          matInput
+                          placeholder="Customer notes"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

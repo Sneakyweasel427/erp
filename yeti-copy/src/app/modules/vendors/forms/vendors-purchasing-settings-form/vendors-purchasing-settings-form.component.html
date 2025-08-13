@@ -1,0 +1,55 @@
+<form [formGroup]="formGroup">
+  <div formGroupName="purchasing">
+    <div class="row">
+      <div class="col d-flex">
+        <div class="w-100 d-flex align-items-center pt-3 pb-3">
+          <mat-label class="pr-3">Use Reorder Model:</mat-label>
+          <mat-slide-toggle matInput formControlName="usereordermodel"></mat-slide-toggle>
+          <app-form-control-error [control]="formGroup.get('purchasing').get('usereordermodel')"
+                                  controlFriendlyName="Use Reorder Model" matSuffix></app-form-control-error>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput
+                 type="number"
+                 min="0"
+                 formControlName="leadtime"
+                 placeholder="Lead Time (weeks)">
+          <app-form-control-error [control]="formGroup.get('purchasing').get('leadtime')"
+                                  controlFriendlyName="Lead Time (weeks)"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput
+                 type="number"
+                 min="0"
+                 formControlName="orderinterval"
+                 placeholder="Order Interval (weeks)">
+          <app-form-control-error [control]="formGroup.get('purchasing').get('orderinterval')"
+                                  controlFriendlyName="Order Interval (weeks)"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput
+                 type="number"
+                 min="0"
+                 formControlName="shiptime"
+                 placeholder="Ship Time (weeks)">
+          <app-form-control-error [control]="formGroup.get('purchasing').get('shiptime')"
+                                  controlFriendlyName="Ship Time (weeks)"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+</form>

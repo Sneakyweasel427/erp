@@ -1,0 +1,121 @@
+<div id="card-preview" [hidden]="hidePreview" [ngClass]="{'flipped': flipped}">
+    <div id="card">
+        <div id="front" [ngClass]="formGroup.get('creditCard.type').value">
+            <div class="number">
+                <span class="value" *ngFor="let cardNumberSection of formGroup.get('creditCard.number').value | map:splitCardNumber">
+                    {{ cardNumberSection }}
+                </span>
+            </div>
+            <div class="labels">
+                <label>Card Holder</label>
+                <label>Expiration</label>
+            </div>
+            <div class="values">
+                <span class="value">{{ formGroup.get('creditCard.holderName').value }}</span>
+                <span class="value">{{ formGroup.get('creditCard.__expiration').value }}</span>
+            </div>
+        </div>
+        <div id="back" [ngClass]="formGroup.get('creditCard.type').value">
+            <div class="cvv">
+                <span class="value">{{ formGroup.get('creditCard.cvv').value }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div [formGroup]="formGroup" class="credit-card-form">
+    <div formGroupName="creditCard">
+        <h4 class="mt-50 mb-20">Credit Card</h4>
+        <div class="row">
+            <div class="col">
+                <mat-form-field class="w-100">
+                    <mat-label>Card Number</mat-label>
+                    <input matInput id="cc-number" type="tel" autocomplete="cc-number" ccNumber
+                            formControlName="number" placeholder="Enter card number here:" 
+                            (change)="updateCardType($event)"
+                            (focus)="flipCardTo('front')">
+                    <app-form-control-error [control]="formGroup.get('creditCard.number')" controlFriendlyName="Card Number" matSuffix></app-form-control-error>
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <mat-form-field class="w-100">
+                    <mat-label>Card Holder Name</mat-label>
+                    <input matInput appInputPatternOnly="[a-z,A-Z\s]"
+                            formControlName="holderName"
+                            placeholder="Enter card holder's name here:" 
+                            (focus)="flipCardTo('front')">
+                    <app-form-control-error [control]="formGroup.get('creditCard.holderName')" controlFriendlyName="Card Holder" matSuffix></app-form-control-error>
+                </mat-form-field>
+            </div>
+        </div>
+        <div class="row">
+            <mat-form-field class="w-100 col-12">
+                <mat-label>Expiration</mat-label>
+                <input matInput ccExp id="cc-exp-date" type="tel" autocomplete="cc-exp" maxlength="7" required
+                        formControlName="__expiration"
+                        placeholder="MM/YY"
+                        (focus)="flipCardTo('front')">
+                <app-form-control-error [control]="formGroup.get('creditCard.__expiration')" controlFriendlyName="Expiration Date" matSuffix></app-form-control-error>
+            </mat-form-field>
+            <mat-form-field class="w-100 col-12">
+                <mat-label>CVV</mat-label>
+                <input matInput id="cc-cvc" type="tel" autocomplete="off" ccCVC appInputPatternOnly="[\d.]"
+                        formControlName="cvv" 
+                        (focus)="flipCardTo('back')">
+                <app-form-control-error [control]="formGroup.get('creditCard.cvv')" controlFriendlyName="CVV" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    
+    <div *ngIf="!!this.formGroup.get('billingAddress')" formGroupName="billingAddress">
+        <h4 class="mt-50 mb-20">Card Billing Address</h4>
+        <div class="row">
+            <div class="col">
+                <mat-form-field class="w-100">
+                    <mat-label>Address</mat-label>
+                    <textarea matInput formControlName="address" cdkTextareaAutosize [rows]="8" required></textarea>
+                    <app-form-control-error [control]="formGroup.get('billingAddress.address')" controlFriendlyName="Address" matSuffix></app-form-control-error>
+                </mat-form-field>
+            </div>
+            <div class="col">
+                <mat-form-field class="w-100">
+                    <mat-label>Country</mat-label>
+                    <mat-select formControlName="country" (selectionChange)="clearStateInput()" required>
+                        <mat-option *ngFor="let country of countries" [value]="country.iso3">{{ country.countryName }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+                <mat-form-field class="w-100">
+                    <mat-label>City</mat-label>
+                    <input matInput formControlName="city" required>
+                    <app-form-control-error [control]="formGroup.get('billingAddress.city')" controlFriendlyName="City" matSuffix></app-form-control-error>
+                </mat-form-field>
+                <div>
+                    <div class="row">
+                        <div class="col-md-18 col-lg-18">
+                            <mat-form-field *ngIf="selectedCountry?.states" class="w-100">
+                                <mat-label>State</mat-label>
+                                <mat-select formControlName="state" required>
+                                    <mat-option *ngFor="let state of (selectedCountry.states || [])" [value]="state.code">{{ state.code }}</mat-option>
+                                </mat-select>
+                                <app-form-control-error [control]="formGroup.get('billingAddress.state')" controlFriendlyName="State" matSuffix></app-form-control-error>
+                            </mat-form-field>
+                            <mat-form-field *ngIf="!selectedCountry?.states" class="w-100">
+                                <mat-label>State</mat-label>
+                                <input matInput formControlName="state"/>
+                            </mat-form-field>
+                        </div>
+                        <div class="col-md-18 col-lg-18">
+                            <mat-form-field class="w-100">
+                                <mat-label>Zip</mat-label>
+                                <input matInput formControlName="zip" required/>
+                                <app-form-control-error [control]="formGroup.get('billingAddress.zip')" controlFriendlyName="Zipcode" matSuffix></app-form-control-error>
+                            </mat-form-field>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

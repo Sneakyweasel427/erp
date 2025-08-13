@@ -1,0 +1,385 @@
+<form [formGroup]="formGroup">
+  <div class="mt-5">
+    <h4>Order Settings</h4>
+  </div>
+  <div class="row"  *ngIf="action === 'edit'">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select required formControlName="type">
+          <mat-option *ngFor="let type of orderTypesList" [value]="type">{{ type | titlecase }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col"></div>
+  </div>
+  <div class="row">
+    <div *ngIf="!customer || action === 'edit'" class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Customer ID Group</mat-label>
+        <mat-select required formControlName="idgrp">
+          <mat-option *ngFor="let option of customerGroups" [value]="option._id">{{ option._id + ' - ' + option.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('idgrp')" controlFriendlyName="Customer ID Group" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>PO Number</mat-label>
+        <input matInput formControlName="ponumber">
+        <app-form-control-error [control]="formGroup.get('ponumber')" controlFriendlyName="PO Number" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Expected Ship Date</mat-label>
+        <input matInput
+               [matDatepicker]="expshiptimePicker"
+               [value]="formGroup.get('expshiptime').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('expshiptime', $event.value)"
+               (focus)="expshiptimePicker.open()">
+        <mat-datepicker-toggle [for]="expshiptimePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #expshiptimePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('expshiptime')" controlFriendlyName="Expected Ship Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Cancel Date</mat-label>
+        <input matInput
+               [matDatepicker]="canceltimePicker"
+               [value]="formGroup.get('canceltime').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('canceltime', $event.value)"
+               (focus)="canceltimePicker.open()">
+        <mat-datepicker-toggle matSuffix [for]="canceltimePicker"></mat-datepicker-toggle>
+        <mat-datepicker #canceltimePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('canceltime')" controlFriendlyName="Cancel Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+
+
+  <div class="mt-5">
+    <h4>Shipping</h4>
+  </div>
+
+  <div formGroupName="shipping">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Shipping Method</mat-label>
+          <mat-select required formControlName="shipmethod" (selectionChange)="onShipMethodChanged($event.value)">
+            <mat-option *ngFor="let option of shipmentOptions" [value]="option._id">{{ option.description }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('shipping.shipmethod')" controlFriendlyName="Shipping Method" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col d-flex align-items-end">
+        <div class="w-100">
+          <div *ngIf="shipmentOptions">
+            <mat-checkbox *ngFor="let option of formGroup.get('shipping.shipmethod').value | map:mapExtraShippingOptions.bind(this)"
+                          [checked]="formGroup.get('shipping.options').value.indexOf(option.miscno) > -1"
+                          (change)="onShippingOptionsChanged(option.miscno, $event.checked)"
+                          class="pr-3">{{ option.description }}</mat-checkbox>
+          </div>
+          <app-form-control-error [control]="formGroup.get('shipping.options')" controlFriendlyName="Shipping Options" matSuffix></app-form-control-error>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Ship Via</mat-label>
+          <mat-select required formControlName="shipvia" (selectionChange)="onShipViaChanged($event.value)">
+            <mat-option *ngFor="let method of shipmentMethods" [value]="method._id">{{ method._id }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('shipping.shipvia')" controlFriendlyName="Ship Via" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Ship Via Desc.</mat-label>
+          <input matInput required formControlName="shipviadesc">
+          <app-form-control-error [control]="formGroup.get('shipping.shipviadesc')" controlFriendlyName="Ship Via Description" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <h4>Payment</h4>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Price List</mat-label>
+        <mat-select required formControlName="pricelist">
+          <mat-option *ngFor="let priceList of priceLists" [value]="priceList._id">{{ priceList._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('pricelist')" controlFriendlyName="Price List" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Terms</mat-label>
+        <mat-select required formControlName="terms">
+          <mat-option *ngFor="let paymentTerm of paymentTerms" [value]="paymentTerm._id">{{ paymentTerm._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('terms')" controlFriendlyName="Terms" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Discount Type</mat-label>
+        <mat-select #discountType value="percent"
+                    (selectionChange)="onDiscountTypeChanged($event.value)" required>
+          <mat-option value="percent">Percent</mat-option>
+          <!-- <mat-option value="fixed">Fixed</mat-option> -->
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Discount Percent</mat-label>
+          <input matInput type="number" max="100" min="0" class="hide-arrows" formControlName="discper">
+          <app-form-control-error [control]="formGroup.get('discper')" controlFriendlyName="Discount" matSuffix></app-form-control-error>
+        </mat-form-field>
+
+      <!-- <ng-container *ngIf="discountType.value === 'fixed'">
+        <mat-form-field class="w-100">
+          <mat-label>Discount Value</mat-label>
+          <input matInput type="number" min="0" class="hide-arrows" formControlName="discamt">
+          <app-form-control-error [control]="formGroup.get('discamt')" controlFriendlyName="Discount" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </ng-container> -->
+    </div>
+  </div>
+  <div class="row">
+    <div class="col d-flex pt-3" formGroupName="salestax">
+      <div class="w-100 mt-30">
+        <mat-label class="pr-3">Collect Sales Tax:</mat-label>
+        <mat-slide-toggle matInput formControlName="chargeSalestax"></mat-slide-toggle>
+        <app-form-control-error [control]="formGroup.get('salestax.chargeSalestax')" controlFriendlyName="Collect Sales Tax" matSuffix></app-form-control-error>
+      </div>
+    </div>
+    <div class="col d-flex pt-3" *ngIf="action === 'edit'">
+      <div class="w-100 mt-30" *ngIf="formGroup.get('type').value !== 'quote'">
+        <mat-label class="pr-3">Hold for Confirmation:</mat-label>
+        <mat-slide-toggle matInput formControlName="orderHFC"></mat-slide-toggle>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <h4>Tracking</h4>
+  </div>
+
+  <div formGroupName="tracking">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Origin Source</mat-label>
+          <mat-select required formControlName="originsource">
+            <mat-option *ngFor="let originSource of originSourceOptions" [value]="originSource.value">{{ originSource.label }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('tracking.originsource')" controlFriendlyName="Origin Source" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Origin By</mat-label>
+          <mat-select required formControlName="originby" (selectionChange)="onOriginByChanged($event.value)">
+            <mat-option *ngFor="let originBy of originByOptions" [value]="originBy.value">{{ originBy.label }}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('tracking.originby')" controlFriendlyName="Origin By" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div *ngIf="formGroup.get('tracking.originby').value !== 'Customer' || formGroup.get('tracking.originby').value !== 'N/A'" class="row">
+      <div class="col">
+        <mat-form-field *ngIf="formGroup.get('tracking.originby').value === 'Sales Rep' || formGroup.get('tracking.originby').value === 'In-house' || formGroup.get('tracking.originby').value === 'Download'" class="w-100">
+          <mat-label>Origin Detail</mat-label>
+          <mat-select formControlName="origindetail">
+            <div *ngIf="formGroup.get('tracking.originby').value === 'Sales Rep'">
+              <mat-option *ngFor="let originDetail of salesReps" [value]="originDetail._id">{{originDetail._id + ' - ' + originDetail.firstname + ' '  + originDetail.lastname}}</mat-option>
+            </div>
+            <div *ngIf="formGroup.get('tracking.originby').value === 'In-house'">
+              <mat-option *ngFor="let originDetail of users" [value]="originDetail.name">{{originDetail.name}}</mat-option>
+            </div>
+            <div *ngIf="formGroup.get('tracking.originby').value === 'Download'">
+              <mat-option *ngFor="let originDetail of downloadSources" [value]="originDetail.value">{{originDetail.label}}</mat-option>
+            </div>
+          </mat-select>
+          <app-form-control-error [control]="formGroup.get('tracking.origindetail')" controlFriendlyName="Origin Detail" matSuffix></app-form-control-error>
+        </mat-form-field>
+
+        <mat-form-field *ngIf="formGroup.get('tracking.originby').value === 'Other'" class="w-100">
+          <mat-label>Origin Detail</mat-label>
+          <input matInput formControlName="origindetail">
+          <app-form-control-error [control]="formGroup.get('tracking.origindetail')" controlFriendlyName="Origin Detail" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="customer">
+    <div class="mt-5">
+      <h4>Project</h4>
+    </div>
+    <div>
+      <div class="row">
+        <div class="col">
+          <mat-form-field class="w-100">
+            <input matInput
+                   placeholder="Select Project"
+                   #projectSearch
+                   [value]="formGroup.get('project.projectno').value ? formGroup.get('project.projectno').value + ' - ' + formGroup.get('project.projectname').value : ''"
+                   (keydown.enter)="$event.preventDefault()"
+                   (keyup.enter)="searchProjects(projectsList, projectSearch.value)"
+                   [disabled]="formGroup.get('project.projectno').value !== ''">
+            <mat-icon *ngIf="!searchingProjects && !formGroup.get('project.projectno').value" class="cursor-pointer text-primary" (click)="searchProjects(projectsList, projectSearch.value)" matSuffix>search</mat-icon>
+            <mat-icon *ngIf="formGroup.get('project.projectno').value" matTooltip="Remove Project" matSuffix class="cursor-pointer" (click)="removeProject()">close</mat-icon>
+            <mat-spinner *ngIf="searchingProjects" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+            <app-form-control-error [control]="formGroup.get('project.projectname')" controlFriendlyName="Project" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-9 align-self-center">
+          <div class="d-flex mx-auto justify-content-center text-accent-300 cursor-pointer fit-content" (click)="addNewProject()" [disabled]="!customer"  *ifAllowed="['projects.methods.create']">
+            <span class="material-icons align-icon-center pr-3">add_circle</span>
+            <span class="plus fs-16">Add New Project</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+
+
+  <button mat-button class="text-accent-300 mt-25" (click)="extraSettingsToggle = !extraSettingsToggle">
+        {{ extraSettingsToggle ? 'Hide' : 'Show' }} advanced settings
+  </button>
+  <div [hidden]="!extraSettingsToggle">
+    <div class="mt-5">
+      <h4>Description</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Order Description</mat-label>
+          <textarea matInput formControlName="description" rows="2" cdkTextareaAutosize></textarea>
+          <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Order Description" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <h4>Reference</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Order Reference</mat-label>
+          <input matInput formControlName="reference">
+          <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Order Reference" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <h4>Comments</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100 comments-form-field">
+          <mat-label>Order Comments</mat-label>
+          <textarea matInput formControlName="comments" rows="2" cdkTextareaAutosize placeholder="Visible to customers"></textarea>
+          <mat-icon matSuffix matTooltip="Copy to Instructions" class="mr-15 text-primary-700 cursor-pointer" (click)="formGroup.get('instructions').setValue(formGroup.get('comments').value)">content_copy</mat-icon>
+          <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Order Comments" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <h4>Instructions</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Order Instructions</mat-label>
+          <textarea matInput formControlName="instructions" rows="2" cdkTextareaAutosize placeholder="Only visible internally"></textarea>
+          <app-form-control-error [control]="formGroup.get('instructions')" controlFriendlyName="Order Instructions" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <h4>Tags</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Tags</mat-label>
+          <app-input-chips formControlName="tags">
+            <mat-option *ngFor="let tag of tags" [value]="tag">{{ tag }}</mat-option>
+          </app-input-chips>
+          <app-form-control-error [control]="formGroup.get('tags')" controlFriendlyName="Select Tags" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+  </div>
+
+</form>
+
+<ng-template #projectsList>
+  <mat-spinner *ngIf="!projectSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="projectSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="projectSearchResults">
+      <ng-container matColumnDef="_id">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Project No. </th>
+        <td mat-cell *matCellDef="let project"><span class="font-500">{{ project._id }}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Project Name </th>
+        <td mat-cell *matCellDef="let project"> {{ project.name | notAvailableInfo }} </td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Type </th>
+        <td mat-cell *matCellDef="let project"> {{ project.description.projecttype.type | notAvailableInfo }} </td>
+      </ng-container>
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Description </th>
+        <td mat-cell *matCellDef="let project"> {{ project.description.projecttype.description | notAvailableInfo }} </td>
+      </ng-container>
+      <ng-container matColumnDef="usage">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Used In </th>
+        <td mat-cell *matCellDef="let project"> {{ (project.description.usage | titlecase) | notAvailableInfo }} </td>
+      </ng-container>
+      <ng-container matColumnDef="participants">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Participants </th>
+        <td mat-cell *matCellDef="let project">
+          <ng-container *ngFor="let participant of project.participants">
+            <span class="w-100 d-block"><span class="font-500">{{ participant.custno }}</span>{{ ' (' + (participant.type | titlecase) + ')' }} </span>
+          </ng-container>
+        </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row  *matHeaderRowDef="['_id', 'name', 'type', 'description', 'usage', 'participants']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['_id', 'name', 'type', 'description', 'usage', 'participants']; let projectIndex = index"
+          (click)="selectProject(projectSearchResults[projectIndex])"></tr>
+    </table>
+  </div>
+</ng-template>

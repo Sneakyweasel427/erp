@@ -1,0 +1,25 @@
+<mat-card *ngIf="loading" class="modal-content">
+    <mat-spinner class="mx-auto my-5 centered" [color]="['accent']"></mat-spinner>
+</mat-card>
+<mat-card *ngIf="!loading" class="modal-content p-0">
+  <mat-card-content class="m-0">
+    <div class="row-actions">
+      <button class="bg-white mr-5 header-button" mat-icon-button (click)="goToPrintPreview()"><i
+        class="text-primary material-icons">print</i></button>
+      <button (click)="close()" class="bg-white header-button" mat-icon-button><i
+        class="text-primary material-icons">close</i></button>
+    </div>
+    <div class="image-wrapper">
+      <img class="d-block m-auto fill-content"  [ngClass]="{'visible': select == selectedIndex,'hidden': select !== selectedIndex}" *ngFor="let imageURL of itemImages; let select = index;" [src]="imageURL">
+    </div>
+    <div  *ngIf="itemImages?.length >1 && !loading">
+      <button class="left-arrow-button" (click)="selectedPrev()" mat-icon-button [disabled]="selectedIndex === 0"><i
+        class="material-icons arrow-icon-font">chevron_left</i></button>
+      <button [disabled]="selectedIndex === (itemImages.length - 1)" class="right-arrow-button"
+              (click)="selectedNext()" mat-icon-button><i
+        class="material-icons arrow-icon-font">chevron_right</i></button>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+

@@ -1,0 +1,46 @@
+<form *ngIf="formGroup.get('vendorid').value" [formGroup]="formGroup">
+  <div class="row mt-10">
+    <div class="col label text-primary">Vendor ID</div>
+    <div class="col value font-700">{{ formGroup.get('vendorid').value }}</div>
+    <div class="col label text-primary">Country of Origin</div>
+    <div class="col value font-700">{{ formGroup.get('country').value }}</div>
+  </div>
+  <div class="row">
+    <div class="col label text-primary">Vendor Name</div>
+    <div class="col value font-700">{{ formGroup.get('vendorname').value }}</div>
+    <div class="col label text-primary"></div>
+    <div class="col value font-700"></div>
+  </div>
+  <div class="row mt-30">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Standard cost</mat-label>
+        <input matInput formControlName="cost" appInputPatternOnly="[\d.]" type="number">
+        <app-form-control-error [control]="formGroup.get('cost')" controlFriendlyName="Standard cost" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Lead time (weeks)</mat-label>
+        <input matInput formControlName="leadtime" appInputPatternOnly="[\d.]" type="number">
+        <app-form-control-error [control]="formGroup.get('leadtime')" controlFriendlyName="Lead time" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Vendor Item No.</mat-label>
+        <input matInput formControlName="venditemno">
+        <app-form-control-error [control]="formGroup.get('venditemno')" controlFriendlyName="Vendor Item No." matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Minimum Order Quantity</mat-label>
+        <input matInput formControlName="moq" appInputPatternOnly="[\d.]" type="number">
+        <app-form-control-error [control]="formGroup.get('moq')" controlFriendlyName="Minimum Order Quantity" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,15 @@
+<mat-accordion class="mb-3">
+    <app-activity-panel *ngFor="let activity of activities; let i = index;"
+                        [activity]="activity"
+                        [expanded]="expandedPanel === i"
+                        [readonly]="readonly"
+                        [topics]="topics"
+                        (opened)="onPanelOpened(i)"
+                        (closed)="onPanelClosed(i)"
+                        (emailReply)="emailReply.emit(activity)"
+                        (activityRemoved)="activityRemoved.emit()"
+                        (emailForward)="emailForward.emit(activity)"
+                        class="border-primary-600">
+    </app-activity-panel>
+</mat-accordion>
+  

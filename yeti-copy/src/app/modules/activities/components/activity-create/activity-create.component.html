@@ -1,0 +1,134 @@
+<app-activity-create-skeleton [activity]="activity"  *ngIf="!ready"></app-activity-create-skeleton>
+
+<form *ngIf="ready" [formGroup]="form" novalidate>
+    <div class="bg-primary-100 rounded-top d-flex"  mat-dialog-title>
+        <div>
+            <h2 class="fs-16 lh-18 text-black font-400 mb-0" [ngSwitch]="activity.type">
+                <ng-container *ngSwitchCase="'DOCUMENT'">Add Documents</ng-container>
+                <ng-container *ngSwitchCase="'NOTE'">Write a Note</ng-container>
+                <ng-container *ngSwitchCase="'EMAIL'">Send Email</ng-container>
+                <ng-container *ngSwitchDefault>Create Activity</ng-container>
+            </h2>
+            <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400" [ngSwitch]="activity.type">
+                <ng-container *ngSwitchCase="'DOCUMENT'">Upload related documents</ng-container>
+                <ng-container *ngSwitchCase="'NOTE'">Quick notes about your activity</ng-container>
+                <ng-container *ngSwitchCase="'EMAIL'">Compose and send your email from here</ng-container>
+                <ng-container *ngSwitchDefault>Select activity type that you want to create</ng-container>
+            </span>
+        </div>
+        <div>
+            <ng-container *ngIf="activity.type">
+                <button *ngIf="dialogData.onDelete" mat-icon-button class="close mr-3" (click)="deleteDraft()">
+                    <mat-icon>delete_outline</mat-icon>
+                </button>
+                <button *ngIf="dialogData.onMinimize" mat-icon-button class="close" (click)="minimizeDialog()">
+                    <mat-icon>minimize</mat-icon>
+                </button>
+                <button *ngIf="fullscreen" mat-icon-button class="close" (click)="condenseDialog()">
+                    <mat-icon>close_fullscreen</mat-icon>
+                </button>
+                <button *ngIf="!fullscreen" mat-icon-button class="close" (click)="expandDialog()">
+                    <mat-icon>open_in_full</mat-icon>
+                </button>
+            </ng-container>
+            <button mat-icon-button class="close" (click)="closeDialog()">
+                <mat-icon>clear</mat-icon>
+            </button>
+        </div>
+    </div>
+    
+    <div *ngIf="error" class="bg-danger text-white modal-message d-flex align-items-center">
+        <mat-icon class="mr-10 align-self-center fs-20">error_outline</mat-icon>
+        <span class="align-self-center fs-12 lh-14 font-500">{{error}}</span>
+    </div>
+    <div *ngIf="saving" class="bg-grey-600 modal-message fs-12 lh-14 font-500">Saving ...</div>
+
+    <mat-dialog-content *ngIf="!activity.type" class="justify-content-center d-flex align-items-center">
+        <div class="row m-0 p-0">
+            <mat-card class="col text-center activity-type" (click)="setActivityType('DOCUMENT')">
+                <div class="d-inline-flex bg-accent-400 rounded-circle p-2 mb-20 mt-2">
+                    <mat-icon class="material-icons-outlined text-white">folder_open</mat-icon>
+                </div>
+                <p class="fs-16 lh-18 font-400 text-black m-0">Add Document</p>
+                <p class="text-grey-1000 fs-14 lh-18 font-400">Upload related<br/>documents</p>
+            </mat-card>
+            <mat-card class="col mx-4 text-center activity-type" (click)="setActivityType('NOTE')">
+                <div class="d-inline-flex bg-accent-400 rounded-circle p-2 mb-20 mt-2">
+                    <mat-icon class="material-icons-outlined text-white">text_snippet</mat-icon>
+                </div>
+                <p class="fs-16 lh-18 font-400 text-black m-0">Add Note</p>
+                <p  class="text-grey-1000 fs-14 lh-18 font-400">Quick notes about<br/>your activity</p>
+            </mat-card>
+            <mat-card class="col text-center activity-type" (click)="setActivityType('EMAIL')">
+                <div class="d-inline-flex bg-accent-400 rounded-circle p-2 mb-20 mt-2">
+                    <mat-icon class="material-icons-outlined text-white">drafts</mat-icon>
+                </div>
+                <p class="fs-16 lh-18 font-400 text-black m-0">Send Email</p>
+                <p  class="text-grey-1000 fs-14 lh-18 font-400">Compose and<br/>send your email</p>
+            </mat-card>
+        </div>
+    </mat-dialog-content>
+
+    <mat-dialog-content *ngIf="activity.type">
+        <ng-container>
+            <div class="row">
+                <div class="col-18">
+                    <mat-form-field class="w-100">
+                        <mat-label>Topic</mat-label>
+                        <mat-select formControlName="__topic" required (selectionChange)="_onTopicChanged($event, true)">
+                            <mat-option *ngFor="let topic of topics | arrayFilter:_topicsFilter:''" [value]="topic._id">{{ topic.description }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+                <ng-container *ngIf="form.get('__topic').valid && topics | arrayFilter:_topicsFilter:form.get('__topic').value as subtopics">
+                    <div *ngIf="subtopics.length > 0" class="col-18">
+                        <mat-form-field class="w-100">
+                            <mat-label>Subtopic</mat-label>
+                            <mat-select formControlName="__subtopic" (selectionChange)="_onTopicChanged($event)">
+                                <mat-option *ngFor="let subtopic of subtopics" [value]="subtopic._id">{{ subtopic.description }}</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                </ng-container>
+            </div>
+            <div class="row mb-15">
+                <div class="col-18">
+                    <mat-form-field class="w-100">
+                        <mat-label>Privacy</mat-label>
+                        <mat-select formControlName="privacy" required>
+                            <mat-option value="public">Public</mat-option>
+                            <mat-option value="company">Company</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+            
+                </div>
+                <div class="col-4 align-self-end pl-0">  
+                    <mat-icon  appToolTip [content]="privacySettings" class="text-grey-800 ">info</mat-icon>
+                    <ng-template #privacySettings>
+                        <div class="p-4">
+                            <div  class="font-500 mb-10">Privacy Settings</div>
+                            <div class="mb-2"><span class="font-500">Public:</span> visible to everyone who has access to the account</div>
+                            <div class="mb-2"><span class="font-500">Company:</span> visible to company employees only</div>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        </ng-container>
+        <ng-container [ngSwitch]="activity.type">
+            <app-activity-notes-form *ngSwitchCase="'NOTE'" [formGroup]="form"></app-activity-notes-form>
+            <app-activity-documents-form *ngSwitchCase="'DOCUMENT'" [formGroup]="form"></app-activity-documents-form>
+            <app-activity-email-form *ngSwitchCase="'EMAIL'" [formGroup]="form" [fullscreen]="fullscreen" [customerId]="customerId"></app-activity-email-form>
+        </ng-container>
+
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions class="row">
+        <button mat-flat-button (click)="closeDialog()" [disabled]="saving" class="bg-primary-400 col">Cancel</button>
+        <button *ngIf="activity.type" [ngSwitch]="activity.type" mat-flat-button color="accent" (click)="createActivity()" [disabled]="saving" class="col">
+            <ng-container *ngSwitchCase="'DOCUMENT'">Save Document(s)</ng-container>
+            <ng-container *ngSwitchCase="'NOTE'">Save Notes</ng-container>
+            <ng-container *ngSwitchCase="'EMAIL'">Send Email</ng-container>
+        </button>
+    </mat-dialog-actions>
+</form>

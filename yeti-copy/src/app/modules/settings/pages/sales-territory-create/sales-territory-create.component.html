@@ -1,0 +1,32 @@
+<ng-container *ngIf="loading">
+    <div class="container px-0">
+        <!-- <app-sales-territory-create-loading-skeleton></app-sales-territory-create-loading-skeleton> -->
+    </div>
+</ng-container>
+
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+    <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div *ngIf="!loading && !saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-stepper linear>
+        <app-step [stepControl]="formBasicInfo" label="Basic Information" icon="info">
+            <app-sales-territory-basic-info-form [formGroup]="formBasicInfo" 
+                                                 [salesReps]="salesReps" 
+                                                 [countries]="countries" 
+                                                 [customerGroups]="customerGroups"></app-sales-territory-basic-info-form>
+            <footer>
+                <div class="row">
+                    <div class="col-9">
+                        <button mat-raised-button class="w-100 align-middle alt-btn mat-elevation-z bg-grey-600 text-grey-1000 back-btn"
+                            (click)="cancelCreate()">Cancel</button>
+                    </div>
+                    <div class="col-9 offset-18">
+                        <button mat-raised-button color="accent" class="w-100 ml-3 align-middle alt-btn mat-elevation-z"
+                            (click)="handleSave();">Save</button>
+                    </div>
+                </div>
+            </footer>
+        </app-step>
+    </app-stepper>
+</div>

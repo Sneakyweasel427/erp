@@ -1,0 +1,104 @@
+<mat-spinner *ngIf="loading" [color]="['accent']" style="position:absolute;"></mat-spinner>
+<div *ngIf="isReady && !loading">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchControl"
+                  (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                  (response)="onResponse()"
+                  (errors)="onErrors()">
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+      </div>
+    </div>
+    <app-collection-results matSort>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry" class="justify-content-center">
+          <app-gl-journal-entry-status-icon [entry]="journalEntry"></app-gl-journal-entry-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="date">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="date" arrowPosition="after">Date</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ journalEntry.date !== 0 ? (journalEntry.date * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="desc">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="desc" arrowPosition="after">Description</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ journalEntry.desc }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="source">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="source" arrowPosition="after">Source / Source Doc.</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{journalEntry.source + ' / ' + journalEntry.sourcedoc}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="reference">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="reference" arrowPosition="after">Reference</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ journalEntry.reference }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="credit">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="credit" arrowPosition="after">Credit</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{journalEntry.credit | currency}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="debit">
+        <mat-header-cell *matHeaderCellDef class="">
+          <span mat-sort-header="debit" arrowPosition="after">Debit</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry" class="justify-content-center">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{journalEntry.debit | currency}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let journalEntry">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Journal Entry Details" (click)="$event.stopPropagation(); openJournalDetailsModal(journalEntry)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" class=""></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+               (click)="openJournalDetailsModal(entity)" appScrollTo></mat-row>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]"
+                              class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>

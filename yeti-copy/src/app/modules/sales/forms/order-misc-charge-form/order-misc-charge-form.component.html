@@ -1,0 +1,42 @@
+<div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();">
+  <div class="row py-3">
+    <div class="col-10 offset-4">
+      <mat-form-field class="w-100">
+        <mat-label>{{ formGroup.get('miscno').value }}</mat-label>
+        <input matInput formControlName="description">
+        <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-6">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="fixed">Fixed</mat-option>
+          <mat-option value="percent">Percent</mat-option>
+          <mat-option value="gift">Gift</mat-option>
+          <mat-option value="quantity">Quantity</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')" controlFriendlyName="Ship From" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-5" *ngIf="formGroup.get('type').value === 'quantity'">
+      <mat-form-field class="w-100">
+        <mat-label>Quantity</mat-label>
+        <input matInput formControlName="qty" type="number">
+        <app-form-control-error [control]="formGroup.get('qty')" controlFriendlyName="Quantity" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-5" [ngClass]="{'offset-5': formGroup.get('type').value !== 'quantity'}">
+      <mat-form-field class="w-100">
+        <mat-label>Value</mat-label>
+        <input matInput formControlName="value" type="number">
+        <app-form-control-error [control]="formGroup.get('value')" controlFriendlyName="Value" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-2 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+      <div class="pt-3 text-left">
+        <button *ngIf="!formGroup.disabled" mat-icon-button type="button" [matTooltip]="'Remove misc. charge from order'" class="icon-close" (click)="remove.emit();"></button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+<form [formGroup]="formGroup">
+  <ng-container formGroupName="ecomm">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <app-input-chips formControlName="ecommid" placeholder="Select E-Commerce ID">
+            <mat-option *ngFor="let option of ecommIds" [value]="option">{{ option }}</mat-option>
+          </app-input-chips>
+          <app-form-control-error [control]="formGroup.get('ecomm.ecommid')" controlFriendlyName="E-Commerce IDs" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </ng-container>
+</form>

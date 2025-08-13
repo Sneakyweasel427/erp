@@ -1,0 +1,218 @@
+<div *ngIf="pageReady" class="fluid-container px-3 pt-4 pb-3 mb-1">
+
+    <p class="page-subtitle mb-6 font-400 text-grey-1000">You have {{ this.searchResults.length }} results matching your query "{{ this.searchValue }}"</p>
+
+    <mat-accordion class="mb-3">
+        <mat-expansion-panel class="activity bg-white mb-3 border-primary-600 p-0" *ngFor="let ticket of searchResults; let i = index" (opened)="indexOpenPanel = i" (closed)="onPanelClosed(i)" [ngClass]="indexOpenPanel === i ? 'expanded' : ''">
+            <mat-expansion-panel-header expandedHeight="auto" collapsedHeight="auto" class="align-items-start p-0">
+                <div class="w-100">
+                    <div class="mx-0 w-100 row top-row p-3">
+                        <div class="col-1 p-0 align-self-center">
+                            <i class="material-icons v-align-middle " [ngClass]="[ticket.priority === 'HIGH' ? 'text-danger' : 'text-grey-400']">whatshot</i>
+                        </div>
+                        <div class="col-14 align-self-center ticket-title">
+                          <div>
+                            <span class="ticket-no text-grey-700 font-500 text-truncate pb-2">{{ticket._id}}</span>
+                            <span class="text-grey-700 font-800 px-1"> / </span>
+                            <span class="text-grey-700 font-500 text-truncate pb-2">
+                                <ng-container *ngIf="isSameDay(ticket.audttime)">{{ ticket.audttime * 1000 | date:'medium' | timeAgo }}</ng-container>
+                                <ng-container *ngIf="!isSameDay(ticket.audttime) && isSameYear(ticket.audttime)">{{ ticket.audttime * 1000 | date:'MMM d' }}</ng-container>
+                                <ng-container *ngIf="!isSameYear(ticket.audttime)">{{ ticket.audttime * 1000 | date:'shortDate' }}</ng-container>
+                            </span>
+                          </div>
+
+                            <h4 class="title text-grey-A300 text-truncate mb-0 font-500 pb-1"> {{ ticket.subject }}</h4>
+
+                        </div>
+                        <div class="col-6 align-self-center">
+                            <h3 class="mb-0">
+                                <span *ngFor="let board of ticket._boards" class="badge text-uppercase font-weight-normal mr-1"
+                                        [ngStyle]="{ 'background': board.color }">{{ board.label }}</span>
+                            </h3>
+                            <span *ngIf="ticket.duedate" class="ticket-due-date font-500 text-uppercase" [ngClass]="currentTimestamp > ticket.duedate * 1000 ? 'text-danger' : 'text-grey-700'">
+                                <i class="material-icons v-align-middle ">query_builder</i>
+                                {{ ticket.duedate * 1000 | date }}
+                            </span>
+                        </div>
+                        <div class="col-5  align-self-center">
+                            <div class="row">
+                                <div class="col-auto pr-0">
+                                    <ng-container *ngFor="let assignedUser of ticket.assignedto | slice:0:2;">
+                                      <app-profile-image [name]="assignedUser.username" class="float-right ml-n2" matTooltip="{{assignedUser.username}}"></app-profile-image>
+                                    </ng-container>
+                                </div>
+                                <div *ngIf="ticket.assignedto.length > 2" class="col-auto pr-0 align-self-center">
+                                    <span class="badge bg-grey-600" appToolTip [content]="usersListTooltip" [cssClass]="'dark'">+{{ ticket.assignedto.length - 2 }}</span>
+                                    <ng-template #usersListTooltip>
+                                        <div class="users-list-tooltip">
+                                            <div *ngFor="let assignedUser of ticket.assignedto | slice:2;">{{ assignedUser.username }}</div>
+                                        </div>
+                                    </ng-template>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4 align-self-center">
+                            <ng-container *ngIf="ticket.references.length === 0">
+                                <span class="text-grey-800 no-documents">No Documents</span>
+                            </ng-container>
+                            <ng-container *ngIf="ticket.references.length > 0">
+                                <ng-container *ngFor="let reference of ticket.references; let i = index;">
+                                    <ng-container [ngSwitch]="reference.type">
+                                        <i *ngSwitchCase="'customers'" class="material-icons text-blue ref-icon" matTooltip="{{reference.id}}">person</i>
+                                        <i *ngSwitchCase="'leads'" class="material-icons text-blue ref-icon" matTooltip="{{reference.id}}">person_outline</i>
+                                        <i *ngSwitchCase="'items'" class="material-icons text-yellow ref-icon" matTooltip="{{reference.id}}">ballot</i>
+                                        <i *ngSwitchCase="'orders'" class="material-icons text-purple ref-icon" matTooltip="{{reference.id}}">shopping_cart</i>
+                                        <i *ngSwitchCase="'invoices'" class="material-icons text-green ref-icon" matTooltip="{{reference.id}}">description</i>
+                                        <i *ngSwitchCase="'receipts'" class="material-icons text-danger ref-icon" matTooltip="{{reference.id}}">receipt</i>
+                                        <i *ngSwitchCase="'shipments'" class="material-icons text-brown ref-icon" matTooltip="{{reference.id}}">local_shipping</i>
+                                        <i *ngSwitchCase="'credits'" class="material-icons text-ink ref-icon" matTooltip="{{reference.id}}">local_atm</i>
+                                        <i *ngSwitchCase="'projects'" class="material-icons text-light-green ref-icon" matTooltip="{{reference.id}}">folder</i>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+                        </div>
+                        <div class="col-6 align-self-center activities-count pr-5">
+                            <span class="text-grey-800 font-500">{{ ticket.activities.length }} Activities Matched</span>
+                        </div>
+                    </div>
+                    <div *ngIf="indexOpenPanel === i" class="mx-0 w-100 pt-0 pr-3 pb-3 pl-5 bg-white border-top border-primary-600 activities mt-2">
+                        <div *ngFor="let activity of ticket.activities; let i = index" [routerLink]="['../../../details', ticket._id]" [fragment]="activity._id"
+                                class="row border-bottom border-primary-600 mx-0 w-100 py-2">
+                            <div class="col-4 d-flex">
+                              <div class="align-self-center">
+                                <span class="badge badge-pill text-uppercase bg-grey-600 mr-2 text-grey-1000">{{ activity.type }}</span>
+                              </div>
+                            </div>
+                            <div class="col-12 activity-title">
+                                <h4 class="text-grey-A300 font-400 text-truncate mb-0">{{ activity.subject }}</h4>
+                                <span class="d-block text-grey-1000  font-400 text-truncate">{{ activity.body | stripHtml }}</span>
+                            </div>
+                            <div class="col-5 details-column text-grey-800">
+                                <ng-container *ngIf="activity.type === 'EMAIL'">
+                                    <span class="d-block text-uppercase mb-0">From</span>
+                                    <span class="d-block">{{ activity.from }}</span>
+                                </ng-container>
+                                <ng-container *ngIf="activity.type === 'PHONE_CALL'">
+                                    <span class="d-block text-uppercase mb-0">Phone Number</span>
+                                    <span class="d-block">{{ activity.phone }}</span>
+                                </ng-container>
+                                <ng-container *ngIf="activity.type === 'MEETING'">
+                                    <span class="d-block text-uppercase mb-0">Location</span>
+                                    <span class="d-block">{{ activity.place }}</span>
+                                </ng-container>
+                            </div>
+                            <div class="col-5 details-column text-grey-800">
+                                <ng-container *ngIf="activity.type === 'EMAIL'">
+                                    <span class="d-block text-uppercase mb-0">To</span>
+                                    <span *ngFor="let email of activity.to, let isLast=last" class="d-block text-truncate">{{ email }}{{isLast ? '' : ', '}}</span>
+                                </ng-container>
+                                <ng-container *ngIf="activity.type === 'PHONE_CALL' || activity.type === 'MEETING'">
+                                    <span class="d-block text-uppercase mb-0">Date</span>
+                                    <span class="d-block">{{ activity.date * 1000 | date }}</span>
+                                </ng-container>
+                            </div>
+                            <div class="col-5 details-column text-grey-800">
+                                <ng-container *ngIf="activity.documents && activity.documents.length > 0">
+                                    <span class="d-block text-uppercase mb-0">Attachments</span>
+                                    <span class="d-block">{{ activity.documents.length }} Files</span>
+                                </ng-container>
+                            </div>
+                            <div class="col-5 text-grey-800 user-info">
+                                <span class="d-flex font-400 align-items-center justify-content-start"><i class="material-icons mr-1">account_circle</i> {{ activity.audtuser }}</span>
+                                <span class="d-block font-300 user-name">{{ activity.audttime * 1000 | date }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </mat-expansion-panel-header>
+        </mat-expansion-panel>
+    </mat-accordion>
+    <button *ngIf="searchResults.length < totalResults" (click)="loadMore()" mat-flat-button class="flex-fill w-100 my-2 bg-grey-600 load-more text-grey-A300">Load More</button>
+</div>
+
+<div *ngIf="!pageReady" class="fluid-container px-3 pt-4 pb-3 mb-1">
+  <p class="page-subtitle mb-6 font-400 text-grey-1000">
+    <app-skelethon [skelethonConfig]="pageTitleSkeleton"></app-skelethon>
+  </p>
+
+  <div class="mb-3">
+    <div class="activity bg-white mb-3 border-primary-600 p-0 border rounded">
+      <div class="align-items-start p-0">
+        <div class="w-100">
+          <div class="mx-0 w-100 row top-row p-3">
+            <div class="col-1 p-0 align-self-center">
+              <app-skelethon [skelethonConfig]="whatsHotSkeleton"></app-skelethon>
+            </div>
+            <div class="col-14 align-self-center ticket-title">
+              <app-skelethon [skelethonConfig]="ticketInfoSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketBoardSkeleton"></app-skelethon>
+            </div>
+            <div class="col-5  align-self-center">
+              <app-skelethon [skelethonConfig]="ticketAssignedSkeleton"></app-skelethon>
+            </div>
+            <div class="col-4 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketDocsSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center activities-count pr-5">
+              <app-skelethon [skelethonConfig]="ticketActivitiesSkeleton"></app-skelethon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="activity bg-white mb-3 border-primary-600 p-0 border rounded">
+      <div class="align-items-start p-0">
+        <div class="w-100">
+          <div class="mx-0 w-100 row top-row p-3">
+            <div class="col-1 p-0 align-self-center">
+              <app-skelethon [skelethonConfig]="whatsHotSkeleton"></app-skelethon>
+            </div>
+            <div class="col-14 align-self-center ticket-title">
+              <app-skelethon [skelethonConfig]="ticketInfoSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketBoardSkeleton"></app-skelethon>
+            </div>
+            <div class="col-5  align-self-center">
+              <app-skelethon [skelethonConfig]="ticketAssignedSkeleton"></app-skelethon>
+            </div>
+            <div class="col-4 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketDocsSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center activities-count pr-5">
+              <app-skelethon [skelethonConfig]="ticketActivitiesSkeleton"></app-skelethon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="activity bg-white mb-3 border-primary-600 p-0 border rounded">
+      <div class="align-items-start p-0">
+        <div class="w-100">
+          <div class="mx-0 w-100 row top-row p-3">
+            <div class="col-1 p-0 align-self-center">
+              <app-skelethon [skelethonConfig]="whatsHotSkeleton"></app-skelethon>
+            </div>
+            <div class="col-14 align-self-center ticket-title">
+              <app-skelethon [skelethonConfig]="ticketInfoSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketBoardSkeleton"></app-skelethon>
+            </div>
+            <div class="col-5  align-self-center">
+              <app-skelethon [skelethonConfig]="ticketAssignedSkeleton"></app-skelethon>
+            </div>
+            <div class="col-4 align-self-center">
+              <app-skelethon [skelethonConfig]="ticketDocsSkeleton"></app-skelethon>
+            </div>
+            <div class="col-6 align-self-center activities-count pr-5">
+              <app-skelethon [skelethonConfig]="ticketActivitiesSkeleton"></app-skelethon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

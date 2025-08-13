@@ -1,0 +1,59 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+
+.info-block {
+  display: flex;
+  align-items: center;
+
+  .icon-info {
+    margin-right: 0;
+    font-size: 18px;
+
+    &:hover {
+      color: mat.get-color-from-palette($grey-palette, A100) !important;
+    }
+  }
+
+  .left {
+    flex-grow: 1;
+  }
+
+  .right {
+    flex-grow: 7;
+    padding-left: 0;
+  }
+}
+
+.flex-column {
+  .stack {
+    width: 100%;
+  }
+}
+mat-header-cell {
+  &.flex-column {
+   justify-content: center;
+    align-items: flex-start;
+  }
+}
+
+.mat-column-status {
+  max-width: 80px;
+}
+//.mat-column-status {
+//  padding: 0 0 0 24px;
+//}
+.mat-column-idgrp {
+  max-width: 150px;
+}
+.mat-column-check {
+  max-width: 100px;
+}
+
+:host ::ng-deep .post-button.mat-button .mat-button-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+
+

@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@import 'src/assets/style/material/variables';
+
+#header {
+    padding: 20px 0;
+    color: $white;
+    position: relative;
+    z-index: 204;
+}
+
+h1 {
+    font-family: Roboto;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 40px;
+    @media (max-width: 960px) {
+        font-size: 28px;
+    }
+}
+
+.header-actions {
+    display: inline-block;
+    &>i {
+        cursor: pointer;
+        &:hover,
+        &.active {
+            color: mat.get-color-from-palette($Yeti-accent, 950) !important;
+        }
+        &.active {
+            font-family: 'Material Icons' !important;
+        }
+    }
+}
+
+.create-document {
+    height: 40px;
+    line-height: 40px;
+    padding: 0 20px;
+    font-size: 16px;
+    font-weight: 400;
+    box-shadow: none;
+    @media (max-width: 960px) {
+        .btn-label {
+            display: none;
+        }
+    }
+}

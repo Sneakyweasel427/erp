@@ -1,0 +1,92 @@
+
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pb-5 container">
+    <div *ngIf="!pageReady" >
+        <app-skelethon [skelethonConfig]="headerSkeletonConfig"></app-skelethon>
+        <app-skelethon [skelethonConfig]="tableSkeletonConfig"></app-skelethon>
+    </div>
+    <mat-table  [dataSource]="tableData"  #matSort="matSort" (matSortChange)="setSorting(matSort)" matSort class="d-block stickyFooterTable stickyHeader" *ngIf="pageReady">
+        <ng-container matColumnDef="status">
+            <mat-header-cell *matHeaderCellDef></mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                    <app-order-status-icon [order]="item"></app-order-status-icon>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="id">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="id" arrowPosition="after">Order No.</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div><a [routerLink]="['/', 'sales', 'orders', item._id]" (click)="$event.stopPropagation(); ">{{item._id}}</a></div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="name">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="custno" arrowPosition="after">Cust no.</span>
+                <span mat-sort-header="custname" arrowPosition="after">Customer Name</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div><a [routerLink]="['/', 'customers', 'customers', item.custno]" (click)="$event.stopPropagation(); ">{{item.custno}}</a></div>
+                <div>{{item.custname}}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="ponumber">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="ponumber" arrowPosition="after">PO No.</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div>{{item.ponumber}}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="ordtime">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="ordtime" arrowPosition="after">Order Time</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let item">
+            <div class="mat-cell-contents">
+              <div>{{item.ordtime * 1000 | date:'MM/dd/yyyy'}}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="expshiptime">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="expshiptime" arrowPosition="after">Exp. Ship Date</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div>{{item.expshiptime * 1000 | date:'MM/dd/yyyy'}}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="qtybackord">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="qtybackord" arrowPosition="after">Qty. Backorder</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div>{{item.qtybackord}}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="location">
+            <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                <span mat-sort-header="location" arrowPosition="after">Location</span>
+            </mat-header-cell>
+            <mat-cell *matCellDef="let item">
+                <div class="mat-cell-contents">
+                <div>{{item.location}}</div>
+                </div>
+            </mat-cell>
+        </ng-container>
+    <mat-header-row *matHeaderRowDef="[ 'status', 'id','name', 'ponumber', 'ordtime', 'expshiptime', 'qtybackord', 'location']" class="two-levels-header"></mat-header-row>
+    <mat-row *matRowDef="let entity; columns: ['status','id', 'name', 'ponumber', 'ordtime', 'expshiptime','qtybackord','location']; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)"></mat-row>
+    <div *matNoDataRow class="w-100"><div class="no-data p-3">No matching records were found</div></div>
+</mat-table>
+</div>

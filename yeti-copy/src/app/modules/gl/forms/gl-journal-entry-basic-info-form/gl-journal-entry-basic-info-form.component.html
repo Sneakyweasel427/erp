@@ -1,0 +1,101 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Date</mat-label>
+        <input matInput
+               required
+               [matDatepicker]="datePicker"
+               [value]="formGroup.get('date').value | map:mapDatePickerValue"
+               (dateChange)="onDateChanged($event.value)"
+               (focus)="datePicker.open()">
+        <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('date')" controlFriendlyName="Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Source Doc</mat-label>
+        <mat-select formControlName="sourcedoc" required>
+          <ng-container *ngFor="let sourceDoc of sourceDocs">
+            <mat-option *ngIf="sourceDoc.allowed && sourceDoc.active" [value]="sourceDoc._id">{{ sourceDoc.description }}</mat-option>
+          </ng-container>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('sourcedoc')" controlFriendlyName="Source Doc" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Description</mat-label>
+        <textarea matInput formControlName="desc" placeholder="Description" required></textarea>
+        <app-form-control-error [control]="formGroup.get('desc')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Reference</mat-label>
+        <input matInput formControlName="reference" placeholder="Reference">
+        <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Reference" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Notes</mat-label>
+        <textarea matInput formControlName="notes" placeholder="Notes"></textarea>
+        <app-form-control-error [control]="formGroup.get('notes')" controlFriendlyName="Notes" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <ng-container *ngFor="let detailForm of detailsForm.controls; let i = index" formArrayName="details">
+      <ng-container [formGroup]="detailForm">
+        <div class="col-11">
+          <mat-form-field class="w-100">
+            <mat-label>Expense Type</mat-label>
+            <mat-select (selectionChange)="onExpenseTypeSelected(detailForm)" formControlName="accnt" required>
+              <ng-container *ngFor="let account of accounts">
+                <mat-option *ngIf="account.status === 'ACTIVE'" [value]="account._id">{{ account._id + ' - ' + account.desc }}</mat-option>
+              </ng-container>
+            </mat-select>
+            <app-form-control-error [control]="detailForm.get('accnt')" controlFriendlyName="Account" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-11">
+          <mat-form-field class="w-100">
+            <mat-label>Type</mat-label>
+            <mat-select formControlName="type" required>
+              <mat-option value="CREDIT">Credit</mat-option>
+              <mat-option value="DEBIT">Debit</mat-option>
+            </mat-select>
+            <app-form-control-error [control]="detailForm.get('type')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-11">
+          <mat-form-field class="w-100">
+            <input matInput required type="number" formControlName="amount" placeholder="Amount">
+            <app-form-control-error [control]="detailForm.get('amount')" controlFriendlyName="Amount" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div *ngIf="detailsForm.controls.length > 1" class="col-3 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+          <div class="pt-3 text-left">
+            <button mat-icon-button type="button" matTooltip="Remove Account" class="icon-close" (click)="onRemoveAccount(i);"></button>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+  <div class="row flex-nowrap mx-0 mt-3">
+    <div class="col bg-grey-100 p-2 d-flex" *ngIf="detailsForm.errors?.journalEntryOutOfBalance">
+      <div class="d-inline-flex align-items-center text-error">
+        <mat-icon class="mr-10 ml-2">warning</mat-icon>
+        <span class="font-500">Credit and debit amounts must be in balance.</span>
+      </div>
+    </div>
+  </div>
+  <div class="row pb-1 pt-4">
+    <div class="my-3 col-auto">
+      <button mat-flat-button color="accent" class="w-100 align-middle alt-btn mat-elevation-z" (click)="onAddAccount(); $event.preventDefault()">
+        <span class="plus">Add Another Account</span>
+      </button>
+    </div>
+  </div>
+</form>

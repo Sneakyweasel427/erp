@@ -1,0 +1,261 @@
+<div [ngClass]="{'bg-primary-200 p-1': lineIsSplited }">
+    <div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+        <div *ngIf="lineIsSplited" class="pt-3 px-3"><h4 class="text-grey-700 font-weight-medium text-uppercase">From:</h4></div>
+        <div class="row flex-nowrap"  [ngClass]="{'p-3': lineIsSplited, 'py-3': !lineIsSplited }">
+            <div class="col-2 d-flex justify-content-center align-items-start">
+                <div class="pt-3 d-flex align-items-center"  *ngIf="!itemPreview">
+                    <mat-icon *ngIf="formGroup.get('qtyreceived').value > 0 && formGroup.get('qtybackord').value === 0 && formGroup.get('qtytransit').value === 0" aria-hidden="false" aria-label="Complete" matTooltip="Complete" class="text-success material-icons-outlined">check_circle</mat-icon>
+                    <mat-icon *ngIf="formGroup.get('qtyreceived').value + formGroup.get('qtybackord').value + formGroup.get('qtytransit').value === 0" aria-hidden="false" aria-label="Canceled" matTooltip="Canceled" class="text-primary material-icons-outlined">cancel</mat-icon>
+                    <mat-icon *ngIf="formGroup.get('qtyreceived').value > 0 && formGroup.get('qtybackord').value > 0" aria-hidden="false" aria-label="Partial" matTooltip="Partial" class="text-success material-icons-outlined">contrast</mat-icon>
+                    <mat-icon *ngIf="formGroup.get('qtyreceived').value === 0 && formGroup.get('qtytransit').value > 0" aria-hidden="false" aria-label="Transit" matTooltip="Transit" class="text-success material-icons-outlined">local_shipping</mat-icon>
+                    <mat-icon *ngIf="formGroup.get('qtyreceived').value === 0 && formGroup.get('qtybackord').value > 0" aria-hidden="false" aria-label="Pending" matTooltip="Pending" class="text-warning material-icons-outlined">pending</mat-icon>
+                </div>
+            </div>
+            <div class="col-5 d-flex align-items-start"  *ngIf="!lineIsSplited">
+                <img [item]="formGroup.get('itemno').value" class="img-fluid" width="140" />
+            </div>
+            <div [ngClass]="{'col-34': lineIsSplited, 'col-24': !lineIsSplited }">
+                <div class="row">
+                    <div class="col-18 d-flex align-items-center">
+                        <mat-form-field class="w-100"  *ngIf="!lineIsSplited">
+                            <mat-label>{{ formGroup.get('itemno').value }}</mat-label>
+                            <input matInput formControlName="description">
+                            <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">{{ formGroup.get('itemno').value }}</span>
+                            <span>{{formGroup.get('description').value}}</span>
+                        </div>
+                    </div>
+                    <div class="col-9 d-flex">
+                        <mat-form-field *ngIf="formGroup.get('lineno').value && !lineIsSplited" class="w-100">
+                            <mat-label>B/O Qty.</mat-label>
+                            <input matInput formControlName="qtybackord" type="number" appInputPatternOnly="[\d.]">
+                            <app-form-control-error [control]="formGroup.get('qtybackord')" controlFriendlyName="B/O Qty." matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <mat-form-field *ngIf="!formGroup.get('lineno').value && !lineIsSplited" class="w-100">
+                            <mat-label>Qty.</mat-label>
+                            <input matInput formControlName="qtyorder" type="number" appInputPatternOnly="[\d.]">
+                            <app-form-control-error [control]="formGroup.get('qtyorder')" controlFriendlyName="Qty." matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Qty:</span>
+                            <span>{{formGroup.get('qtybackord').value}}</span>
+                        </div>
+                    </div>
+                    <div class="col-9">
+                        <mat-form-field class="w-100" *ngIf="!lineIsSplited">
+                            <mat-label>Unit Price:</mat-label>
+                            <input matInput type="number" formControlName="unitprice" >
+                            <app-form-control-error [control]="formGroup.get('unitprice')" controlFriendlyName="Unit Price" matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Unit Price:</span>
+                            <span>{{formGroup.get('unitprice').value | currency}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <mat-form-field class="w-100" *ngIf="!lineIsSplited">
+                            <mat-label>Ship To</mat-label>
+                            <mat-select formControlName="location">
+                                <mat-option *ngFor="let location of locations" [value]="location._id">{{ location._id }}</mat-option>
+                            </mat-select>
+                            <app-form-control-error [control]="formGroup.get('location')" controlFriendlyName="Ship To" matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Ship To:</span>
+                            <span>{{formGroup.get('location').value}}</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <mat-form-field class="w-100" *ngIf="!lineIsSplited">
+                            <mat-label>Item Completion</mat-label>
+                            <input matInput required
+                                   [matDatepicker]="exparvdatePicker"
+                                   [value]="formGroup.get('exparvdate').value | map:mapDatePickerValue"
+                                   [min]="today"
+                                   (dateChange)="onDateChanged('exparvdate', $event.value)"
+                                   (focus)="exparvdatePicker.open()">
+                            <mat-datepicker-toggle [for]="exparvdatePicker" matSuffix></mat-datepicker-toggle>
+                            <mat-datepicker #exparvdatePicker></mat-datepicker>
+                            <app-form-control-error [control]="formGroup.get('exparvdate')" controlFriendlyName="Item Completion" matSuffix></app-form-control-error>
+                          </mat-form-field>
+                          <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Item Completion:</span>
+                            <span>{{formGroup.get('exparvdate').value * 1000 | date:'MM/dd/yyyy'}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="showComments" class="row">
+                    <div class="col">
+                        <mat-form-field class="w-100"  *ngIf="!lineIsSplited">
+                            <mat-label>Comments</mat-label>
+                            <input matInput formControlName="comments" placeholder="Item Comments">
+                            <mat-icon matSuffix class="cursor-pointer" (click)="formGroup.get('comments').setValue(''); showComments = !showComments;">clear</mat-icon>
+                            <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Comments:</span>
+                            <span>{{formGroup.get('comments').value}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="showInstructions" class="row">
+                    <div class="col">
+                        <mat-form-field class="w-100"  *ngIf="!lineIsSplited">
+                            <mat-label>Instructions</mat-label>
+                            <input matInput formControlName="instructions" placeholder="Item Instructions">
+                            <mat-icon matSuffix class="cursor-pointer" (click)="formGroup.get('instructions').setValue(''); showInstructions = !showInstructions;">clear</mat-icon>
+                            <app-form-control-error [control]="formGroup.get('instructions')" controlFriendlyName="Instructions" matSuffix></app-form-control-error>
+                        </mat-form-field>
+                        <div *ngIf="lineIsSplited">
+                            <span class="label text-grey-700">Instructions:</span>
+                            <span>{{formGroup.get('instructions').value}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3 text-accent-300" *ngIf="!lineIsSplited && formGroup.get('lineno').value">
+                    <div *ngIf="!showComments" class="col-auto d-flex">
+                        <span class="cursor-pointer" (click)="showComments = !showComments">Add Comments</span>
+                    </div>
+                    <div *ngIf="!showInstructions" class="col-auto d-flex">
+                        <span class="cursor-pointer" (click)="showInstructions = !showInstructions">Add Instructions</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-5 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+              <div class="pt-3 w-100 text-right d-flex justify-content-between align-items-center">
+                <ng-container *ngIf="!lineIsSplited">
+                  <button *ngIf="formGroup.get('lineno').value && formGroup.get('qtybackord').value > 1" (click)="splitLine()" mat-icon-button color="primary">
+                    <mat-icon>splitscreen</mat-icon>
+                  </button>
+                </ng-container>
+                <ng-container *ngIf="itemPreview">
+                    <button mat-icon-button color="accent"  class="add-selected-item"  (click)="addSelectedItem()"><mat-icon>add_circle</mat-icon></button>
+                </ng-container>
+                <ng-container *ngIf="!lineIsSplited">
+                    <button *ngIf="!formGroup.disabled" [disabled]="formGroup.get('qtyreceived').value === 0 && formGroup.get('qtytransit').value > 0" class="remove-line-item" mat-icon-button color="primary" (click)="removeLineItem()">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </ng-container>
+              </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-border border-top border-primary-600 px-3" *ngIf="lineIsSplited">
+        <div class="pt-3"><h4 class="text-grey-700 font-weight-medium text-uppercase">To:</h4></div>
+        <div class="row py-3 flex-nowrap">
+            <div class="col">
+                <div  *ngFor="let itemForm of itemsForm.get('items')['controls']; let itemIndex = index">
+                    <div [formGroup]="itemForm" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+                        <div class="row py-3 flex-nowrap">
+                            <div class="col-2 d-flex justify-content-center  align-items-start">
+                                <div class="pt-3 d-flex align-items-center">
+                                    <mat-icon *ngIf="formGroup.get('qtyreceived').value > 0 && formGroup.get('qtybackord').value === 0 && formGroup.get('qtytransit').value === 0" aria-hidden="false" aria-label="Complete" matTooltip="Complete" class="text-success material-icons-outlined">check_circle</mat-icon>
+                                    <mat-icon *ngIf="formGroup.get('qtyreceived').value + formGroup.get('qtybackord').value + formGroup.get('qtytransit').value === 0" aria-hidden="false" aria-label="Canceled" matTooltip="Canceled" class="text-primary material-icons-outlined">cancel</mat-icon>
+                                    <mat-icon *ngIf="formGroup.get('qtyreceived').value > 0 && formGroup.get('qtybackord').value > 0" aria-hidden="false" aria-label="Partial" matTooltip="Partial" class="text-success material-icons-outlined">contrast</mat-icon>
+                                    <mat-icon *ngIf="formGroup.get('qtyreceived').value === 0 && formGroup.get('qtytransit').value > 0" aria-hidden="false" aria-label="Transit" matTooltip="Transit" class="text-success material-icons-outlined">local_shipping</mat-icon>
+                                    <mat-icon *ngIf="formGroup.get('qtyreceived').value === 0 && formGroup.get('qtybackord').value > 0" aria-hidden="false" aria-label="Pending" matTooltip="Pending" class="text-warning material-icons-outlined">pending</mat-icon>
+                                </div>
+                            </div>
+                            <div class="col-5 d-flex align-items-start">
+                                <img [item]="formGroup.get('itemno').value" class="img-fluid" width="140" />
+                            </div>
+                            <div class="col-29">
+                                <div class="row">
+                                    <div class="col-15">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>{{ formGroup.get('itemno').value }}</mat-label>
+                                            <input matInput formControlName="description">
+                                            <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                    
+                                    <div class="col-5 d-flex">
+                                        <mat-form-field *ngIf="formGroup.get('lineno').value" class="w-75">
+                                            <mat-label>B/O Qty.</mat-label>
+                                            <input matInput formControlName="qtybackord" type="number" appInputPatternOnly="[\d.]">
+                                            <app-form-control-error [control]="formGroup.get('qtybackord')" controlFriendlyName="B/O Qty." matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                        <mat-form-field *ngIf="!formGroup.get('lineno').value" class="w-75">
+                                            <mat-label>Qty.</mat-label>
+                                            <input matInput formControlName="qtyorder" type="number" appInputPatternOnly="[\d.]">
+                                            <app-form-control-error [control]="formGroup.get('qtyorder')" controlFriendlyName="Qty." matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-5">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>Unit Price</mat-label>
+                                            <input matInput type="number" formControlName="unitprice">
+                                            <app-form-control-error [control]="formGroup.get('unitprice')" controlFriendlyName="Unit Price" matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-6">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>Ship To</mat-label>
+                                            <mat-select formControlName="location">
+                                                <mat-option *ngFor="let location of locations" [value]="location._id">{{ location._id }}</mat-option>
+                                            </mat-select>
+                                            <app-form-control-error [control]="formGroup.get('location')" controlFriendlyName="Ship To" matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                                    <div class="col-5">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>Item Completion</mat-label>
+                                            <input matInput required
+                                                   [matDatepicker]="exparvdatePicker" 
+                                                   [value]="formGroup.get('exparvdate').value | map:mapDatePickerValue"
+                                                   [min]="today"
+                                                   (dateChange)="onCloneItemDateChanged($event.value, itemIndex)"
+                                                   (focus)="exparvdatePicker.open()">
+                                            <mat-datepicker-toggle [for]="exparvdatePicker" matSuffix></mat-datepicker-toggle>
+                                            <mat-datepicker #exparvdatePicker></mat-datepicker>
+                                            <app-form-control-error [control]="formGroup.get('exparvdate')" controlFriendlyName="Item Completion" matSuffix></app-form-control-error>
+                                          </mat-form-field>
+                                    </div>
+                                </div>
+                    
+                                <div *ngIf="showComments" class="row">
+                                    <div class="col">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>Comments</mat-label>
+                                            <input matInput formControlName="comments" placeholder="Item Comments">
+                                            <mat-icon matSuffix class="cursor-pointer" (click)="formGroup.get('comments').setValue(''); showComments = !showComments;">clear</mat-icon>
+                                            <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                                <div *ngIf="showInstructions" class="row">
+                                    <div class="col">
+                                        <mat-form-field class="w-100">
+                                            <mat-label>Instructions</mat-label>
+                                            <input matInput formControlName="instructions" placeholder="Item Instructions">
+                                            <mat-icon matSuffix class="cursor-pointer" (click)="formGroup.get('instructions').setValue(''); showInstructions = !showInstructions;">clear</mat-icon>
+                                            <app-form-control-error [control]="formGroup.get('instructions')" controlFriendlyName="Instructions" matSuffix></app-form-control-error>
+                                        </mat-form-field>
+                                    </div>
+                                </div>
+                    
+                                <div class="row mt-3 text-accent-300">
+                                    <div *ngIf="!showComments" class="col-auto d-flex">
+                                        <span class="cursor-pointer" (click)="showComments = !showComments">Add Comments</span>
+                                    </div>
+                                    <div *ngIf="!showInstructions" class="col-auto d-flex">
+                                        <span class="cursor-pointer" (click)="showInstructions = !showInstructions">Add Instructions</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              
+            </div>
+        </div>
+        <div class="row justify-content-between mb-3 px-3">
+            <button mat-flat-button (click)="cancelSplitLine()" class="bg-primary-500 col-14">Cancel</button>
+            <button [disabled]="!itemsForm.valid"  mat-flat-button color="accent" class="col-14" (click)="saveSplitLine()">Save</button>
+        </div>
+    </div>
+</div>

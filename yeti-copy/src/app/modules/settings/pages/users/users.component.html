@@ -1,0 +1,90 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <ng-container *ngIf="pageReady">
+    <app-collection [collection]="collection" [searchControl]="searchComponent" (request)="updateTabs(filtersComp.getQuery(), collection.getSearch()); updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+        <div class="d-flex justify-content-between align-items-center">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer" (click)="onExport()"> 
+            <mat-icon>download</mat-icon>
+          </button>
+          <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      </div>
+      <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef></mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <span class="status-icon">
+              <app-user-status-icon [user]="user"></app-user-status-icon>
+            </span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="name" arrowPosition="after">Name</mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"><b>{{ user.name }}</b></div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="credentials.email">Email</mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <div class="mat-cell-contents">
+              <a href="mailto:{{ user.credentials.email }}" class="text-truncate" (click)="$event.stopPropagation()">{{ user.credentials.email }}</a>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="type">Type</mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <div class="mat-cell-contents">
+              <div class="text-truncate">{{ user.type }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="phone">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="phone">Phone</mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <span>
+              <ng-container *ngIf="user.phone">{{ user.phone | formatPhone }}</ng-container>
+              <ng-container *ngIf="!user.phone">N/A</ng-container>
+            </span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="lastactivity">
+          <mat-header-cell *matHeaderCellDef>Last Activity</mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <ng-container class="mat-cell-contents">
+              {{ (user | map:getLastLogin) ? ((user | map:getLastLogin) * 1000 | date:'MM/dd/yyyy') : 'N/A' }}
+            </ng-container>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="_actions">
+          <mat-header-cell *matHeaderCellDef></mat-header-cell>
+          <mat-cell *matCellDef="let user">
+            <div class="mat-cell-contents">
+              <div class="row-actions-container">
+                <div class="row-actions">
+                  <button mat-icon-button matTooltip="Delete this user" (click)="$event.stopPropagation(); openUserDeleteModal(user)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <mat-row *matRowDef="let entity; columns: ['status','name','email','type','phone','lastactivity', '_actions']; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)" appScrollTo></mat-row>
+      </app-collection-results>
+      <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+  </ng-container>
+</div>

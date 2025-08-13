@@ -1,0 +1,175 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+
+.page-content-wrapper {
+  height:100%;
+
+  .header {
+    flex: 0 0 auto;
+    .circle {
+      height:60px;
+      width:60px;
+      border-radius: 50%;
+      background-color: #ff4081;
+      display:block;
+      margin: 40px 0 0 40px;
+    }
+  }
+  .main {
+    flex: 1 1 auto;
+    .left {
+      width:59%;
+
+      img {
+        width:98.695%;
+        height: auto;
+      }
+    }
+    .right {
+      width:41%;
+
+      p {
+        margin-bottom:0;
+      }
+
+      .headline-font {
+        font-size: 60px;
+        line-height:1;
+        @media(min-width: 1520px) and (max-width:1644px) {
+          font-size:55px;
+        }
+        @media(min-width: 1390px) and (max-width:1519px) {
+          font-size:50px;
+        }
+        @media(min-width: 1265px) and (max-width:1389px) {
+          font-size:45px;
+        }
+        @media(min-width: 1135px) and (max-width:1264px) {
+          font-size:40px;
+        }
+        @media(min-width: 1010px) and (max-width:1134px) {
+          font-size:35px;
+        }
+        @media(min-width: 885px) and (max-width:1009px) {
+          font-size:30px;
+        }
+        @media(min-width: 768px) and (max-width:884px) {
+          font-size:25px;
+        }
+      }
+
+      .description-font {
+        font-size: 28px;
+        max-width:565px;
+
+        @media(min-width: 1390px) and (max-width:1519px) {
+          max-width:520px;
+          font-size:26px;
+        }
+        @media(min-width: 1265px) and (max-width:1389px) {
+          max-width:468px;
+          font-size:24px;
+        }
+        @media(min-width: 1100px) and (max-width:1264px) {
+          max-width:416px;
+          font-size:22px;
+        }
+        @media(min-width: 1010px) and (max-width:1134px) {
+          max-width:364px;
+          font-size:20px;
+        }
+        @media(min-width: 885px) and (max-width:1009px) {
+          max-width:312px;
+          font-size:18px;
+        }
+        @media(min-width: 768px) and (max-width:884px) {
+          max-width:250px;
+          font-size:16px;
+        }
+      }
+
+      .headline {
+        margin-bottom:6vh !important;
+        @media(max-width:1519px) {
+          margin-bottom: 5vh !important;
+        }
+        @media(max-width:1264px) {
+          margin-bottom: 4vh !important;
+        }
+        @media(max-width:1009px) {
+          margin-bottom: 3vh !important;
+        }
+      }
+
+      .desc {
+        margin-bottom:5vh !important;
+        @media(max-width:1519px) {
+          margin-bottom: 4vh !important;
+        }
+        @media(max-width:1264px) {
+          margin-bottom: 3vh !important;
+        }
+        @media(max-width:1009px) {
+          margin-bottom: 2vh !important;
+        }
+      }
+
+      .contact {
+        margin-bottom: 9vh !important;
+        .let-us-know {
+          font-size:16px;
+          @media(max-width:1143px) {
+            font-size: 14px;
+            a {
+              width:100%;
+              display:block;
+            }
+          }
+        }
+        @media(max-width:1519px) {
+          margin-bottom: 8vh !important;
+        }
+        @media(max-width:1264px) {
+          margin-bottom: 6vh !important;
+        }
+        @media(max-width:1009px) {
+          margin-bottom: 5vh !important;
+        }
+      }
+
+      .action-container {
+        .back-to-home {
+          height: 60px;
+          width: 232px;
+          font-size: 18px;
+          background-color: #EC4F82;
+          @media(min-width: 1010px) and (max-width:1264px) {
+            height: 50px;
+            width:200px;
+            font-size:16px;
+          }
+          @media(max-width: 1009px) {
+            height: 40px;
+            width:160px;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+  .footer {
+    flex: 0 0 auto;
+    .item {
+      margin: 0 0 20px 40px;
+      font-size:16px;
+      color: map.get(mat.$gray-palette,1000);
+      i {
+        margin-right: 10px;
+      }
+      span {
+        line-height: initial;
+      }
+    }
+  }
+}

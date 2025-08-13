@@ -1,0 +1,38 @@
+@import "src/assets/style/material/variables";
+
+
+    
+.filters-wrapper {
+    form {
+        display: flex;
+        flex-direction: column;
+        width: 240x;
+        padding-right: 40px;
+    }
+
+    button[mat-flat-button] {
+        height: 52px;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 400;
+    }
+}
+app-address-book-list {
+    flex: 1;
+}
+
+@media (max-width: 1024px) {
+    .contacts-list-wrapper {    
+        flex-direction: column;
+
+        .filters-wrapper {
+            form {
+                flex-direction: row;
+                justify-content: flex-start;
+                mat-form-field {
+                    margin-right: 20px;
+                }
+            }
+        }
+    }
+}

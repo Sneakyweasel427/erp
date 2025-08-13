@@ -1,0 +1,61 @@
+<app-project-create-loading-skeleton  *ngIf="loading"></app-project-create-loading-skeleton>
+
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+  <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div [hidden]="loading || saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-stepper #stepper linear>
+    <app-step label="Basic Details" icon="info" [stepControl]="formBasicInfo">
+      <app-project-basic-info-form [formGroup]="formBasicInfo" [projectSettings]="projectSettings"></app-project-basic-info-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formBasicInfo }"></ng-container>
+      </footer>
+    </app-step>
+
+      <app-step label="Participants" icon="people" [stepControl]="formParticipants">
+        <div [formGroup]="formParticipants">
+          <div formArrayName="participants">
+            <div *ngFor="let participantForm of formParticipants.get('participants')['controls']; let participantFormGroupIndex= index; let isLast= last"
+                 [ngClass]="{ 'border-top' : participantFormGroupIndex >= 1 }"
+                  class="mb-3">
+
+              <app-project-participant-form [formGroup]="participantForm"></app-project-participant-form>
+              <div class="row">
+                <div *ngIf="formParticipants.controls.participants['controls'].length > 1" class="col-9 my-3">
+                  <button mat-flat-button class="w-100 align-middle alt-btn mat-elevation-z bg-grey-600 text-grey-1000 mr-3"
+                          (click)="removeParticipant(participantFormGroupIndex); $event.preventDefault()">
+                    Remove Participant
+                  </button>
+                </div>
+                <div *ngIf="isLast" class="my-3 col-9">
+                  <button mat-flat-button color="accent" class="w-100 align-middle alt-btn mat-elevation-z"
+                          (click)="addNewParticipant(); $event.preventDefault()">
+                    <span class="plus">Add New Participant</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <ng-container [ngTemplateOutlet]="stepButtons" [ngTemplateOutletContext]="{ form: formParticipants, isLast: true }"></ng-container>
+        </footer>
+      </app-step>
+
+      <ng-template #stepButtons let-form="form" let-isLast="isLast">
+        <div class="row">
+          <div class="col-9">
+            <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancelProjectCreate()">Cancel</button>
+          </div>
+          <div class="col-9 offset-9" *ngIf="stepper.selectedIndex > 0">
+            <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+          </div>
+          <div class="col-9" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+            <button *ngIf="!isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" cdkStepperNext (click)="form.markAllAsTouched()">Continue</button>
+            <button *ngIf="isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" (click)="handleSave()">Create</button>
+          </div>
+        </div>
+      </ng-template>
+    </app-stepper>
+</div>

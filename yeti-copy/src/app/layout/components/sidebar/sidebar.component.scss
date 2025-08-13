@@ -1,0 +1,397 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import 'src/assets/style/material/variables';
+
+.logo {
+    display: block;
+    padding: 0 16px 0 39px;
+    margin-bottom: 16px;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 32px;
+    line-height: 32px;
+    font-weight: 700;
+    color: #D1D1D1;
+
+    mat-icon {
+        width: 36px;
+        height: 36px;
+        margin-right: 25px !important;
+    }
+}
+
+:host ::ng-deep .mat-expansion-panel-spacing {
+    margin: 0;
+}
+:host ::ng-deep .mat-expansion-panel {
+    background: none;
+    &.active {
+        .mat-expansion-panel-header {
+            .mat-expansion-panel-header-title {
+                color: mat.get-color-from-palette($Yeti-accent, 950) ;
+                font-weight: 500;
+                i {
+                    font-family: 'Material Icons' !important;
+                    color: mat.get-color-from-palette($Yeti-accent, 950) ;
+                }
+            }
+        }
+    }
+}
+:host ::ng-deep .mat-expansion-panel-header {
+    padding: 0 17px 0 45px;
+    font-size: 12px;
+    width: 260px;
+    cursor: pointer;
+    height: 48px !important;
+
+    .mat-expansion-panel-header-title {
+        color: $black;
+        line-height: 1.7;
+        i {
+           color: mat.get-color-from-palette($Yeti-primary, A100);
+        }
+    }
+
+    .mat-expansion-indicator {
+        visibility: hidden;
+
+        &:after {
+            width: 0;
+            height: 0;
+            padding: 0;
+            border-top: 3px solid transparent;
+            border-right: 3px solid mat.get-color-from-palette($Yeti-accent, 950);
+            border-bottom: 3px solid mat.get-color-from-palette($Yeti-accent, 950);
+            border-left: 3px solid transparent;
+            margin-top: -3px;
+        }
+    }
+
+    &:hover,
+    &.mat-expanded {
+        background: none !important;
+
+        .mat-expansion-panel-header-title {
+           
+            color: mat.get-color-from-palette($Yeti-accent, 950) ;
+            i {
+                color: mat.get-color-from-palette($Yeti-accent, 950) ;
+            }
+        }
+
+        .mat-expansion-indicator {
+            visibility: visible;
+        }
+    }
+}
+
+:host ::ng-deep .mat-expansion-panel-body {
+    padding: 0 0 15px 99px;
+
+    .mat-nav-list {
+        padding: 0;
+
+        .mat-list-item {
+            height: 30px;
+            border-left: 1px solid mat.get-color-from-palette($Yeti-primary, 750);
+            color: mat.get-color-from-palette($Yeti-primary, A100);
+            font-size: 12px !important;
+
+            &:hover,
+            &.active {
+                color: mat.get-color-from-palette($Yeti-accent, 950);
+                border-color: mat.get-color-from-palette($Yeti-accent, 950);
+                background: none;
+            }
+            &.active {
+                font-weight: 500;
+            }
+        }
+    }
+}
+
+i {
+    margin-right: 31px;
+    font-size: 24px;
+}
+
+.all-apps {
+    display: block;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+     i {
+        vertical-align: middle;
+     }
+     &:hover {
+         background: map.get($grey-palette, 400 ) ;
+         i {
+            color: map.get($pink-palette, 950 ) !important;
+         }
+     }
+}
+.available-apps {
+    padding: 0 17px 0 38px;
+    font-size: 12px;
+    color: $black;
+    .all-apps {
+        margin-right: 25px;
+    }
+    &:hover {
+        color: map.get($pink-palette, 950 );
+        .all-apps {
+            background: map.get($grey-palette, 400 );
+            i {
+                color: map.get($pink-palette, 950 ) !important;
+             }
+        }
+    }
+}
+
+.full-side-nav,
+.side-nav {
+    height: 100%;
+    display: flex;
+    z-index: 1000;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    .nav-wrapper {
+        flex-grow: 1;
+        overflow: scroll;
+      
+        &::-webkit-scrollbar {
+          -webkit-appearance: none;
+          width: 0px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          display:none;
+        }
+    }
+    
+}
+.side-nav {
+    width: 76px;
+    .alt-logo {
+        mat-icon {
+            width: 36px;
+            height: 36px;
+        }
+    }
+    .nav-item {
+        text-align: center;
+        height: 44px;
+        line-height: 44px;
+        color: mat.get-color-from-palette($grey-palette, A100);
+        cursor: pointer;
+        position: relative;
+        width: 76px;
+
+        i {
+            margin: 0 auto;
+            line-height: 44px;
+            &:focus {
+                outline: none;
+            }
+        }
+        &.active {
+            background: mat.get-color-from-palette($grey-palette, 100);
+            &:after {
+                content: "";
+                position: absolute;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: mat.get-color-from-palette($pink-palette, 950);
+            }
+            i {
+                font-family: 'Material Icons' !important;
+                color: mat.get-color-from-palette($pink-palette, 950);
+            }
+        }
+        mat-nav-list {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 100%;
+            background: mat.get-color-from-palette($grey-palette, 100);
+            margin: 0;
+            padding: 0;
+            font-size: 12px;
+            line-height: 40px;
+            color: mat.get-color-from-palette($grey-palette, A100);
+            min-width: 150px;
+
+            .mat-list-item {
+                font-size: 12px;
+                line-height: 40px;
+                height: 44px;
+                white-space: nowrap;
+                &.active { 
+                    font-weight: 500;
+                }
+            } 
+        }
+       
+        &:hover {
+            background: mat.get-color-from-palette($grey-palette, 100);
+            color: mat.get-color-from-palette($pink-palette, 950);
+            mat-nav-list { 
+                display: block;
+            }
+           
+        }
+    }
+    
+    .nav-wrapper::-webkit-scrollbar-thumb {
+        border-radius: 4px;
+        background-color: rgb(205, 205, 205);
+    }
+    
+}
+
+.side-nav-link {
+    color: mat.get-color-from-palette($grey-palette, A100) !important;
+    span {
+        color: #000;
+    }
+    &:hover {
+        span {
+            color: mat.get-color-from-palette($pink-palette, 950) !important;
+        }
+        color: mat.get-color-from-palette($pink-palette, 950) !important;
+    }
+}
+.menu-toggle {
+    display: none;
+}
+@keyframes myAnim {
+    0% {
+      animation-timing-function: ease-in;
+      opacity: 1;
+      transform: translateY(-45px);
+    }
+  
+    24% {
+      opacity: 1;
+    }
+  
+    40% {
+      animation-timing-function: ease-in;
+      transform: translateY(-24px);
+    }
+  
+    65% {
+      animation-timing-function: ease-in;
+      transform: translateY(-12px);
+    }
+  
+    82% {
+      animation-timing-function: ease-in;
+      transform: translateY(-6px);
+    }
+  
+    93% {
+      animation-timing-function: ease-in;
+      transform: translateY(-4px);
+    }
+  
+    100% {
+      animation-timing-function: ease-out;
+      opacity: 1;
+      transform: translateY(0px);
+    }
+  }
+  
+.side-nav {
+    .logo {
+        position: relative;
+    }
+    .menu-toggle-wrapper {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 20px;
+    }
+
+    .menu-toggle-show {
+        display: none;
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 20px;
+        background: map.get($grey-palette, 400 );
+        color: map.get($grey-palette, A100 );
+        align-items: center;
+        justify-content: center;
+    }
+   
+    .menu-toggle {
+        display: none;
+        position: absolute;
+        height: 38px;
+        width: 38px;
+        top: 23px;
+        left: 19px;
+        border-radius: 50%;
+        animation: myAnim 0.1s ease-in-out 0s 1 normal backwards;
+        background: map.get($grey-palette, 400 );
+        color: map.get($grey-palette, A100 );
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+       
+    }
+    .menu-toggle-wrapper {
+        &:hover {
+            height: 60px;
+            .menu-toggle-show {
+                display: none;
+            }  
+            .menu-toggle {
+                display: flex;
+            }
+        }
+    }
+    &:hover {
+        .menu-toggle-show {
+            display: flex;
+        }
+    }
+    
+}
+.full-side-nav {
+    .logo {
+        position: relative;
+        width: 260px;
+        .menu-toggle {
+            width: 32px;
+            height: 32px;
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            margin-top: -16px;
+            border-radius: 50%;
+            background: map.get($grey-palette, 400 );
+            color: map.get($grey-palette, A100 );
+            border: 2px solid $white;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+    }
+    &:hover {
+        .menu-toggle {
+            display: flex;
+        }
+    }
+}
+
+*:focus {
+    outline: none;
+}

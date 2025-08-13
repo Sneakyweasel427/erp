@@ -1,0 +1,35 @@
+<mat-toolbar color="secondary" class="d-print-none">
+    <span>{{ title }}</span>
+    <span class="example-spacer"></span>
+
+    <button *ngIf="report?.definition.params?.length > 0" mat-icon-button (click)="openReportParams()" class="ml-1 mr-5" matTooltip="Change Report Params">
+        <mat-icon class="material-icons-outlined">edit</mat-icon>
+    </button>
+    
+    <div *ngIf="exporting" class="spinner-wrapper mx-1">
+        <mat-spinner [diameter]="24"></mat-spinner>
+    </div>
+    <button *ngIf="exportUrl && !exporting" mat-icon-button (click)="startExport()" class="mx-1 v-align-top" matTooltip="Export">
+      <mat-icon [svgIcon]="'exportIcon'" class="align-self-center mx-auto cursor-pointer text-black"></mat-icon>
+    </button>
+
+    <div *ngIf="downloading" class="spinner-wrapper mx-1">
+        <mat-spinner [diameter]="24"></mat-spinner>
+    </div>
+    <button *ngIf="downloadUrl && !downloading" mat-icon-button (click)="startDownload()" class="mx-1" matTooltip="Download">
+        <mat-icon class="material-icons-outlined">file_download</mat-icon>
+    </button>
+
+    <button *ngIf="previewUrl" mat-icon-button (click)="showPrintSettings()" class="mx-1" [disabled]="!htmlToPrint || printing" matTooltip="Print">
+        <mat-icon class="material-icons-outlined">print</mat-icon>
+    </button>
+</mat-toolbar>
+<mat-progress-bar *ngIf="loading" mode="indeterminate" color="accent"></mat-progress-bar>
+
+<ng-container *ngIf="previewError">
+    <div class="flex-grow-1 justify-content-center d-flex flex-column align-items-center fs-20 lh-20">
+        <p>{{ previewError }}</p>
+    </div>
+</ng-container>
+
+<div *ngIf="htmlToPrint" [innerHtml]="htmlToPrint | safeHtml" class="preview-wrapper"></div>

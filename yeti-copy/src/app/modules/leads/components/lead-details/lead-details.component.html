@@ -1,0 +1,415 @@
+
+<div class="py-4" [ngClass]="{'readonly-container': readonly}">
+    <ng-container *ngIf="loading || !lead">
+        <div class="container px-0">
+            <app-lead-loading-skeleton></app-lead-loading-skeleton>
+        </div>
+    </ng-container>
+    
+    <div *ngIf="lead && !loading" class="container px-0">
+        <mat-card class="mb-3 document-main-details">
+            <mat-card-header
+                class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+                <mat-card-title>
+                    {{ lead.firstname + ' ' + lead.lastname }}
+                </mat-card-title>
+                <div class="pl-3 ml-auto header-margin-right d-flex">
+                    <div *ngIf="lead.status" class="lead-status outlined-lead">
+                        <mat-label class="m-auto d-flex align-items-center">
+                            <app-lead-status-icon class="mr-2" [lead]="lead"></app-lead-status-icon>
+                            {{lead.status}}
+                        </mat-label>
+                    </div>
+                </div>
+                <div class="row-actions readonly">
+                    <ng-container *ifAllowed="['leads.methods.update']">
+                        <button *ngIf="lead.status === 'NOMATCH' || lead.status === 'MULTIPLE'" mat-icon-button
+                            (click)="openMatchLeadForm()" class="action text-primary cursor-pointer"
+                            matTooltip="Match Lead">
+                            <i class="material-icons">
+                                person_add
+                            </i>
+                        </button>
+                        <button *ngIf="lead.status === 'MATCHED'" mat-icon-button (click)="openMatchLeadForm()"
+                            class="action text-primary cursor-pointer" matTooltip="Rematch Lead">
+                            <i class="material-icons">
+                                person_search
+                            </i>
+                        </button>
+                        <button *ngIf="lead.status === 'MATCHED'" mat-icon-button (click)="unmatchLead()"
+                            class="action text-primary cursor-pointer" matTooltip="Unmatch Lead">
+                            <i class="material-icons">
+                                person_off
+                            </i>
+                        </button>
+                    </ng-container>
+
+
+                    <button mat-icon-button (click)="openDelete()" *ifAllowed="['leads.methods.delete']"
+                        class="action text-primary edit cursor-pointer" matTooltip="Delete Lead">
+                        <i class="material-icons">
+                            delete
+                        </i>
+                    </button>
+                </div>
+                <div class="edit-space row-actions readonly" *ifAllowed="['leads.methods.update']">
+                    <button mat-icon-button (click)="editBasicInfo()"
+                        class="action text-primary edit cursor-pointer" matTooltip="Edit">
+                        <i class="material-icons">
+                            edit
+                        </i>
+                    </button>
+                </div>
+                <mat-card-subtitle>
+                    <span class="customer-id" *ifAllowed="['leads.properties.company.read']"> {{lead.company}}
+                    </span>
+                </mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+                <div class="overview-block">
+                    <div class="row p-0 m-0 info-col-wrapper">
+                        <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                            <div class="row m-0 p-0">
+                                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label pr-0 pl-0">
+                                            <i class="material-icons">location_city</i>Address:
+                                        </div>
+                                        <div class="col-sm value margin-icon-left line-height-address">
+                                            <div
+                                                *ngIf="lead.address1 || lead.address2 || lead.city || lead.state || lead.zip">
+                                                <i *ngIf="lead.addrValid === 'api_validated'"
+                                                    class="text-success icon material-icons-outlined"
+                                                    matTooltip="Address validated by app">where_to_vote</i>
+                                                <i *ngIf="lead.addrValid === 'user_validated'"
+                                                    class="text-warning icon material-icons-outlined"
+                                                    matTooltip="Address validated by user">person_pin_circle</i>
+                                                <i *ngIf="lead.addrValid === 'invalid'"
+                                                    class="text-danger icon material-icons-outlined"
+                                                    matTooltip="Address not validated">fmd_bad</i>
+                                                <span>{{lead.address1 ? (lead.address1 | titlecase) : 'N/A'
+                                                    }}</span><br />
+                                                <span
+                                                    *ngIf="lead.address2.length">{{lead.address2}}<br /></span>
+                                                <span>{{ lead.city ? (lead.city | titlecase) : 'N/A' }} <span
+                                                        *ngIf="lead.city && lead.state">,</span> {{lead.state ?
+                                                    lead.state : 'N/A'}}, {{lead.zip}}
+                                                </span><br />
+                                                <span *ngIf="lead.country">{{lead.country}}</span>
+                                                <span *ngIf="!lead.country">N/A</span>
+                                            </div>
+                                            <span
+                                                *ngIf="!lead.address1 && lead.address2 && lead.city && lead.state && lead.zip">
+                                                N/A
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Phone:
+                                        </div>
+                                        <div class="col-sm value">
+                                            {{lead.phone ? (lead.phone | formatPhone) : 'N/A'}}
+                                        </div>
+                                    </div>
+                                    <div *ngIf="lead.phoneext" class="row item mr-0 ml-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Phone Ext.:
+                                        </div>
+                                        <div class="col-sm value">
+                                            {{ lead.phoneext }}
+                                        </div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Email:
+                                        </div>
+                                        <div class="col-sm value text-truncate">
+                                            <a *ngIf="lead.email1 && !lead.email2"
+                                                [href]="'mailto:' + lead.email1"
+                                                class="text-accent-A600">{{lead.email1}}</a>
+                                            <a *ngIf="lead.email2 && !lead.email1"
+                                                [href]="'mailto:' + lead.email2"
+                                                class="text-accent-A600">{{lead.email2}}</a>
+                                            <a *ngIf="lead.email2 && lead.email1"
+                                                [href]="'mailto:' + lead.email1"
+                                                class="text-accent-A600">{{lead.email1}}</a>
+                                            <span *ngIf="!lead.email1 && !lead.email2">N/A</span>
+                                        </div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Web:
+                                        </div>
+                                        <div class="col-sm value text-truncate">
+                                            <a *ngIf="lead.web" [href]="lead.web" target="_blank"
+                                                class="text-accent-A600">{{lead.web}}</a>
+                                            <span *ngIf="!lead.web">N/A</span>
+                                        </div>
+                                    </div>
+                                    <div class="expand-button margin-icon-left text-center"
+                                        (click)="showMidColumn = !showMidColumn">
+                                        <span class="expand material-icons text-primary">{{showMidColumn ?
+                                            'expand_less' : 'more_horiz'}}</span>
+                                    </div>
+                                </div>
+                                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order"
+                                    [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label  pr-0 pl-0 d-flex align-items-center">
+                                            <i class="material-icons">person</i>Matched Cust. No:
+                                        </div>
+                                        <div class="col-sm margin-icon-left value">
+                                            <a *ngIf="lead.custno && authService.isAllowed('customers.methods.read')"
+                                                [routerLink]="['/customers/customers', lead.custno]"
+                                                class="text-accent-A600 cursor-pointer text-uppercase">
+                                                {{lead.custno}}
+                                            </a>
+                                            <div
+                                                *ngIf="lead.custno && !authService.isAllowed('customers.methods.read')">
+                                                {{lead.custno}}</div>
+                                            <div *ngIf="!lead.custno">N/A</div>
+                                        </div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label text-truncate margin-icon-left pr-0 pl-0">
+                                            Company Name:
+                                        </div>
+                                        <div class="col-sm value text-uppercase">
+                                            {{lead.company}}
+                                        </div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Company Type:
+                                        </div>
+                                        <div class="col-sm value text-uppercase">
+                                            {{lead.companytype.length ? lead.companytype : 'N/A'}}
+                                        </div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="row item mr-0 ml-0"
+                                        *ifAllowed="['leads.properties.idgrp.read']">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                            Group:
+                                        </div>
+                                        <div class="col-sm value">
+                                            {{lead.idgrp ? lead.idgrp : 'N/A'}}</div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0"
+                                        *ifAllowed="['leads.properties.salesrep.read']">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">Sales Rep:</div>
+                                        <div class="col-sm value">
+                                            {{lead.salesrep ? lead.salesrep : 'N/A'}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-col comments-wrapper">
+                                <div class="divider"></div>
+                                <div class="row item mr-0 ml-0" *ifAllowed="['leads.properties.notes.read']">
+                                    <div class="col-36 label pr-0 pl-0">
+                                        <i class="material-icons">textsms</i>Notes:
+                                    </div>
+                                    <div
+                                        class="col-36 margin-icon-left p-0 text-black value line-height-address">
+                                        {{lead.notes ? lead.notes : 'N/A'}}
+                                    </div>
+                                </div>
+                                <ng-container *ifAllowed="['leads.properties.tags.read']">
+                                    <div class="row item mr-0 ml-0" *ngIf="lead.tags">
+                                        <div class="col-36 label pr-0 pl-0 margin-icon-left">Tags:</div>
+                                        <div class="col-36 margin-icon-left p-0">
+                                            <mat-chip-list *ngIf="lead.tags.length>0">
+                                                <mat-chip class="text-primary-A100 font-weight-normal ml-0"
+                                                    *ngFor="let tag of lead.tags"><span
+                                                        class="font-500 text-black">{{tag.label}}
+                                                        :</span><span
+                                                        style="padding-left: 5px;">{{tag.value}}</span></mat-chip>
+                                            </mat-chip-list>
+                                            <span *ngIf="lead.tags.length === 0" class="text-black">N/A</span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                            <div class="row m-0 p-0">
+                                <div
+                                    class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                                    <div class="row item mr-0 ml-0"
+                                        *ifAllowed="['leads.properties.showcode.read']">
+                                        <div class="col-sm  d-flex label pr-0 pl-0 d-flex align-items-center">
+                                            <i class="material-icons">poll</i>Last Seen:
+                                        </div>
+                                        <div class="col-sm margin-icon-left value">
+                                            {{lead.showcode ? lead.showcode : 'N/A' }}</div>
+                                    </div>
+                                    <div class="row item mr-0 ml-0"
+                                        *ifAllowed="['leads.properties.datestart.read']">
+                                        <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                                            Date Created:
+                                        </div>
+                                        <div class="col-sm  value">
+                                            {{ lead.datestart !== 0 ? (lead.datestart * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+                                    </div>
+                                    <div class="row item ml-0 mr-0">
+                                        <div class="col-sm label margin-icon-left pr-0 pl-0">Last maintained:
+                                        </div>
+                                        <div class="col-sm value">
+                                            <span class="line-height-address"
+                                                *ngIf="lead.audtuser || lead.audttime">
+                                                {{ lead.audtuser + ' '}}<span>on {{ lead.audttime !== 0 ? (lead.audttime * 1000 | date:
+                                                    'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span>
+                                            </span>
+                                            <span *ngIf="!lead.audtuser && !lead.audttime">N/A</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+                        <div class="info-col w-100">
+                            <div class="divider"></div>
+                            <div class="row item mr-0 ml-0" *ifAllowed="['leads.properties.notes.read']">
+                                <div class="col-36 label pr-0 pl-0">
+                                    <i class="material-icons">textsms</i>Notes:
+                                </div>
+                                <div class="col-36 margin-icon-left p-0 text-black value line-height-address">
+                                    {{lead.notes ? lead.notes : 'N/A'}}
+                                </div>
+                            </div>
+                            <ng-container *ifAllowed="['leads.properties.tags.read']">
+                                <div class="row item mr-0 ml-0" *ngIf="lead.tags">
+                                    <div class="col-36 label pr-0 pl-0 margin-icon-left">Tags:</div>
+                                    <div class="col-36 margin-icon-left p-0">
+                                        <mat-chip-list *ngIf="lead.tags.length>0">
+                                            <mat-chip class="text-primary-A100 font-weight-normal ml-0"
+                                                *ngFor="let tag of lead.tags"><span
+                                                    class="font-500 text-black">{{tag.label}}
+                                                    :</span><span
+                                                    style="padding-left: 5px;">{{tag.value}}</span></mat-chip>
+                                        </mat-chip-list>
+                                        <span *ngIf="lead.tags.length === 0" class="text-black">N/A</span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+        <mat-accordion>
+            <ng-container *ifAllowed="['leads.properties.qualifiers.read']">
+                <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="lead.qualifiers">
+                    <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                        collapsedHeight="72px">
+                        <mat-panel-title class="align-self-center">
+                            <div>
+                                <span class="panel-title d-block">Qualifiers</span>
+                                <span class="panel-subtitle d-block text-primary-A100">View the full list of
+                                    available lead qualifiers.</span>
+                            </div>
+                        </mat-panel-title>
+                    </mat-expansion-panel-header>
+
+                    <ng-template matExpansionPanelContent>
+                        <div class="expanded-margin pt-3 pb-3">
+                            <div class="row properties">
+                                <div *ngFor="let qualifier of lead.qualifiers | sortBy:'asc':'value.length'"
+                                    class="col-36">
+                                    <div class="row mb-10">
+                                        <div class=" label col-sm custom-attr-label">
+                                            {{qualifier.label + ':'}}
+                                        </div>
+                                        <div class="value col ">{{qualifier.value ? qualifier.value : 'N/A'}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div *ngIf="lead.qualifiers.length === 0" class="text-primary">No qualifiers available
+                                for this lead.</div>
+                        </div>
+                    </ng-template>
+                </mat-expansion-panel>
+            </ng-container>
+            <ng-container *ifAllowed="['leads.properties.events.read']">
+                <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="lead.events">
+                    <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                        collapsedHeight="72px">
+                        <mat-panel-title class="align-self-center">
+                            <div>
+                                <span class="panel-title d-block">History</span>
+                                <span class="panel-subtitle d-block text-primary-A100">View the full list of
+                                    available lead events.</span>
+                            </div>
+                        </mat-panel-title>
+                    </mat-expansion-panel-header>
+
+                    <ng-template matExpansionPanelContent>
+                        <div class="expanded-margin pt-3 pb-3 events-table-wrapper">
+                            <table mat-table class="large-screen-table mb-2 mt-2"
+                                [ngClass]="{'no-border':lead.events.length === 1}" [dataSource]="lead.events">
+                                <ng-container matColumnDef="icon">
+                                    <th mat-header-cell *matHeaderCellDef
+                                        class="font-weight-normal text-primary">
+                                    </th>
+                                    <td mat-cell class="text-primary" *matCellDef="let item">
+                                        <mat-icon *ngIf="item.type === 'SCAN'">qr_code_scanner</mat-icon>
+                                        <mat-icon *ngIf="item.type === 'CHECKIN'"
+                                            fontSet="material-icons-outlined">back_hand</mat-icon>
+                                        <mat-icon *ngIf="item.type === 'CHECKOUT'">people</mat-icon>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="type">
+                                    <th mat-header-cell *matHeaderCellDef
+                                        class="font-weight-normal text-primary">Status
+                                    </th>
+                                    <td mat-cell class="text-primary" *matCellDef="let item"> {{item.type |
+                                        titlecase}}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="show">
+                                    <th mat-header-cell *matHeaderCellDef
+                                        class="font-weight-normal text-primary">Show / Location
+                                    </th>
+                                    <td mat-cell class="text-primary" *matCellDef="let item">
+                                        {{lead.showcode}}
+                                        <span class="d-block"
+                                            *ngIf="item.scanlocation">{{item.scanlocation}}</span>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="audtuser">
+                                    <th mat-header-cell *matHeaderCellDef
+                                        class="font-weight-normal text-primary">By user
+                                    </th>
+                                    <td mat-cell class="text-truncate text-primary" *matCellDef="let item">
+                                        <span class="text-truncate">{{item.audtuser}}</span>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="audttime">
+                                    <th mat-header-cell *matHeaderCellDef
+                                        class="font-weight-normal text-primary">Date
+                                    </th>
+                                    <td mat-cell class="text-primary" *matCellDef="let item"> {{ item.audttime !== 0 ? (item.audttime *
+                                        1000 | date:'medium' | timeAgo ) : 'N/A' }}</td>
+                                </ng-container>
+                                <tr class="no-border mat-row" *matNoDataRow>
+                                    <td class="mat-cell text-primary" colspan="5">No matching records were found
+                                    </td>
+                                </tr>
+                                <tr mat-header-row
+                                    *matHeaderRowDef="['icon', 'type', 'show','audtuser', 'audttime']">
+                                </tr>
+                                <tr mat-row
+                                    *matRowDef="let row; columns: ['icon', 'type', 'show','audtuser', 'audttime'];">
+                                </tr>
+                            </table>
+                        </div>
+                    </ng-template>
+                </mat-expansion-panel>
+            </ng-container>
+        </mat-accordion>
+    </div>
+</div>

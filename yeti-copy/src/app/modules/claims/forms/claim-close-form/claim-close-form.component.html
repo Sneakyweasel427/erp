@@ -1,0 +1,76 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Resolution</mat-label>
+        <mat-select (selectionChange)="resolutionChanged($event)" formControlName="resolution" required>
+          <mat-option *ngFor="let resolution of resolutions" [value]="resolution.value">{{ resolution.label }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('resolution')" controlFriendlyName="Resolution" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div *ngIf="resolution.return === true" class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Freight Charges</mat-label>
+        <mat-select formControlName="freight_charges" required>
+          <mat-option *ngFor="let option of freightCharges" [value]="option.value">{{ option.label }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('freight_charges')" controlFriendlyName="Freight Charges" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div *ngIf="resolution.return === true" class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Return Location</mat-label>
+        <mat-select formControlName="return_location" required>
+          <mat-option *ngFor="let location of returnLocations" [value]="location._id">{{ location._id }} - {{ location.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('return_location')" controlFriendlyName="Return Location" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div *ngIf="resolution.value === 'REPLACE'" class="col-36">
+      <div class="row">
+        <div class="mt-5 col-36">
+          <h4>Replace Address</h4>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-36">
+          <mat-checkbox formControlName="replaceSameAsShipping" class="example-margin" (change)="setReplaceAsShipping($event.checked)">Send to original shipping address</mat-checkbox>
+        </div>
+      </div>
+      <div formGroupName="shippReplacement">
+        <div class="row">
+          <app-form-address [formGroup]="formGroup.get('shippReplacement')" [countries]="countries" class="col-36"></app-form-address>
+        </div>
+      </div>
+      <div formGroupName="replaceContact">
+        <div class="row">
+          <div class="mt-5 col-36">
+            <h4>Replace Ship Contact</h4>
+          </div>
+          <div class="col-12">
+            <mat-form-field class="w-100">
+              <mat-label>Name</mat-label>
+              <input matInput required formControlName="name">
+              <app-form-control-error [control]="formGroup.get('replaceContact.name')" controlFriendlyName="Pickup Name" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12">
+            <mat-form-field class="w-100">
+              <mat-label>Email</mat-label>
+              <input matInput required formControlName="email">
+              <app-form-control-error [control]="formGroup.get('replaceContact.email')" controlFriendlyName="Pickup Email" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-12">
+            <mat-form-field class="w-100">
+              <mat-label>Phone</mat-label>
+              <input matInput required formControlName="phone">
+              <app-form-control-error [control]="formGroup.get('replaceContact.phone')" controlFriendlyName="Pickup Phone" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

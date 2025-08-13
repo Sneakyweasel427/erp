@@ -1,0 +1,5 @@
+<mat-icon *ngIf="lineitem.qtybackord + lineitem.qtypacking > 0 && lineitem.qtypacking ===0 && lineitem.qtyshipped === 0" aria-hidden="false" aria-label="Open" class="text-success material-icons-outlined">pending</mat-icon>
+<mat-icon *ngIf="lineitem.qtybackord + lineitem.qtypacking + lineitem.qtyshipped === 0" aria-hidden="false" aria-label="Canceled" class="text-primary">cancel</mat-icon>
+<mat-icon *ngIf="lineitem.qtybackord + lineitem.qtypacking > 0 && lineitem.qtyshipped > 0" aria-hidden="false" aria-label="Partial" class="text-success">contrast</mat-icon>
+<mat-icon *ngIf="lineitem.qtybackord + lineitem.qtypacking === 0 && lineitem.qtyshipped > 0" aria-hidden="false" aria-label="Complete" class="text-success">check_circle</mat-icon>
+<mat-icon *ngIf="lineitem.qtybackord === 0 && lineitem.qtypacking > 0 && lineitem.qtyshipped === 0" aria-hidden="false" aria-label="Packing" class="text-warn">inventory_2</mat-icon>

@@ -1,0 +1,31 @@
+<mat-card class="modal-content" >
+    <mat-card-header class="bg-primary-100 border-bottom  border-primary-600">
+      <mat-card-title>Assign ticket</mat-card-title>
+      <button mat-icon-button class="close" (click)="cancel()">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content class="default-size">
+      <div *ngIf="pageReady" class="container pr-4 pl-4">
+        <div class="row">
+          <div class="col">
+            <mat-form-field class="w-100">
+              <mat-label>Assigned To</mat-label>
+              <app-input-chips [formControl]="formControl" [required]="ticket.stack !== 'INBOX'">
+                <mat-option *ngFor="let user of users" [value]="{ userid: user._id, username: user.name }">{{ user.name }}</mat-option>
+              </app-input-chips>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!pageReady" class="container p-4">
+        <app-skelethon [skelethonConfig]="skelethonConfig"></app-skelethon>
+      </div>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button (click)="cancel()" color="default">Cancel</button>
+      <button mat-flat-button type="submit" (click)="save()" color="accent">
+        <span>Save</span>
+      </button>
+    </mat-card-actions>
+  </mat-card>

@@ -1,0 +1,108 @@
+<div [formGroup]="formGroup" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+    <h4 class="mt-2">Vendor Contact</h4>
+    <app-po-contact-form [formGroup]="formGroup.get('vendorcontact')" [addressBook]="addressbook"></app-po-contact-form>
+    
+    <h4 class="mt-5">Billing Info</h4>
+    <mat-form-field class="w-100">
+        <mat-label>Location</mat-label>
+        <mat-select formControlName="billloc" (selectionChange)="selectLocation($event)">
+            <mat-option *ngFor="let location of locations" [value]="location._id">{{ location._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('billloc')" controlFriendlyName="Location" matSuffix></app-form-control-error>
+    </mat-form-field>
+
+    <app-form-address [formGroup]="formGroup.get('billto')" [countries]="countries"></app-form-address>
+
+    <app-po-contact-form [formGroup]="formGroup.get('billcontact')"></app-po-contact-form>
+
+    <h4 class="mt-5">Shipping Info</h4>
+
+    <mat-form-field class="w-100">
+        <mat-label>Location</mat-label>
+        <mat-select formControlName="shiploc" (selectionChange)="selectLocation($event)">
+            <mat-option *ngFor="let location of locations" [value]="location._id">{{ location._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('shiploc')" controlFriendlyName="Location" matSuffix></app-form-control-error>
+    </mat-form-field>
+
+    <app-form-address [formGroup]="formGroup.get('shipto')" [countries]="countries"></app-form-address>
+
+    <app-po-contact-form [formGroup]="formGroup.get('shipcontact')"></app-po-contact-form>
+
+    <h4 class="mt-5">Receipt Settings</h4>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Expected Arrival Date</mat-label>
+                <input matInput 
+                [matDatepicker]="exparvdatePicker" 
+                [value]="formGroup.get('exparvdate').value | map:mapDatePickerValue"
+                [min]="today"
+                (dateChange)="onDateChanged('exparvdate', $event.value)"
+                (focus)="exparvdatePicker.open()">
+                <mat-datepicker-toggle [for]="exparvdatePicker" matSuffix></mat-datepicker-toggle>
+                <mat-datepicker #exparvdatePicker></mat-datepicker>
+                <app-form-control-error [control]="formGroup.get('exparvdate')" controlFriendlyName="Expected Arrival Date" matSuffix></app-form-control-error>
+            </mat-form-field>
+            
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>FOB</mat-label>
+                <input matInput formControlName="fob">
+                <app-form-control-error [control]="formGroup.get('fob')" controlFriendlyName="FOB" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Container No.</mat-label>
+                <input matInput formControlName="shpno">
+                <app-form-control-error [control]="formGroup.get('shpno')" controlFriendlyName="Container No." matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Receipt Reference</mat-label>
+                <textarea matInput formControlName="reference" rows="1" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('reference')" controlFriendlyName="Receipt Reference" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Terms</mat-label>
+                <mat-select formControlName="terms">
+                    <mat-option *ngFor="let term of paymentTerms" [value]="term._id">{{ term.description }}</mat-option>
+                </mat-select>
+                <app-form-control-error [control]="formGroup.get('terms')" controlFriendlyName="Terms" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Discount (%)</mat-label>
+                <input type="number" matInput formControlName="discper">
+                <app-form-control-error [control]="formGroup.get('discper')" controlFriendlyName="Discount" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="2" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Comments</mat-label>
+                <textarea matInput formControlName="comments" rows="2" cdkTextareaAutosize></textarea>
+                <app-form-control-error [control]="formGroup.get('comments')" controlFriendlyName="Comments" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+   
+</div>

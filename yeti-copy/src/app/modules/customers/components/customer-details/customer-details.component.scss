@@ -1,0 +1,173 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+.load-more-button {
+  margin: auto;
+  width: 60%;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+  background: mat.get-color-from-palette($grey-palette, 300);
+  height: 24px;
+  cursor: pointer;
+}
+
+.outlined-customer {
+  border: 1px solid mat.get-color-from-palette($grey-palette, 600);
+  border-radius: 4px;
+}
+
+.customer-status {
+  align-items: center;
+  display: flex;
+  height: 32px;
+  font-size: 12px;
+  width: 125px;
+  position: relative;
+  mat-label {
+    padding-right: 30px;
+  }
+  .mat-select {
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding-right: 5px;
+  }
+  .material-icons {
+    font-size: 18px !important;
+  }
+}
+
+.customer-id {
+  color: #000;
+}
+
+.billing {
+  display: flex;
+  flex-direction: row;
+  border-bottom: 1px solid map.get($grey-palette, 300);
+  background: map.get($grey-palette, 100);
+  margin: 0 -38px 0px -38px;
+  padding: 2px 38px 18px 38px;
+
+  .row {
+    & > div {
+
+      .content {
+        display: flex;
+
+        .badge {
+          flex-grow: 1;
+          font-size: 22px;
+          color: map.get($grey-palette, 750);
+          width: 25px;
+        }
+
+        .text {
+          flex-grow: 11;
+          margin-left: 5px;
+
+          p {
+            margin-bottom: 2px;
+            color: map.get($grey-palette, A100);
+          }
+        }
+      }
+    }
+  }
+}
+
+.customer-setup {
+  margin: 0px -40px 0px -40px;
+  padding: 10px 40px 10px 45px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid map.get($grey-palette, 300);
+
+  .title {
+    flex-grow: 3;
+    font-size: 16px;
+  }
+
+  .action {
+    flex-grow: 1;
+    text-align: right;
+  }
+}
+
+.customer-notes {
+  color: map.get($grey-palette, A100);
+}
+
+.details-panel-table {
+  th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 14px;
+    line-height: 14px;
+    color: map.get($grey-palette, A100);
+  }
+
+
+  th,
+  td {
+    &:first-child {
+      padding-left: 48px !important;
+    }
+
+    &:last-child {
+      padding-right: 48px !important;
+    }
+  }
+}
+.mat-column-action {
+  width: 200px;
+}
+
+.credit-card-remove-button {
+  color: map.get($grey-palette, A100);
+  cursor: pointer;
+}
+
+.outstanding-warning {
+  font-size: 24px;
+  position: absolute;
+  left: -27px;
+  top: 2px;
+}
+
+.outstanding-value-warning {
+  background: mat.get-color-from-palette($pink-palette, 50);
+  padding-left: 5px;
+  border-radius: 5px;
+  padding-right: 5px;
+}
+
+.outlined-generate-button  {
+  margin-top: 12px;
+}
+
+.outlined-generate-button {
+  font-size: 12px;
+  font-weight: 400;
+  border: 1px solid mat.get-color-from-palette($grey-palette, 700);
+  border-radius: 5px;
+  padding: 2px 20px;
+  background: $white;
+  height: 24px;
+  white-space: nowrap;
+
+  &:hover {
+    background: mat.get-color-from-palette($pink-palette, 50);
+    color: mat.get-color-from-palette($pink-palette, A200);
+    border: 1px solid mat.get-color-from-palette($pink-palette, A200);
+  }
+}
+
+.readonly-container {
+  .readonly {
+    display: none !important;
+  }
+  .outlined-customer {
+    border: none;
+  }
+}

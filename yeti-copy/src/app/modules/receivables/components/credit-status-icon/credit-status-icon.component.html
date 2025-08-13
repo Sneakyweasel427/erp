@@ -1,0 +1,3 @@
+<mat-icon class="text-success" *ngIf="credit.status  === 'SENT'" aria-hidden="false" aria-label="Credit sent" matTooltip="Credit sent">mark_email_read</mat-icon>
+<mat-icon class="text-warn" *ngIf="credit.status  === 'NOTSENT'" aria-hidden="false" aria-label="Credit not sent" matTooltip="Credit not sent">pending</mat-icon>
+<mat-icon class="text-primary" *ngIf="credit.status  !== 'NOTSENT' && credit.status !== 'SENT'" aria-hidden="false" aria-label="{{ credit.status }}" matTooltip="{{ credit.status }}">help_outline</mat-icon>

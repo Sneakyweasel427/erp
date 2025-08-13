@@ -1,0 +1,431 @@
+<mat-card class="card-details pb-1 mb-3">
+    <div class="card-header bg-primary-100 border-bottom rounded-top border-primary-600 justify-content-between py-2">
+        <div class="row mx-0 px-0 justify-content-between card-header-text">
+            <div class="col pl-0 align-self-center">
+                <h3 class="m-0" [ngSwitch]="type">
+                    <ng-container *ngSwitchCase="'customers'">Customer Details</ng-container>
+                    <ng-container *ngSwitchCase="'leads'">Lead Details</ng-container>
+                    <ng-container *ngSwitchCase="'items'">Item Details</ng-container>
+                    <ng-container *ngSwitchCase="'orders'">Order Details</ng-container>
+                    <ng-container *ngSwitchCase="'invoices'">Invoice Details</ng-container>
+                    <ng-container *ngSwitchCase="'receipts'">Receipt Details</ng-container>
+                    <ng-container *ngSwitchCase="'shipments'">Shipment Details</ng-container>
+                    <ng-container *ngSwitchCase="'credits'">Credit Details</ng-container>
+                    <ng-container *ngSwitchCase="'projects'">Project Details</ng-container>
+                    <ng-container *ngSwitchDefault>N/A</ng-container>
+                </h3>
+            </div>
+            <div class="col-auto pr-0 align-self-center">
+                <ng-container [ngSwitch]="type">
+                    <ng-container  *ngSwitchCase="'customers'" >
+                        <a mat-icon-button  [routerLink]="['/', 'customers', 'customers', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                    <ng-container  *ngSwitchCase="'leads'" >
+                        <a mat-icon-button *ngSwitchCase="'leads'" [routerLink]="['/', 'leads', 'list', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                     </ng-container>
+                     <ng-container  *ngSwitchCase="'items'" >
+                        <a mat-icon-button *ngIf="images.length > 0" (click)="openAssetsModal(details)" class="mr-2" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">collections</i></a>
+                        <a mat-icon-button (click)="openDownloadModal(details._id)" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                    <ng-container  *ngSwitchCase="'orders'" >
+                        <a  mat-icon-button [routerLink]="['/', 'sales', 'orders', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                   </ng-container>
+                   <ng-container  *ngSwitchCase="'invoices'" >
+                        <a mat-icon-button [routerLink]="['/', 'receivables', 'invoices', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                    <ng-container  *ngSwitchCase="'receipts'" >
+                        <a mat-icon-button [routerLink]="['/', 'receivables', 'receipts', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                   </ng-container>
+                   <ng-container  *ngSwitchCase="'shipments'" >
+                        <a mat-icon-button [routerLink]="['/', 'shipments', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                    <ng-container  *ngSwitchCase="'credits'" >
+                        <a mat-icon-button [routerLink]="['/', 'payables', 'creditsap', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                    <ng-container  *ngSwitchCase="'projects'" >
+                        <a mat-icon-button [routerLink]="['/', 'sales', 'projects', id]" target="_blank"><i class="material-icons text-grey-1000 v-align-middle">launch</i></a>
+                    </ng-container>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="!details" [ngSwitch]="type" class="py-2 pl-1 pr-0 details-list text-grey-1000">
+        <div>
+            <span class="text-danger d-block">Invalid reference</span>
+        </div>
+    </div>
+
+    <div *ngIf="details" [ngSwitch]="type" class="py-2 pl-1 pr-0 details-list text-grey-1000">
+        <ng-container *ngSwitchCase="'customers'">
+            <div class="row">
+                <div class="col">
+                    <span class="label text-grey-700 d-block">Customer No.:</span>
+                    <span>{{ details._id }}</span>
+                </div>
+                <div class="col-auto text-right align-self-end customer-status-icon icon-column">
+                    <div class="status-icon-wrapper">
+                        <app-customer-status-icon [customer]="details" matTooltip="{{ details.status }}" class="text"></app-customer-status-icon>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Customer Name:</span>
+                <div class="row">
+                    <span class="col align-self-center">{{ details.custname }}</span>
+                    <div class="col-auto text-right customer-notes align-self-end icon-column" *ngIf="details.notes.length">
+                        <button  mat-icon-button   (click)="openNotes(details.notes, 'Customer notes')">
+                            <i class="material-icons text-grey-1000" matTooltip="Customer Notes">
+                                comment
+                              </i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Group/Sales Rep:</span>
+                <span>{{ details.idgrp }} / <ng-container *ngFor="let rep of details.salereps.reps">{{ rep.repcode }}</ng-container></span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Address:</span>
+                <span class="lh-18">{{ details.billing.address }} <br> {{ details.billing.city }}, {{ details.billing.state }}, {{ details.billing.zip }} <br> {{ details.billing.country }}</span>
+            </div>
+            <div *ngIf="details.billing.email.phone">
+                <span class="label text-grey-700 d-block">Phone:</span>
+                <span>{{ details.billing.phone }}</span>
+            </div>
+            <div *ngIf="details.billing.email.length">
+                <span class="label text-grey-700 d-block">Email:</span>
+                <a [href]="'mailto:'+details.billing.email" class="text-truncate d-block">{{ details.billing.email }}</a>
+            </div>
+            <div *ngIf="details.payment.terms.length">
+                <span class="label text-grey-700 d-block">Terms:</span>
+                <span>{{ details.payment.terms }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Outstanding Balance</span>
+                <div class="row justify-content-between mx-0 px-0">
+                    <div class="col align-self-center text-left pl-0">
+                        <span [ngClass]="{ 'badge bg-accent-A50 text-danger': details.stats.amtbaldue > 0 }">{{ details.stats.amtbaldue | currency:'USD' }}</span>
+                    </div>
+                    <div class="col align-self-center text-right pr-0" *ngIf="details.stats.amtbaldue > 0">
+                        <i class="material-icons text-danger">warning</i>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'leads'">
+            <div>
+                <span class="label text-grey-700 d-block">Company:</span>
+                <div class="row">
+                    <div class="col">
+                        <span class="col-auto px-0">{{ details.company }}</span>
+                        <div class="col-auto text-left" *ngIf="details.notes.length">
+                            <button  mat-icon-button  (click)="openNotes(details.notes, 'Lead notes')">
+                                <i class="material-icons text-grey-700">
+                                        comment
+                                </i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-auto text-right align-self-end lead-status-icon icon-column">
+                        <div class="status-icon-wrapper">
+                            <i class="material-icons text-success"  matTooltip="{{details.status}}" *ngIf="details.status == 'MATCHED'">check_circle</i>
+                            <i class="material-icons text-grey-700 "  matTooltip="{{details.status}}" *ngIf="details.status == 'NOMATCH'">cancel</i>
+                            <i class="material-icons text-danger"  matTooltip="{{details.status}}" *ngIf="details.status == 'MULTIPLE'">report</i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Full Name:</span>
+                <span>{{ details.firstname }} {{ details.lastname }}</span>
+            </div>
+             <div *ngIf="details.custno.length">
+                <span class="label text-grey-700 d-block">Customer No.:</span>
+                <span>{{ details.custno}}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Group/Sales Rep:</span>
+                <span>{{ details.idgrp }} / {{ details.salesrep }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Address:</span>
+                <span  class="lh-18">{{ details.address1 }} <br> {{ details.city }}, {{ details.state }}, {{ details.zip }} <br> {{ details.country }}</span>
+            </div>
+
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'items'">
+            <div>
+                <span class="label text-grey-700 d-block">ID:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Name:</span>
+                <span>{{ details.fullname }}</span>
+            </div>
+            <div class="row">
+                <div class="col">
+                  <span class="label text-grey-700 d-block">Price:</span>
+                  <span class="">{{ details.defaultprice }}</span>
+                </div>
+                <div class="col-auto text-right align-self-end icon-column">
+                    <button  mat-icon-button   (click)="openItemCostsModal(details)">
+                        <i class="icon-info text-primary-1000 align-middle cursor-pointer"
+                        matTooltip="Costs for {{ details._id }}"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                  <span class="label text-grey-700 d-block">Qty. Available:</span>
+                  <span class="d-flex justify-content-between">{{ details.qtyavailable }}</span>
+                </div>
+                <div class="col-auto text-right align-self-end icon-column">
+                    <button  mat-icon-button   (click)="openItemInventoryModal(details._id)">
+                        <i class="icon-info text-primary-1000 align-middle cursor-pointer"
+                        matTooltip="Inventory for {{ details._id }}"
+                      ></i>
+                    </button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                  <span class="label text-grey-700 d-block">Qty. Incoming:</span>
+                  <span class="d-flex justify-content-between">{{ details.qtyonpo }}</span>
+                </div>
+                <div class="col-auto text-right align-self-end icon-column">
+                    <button  mat-icon-button  (click)="openPoModal(details._id)">
+                        <i class="icon-info text-primary-1000 align-middle cursor-pointer"
+                        matTooltip="Purchase Orders for {{ details._id }}"
+                       ></i>
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="details.tags.length">
+                <span class="label text-grey-700 d-block">Tags:</span>
+                <span><ng-container *ngFor="let tag of details.tags let isLast=last">{{ tag }}{{isLast ? '' : ', '}}</ng-container></span>
+            </div>
+
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'orders'">
+            <div>
+
+                <div class="row">
+                    <div class="col">
+                        <span class="label text-grey-700 d-block">Order No.:</span>
+                        <span>{{ details._id }}</span>
+                    </div>
+                    <div class="col-auto text-right align-self-end icon-column" [ngClass]="computeStatusClass(details)">
+                        <div class="status-icon-wrapper">
+                            <i class="text" [matTooltip]="computeStatusText(details)"
+                                [ngClass]="computeStatusIcon(details)">
+                            </i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="details.ponumber.length">
+                <span class="label text-grey-700 d-block">PO No.:</span>
+                <span>{{ details.ponumber }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Order Date:</span>
+                <div class="text-truncate">{{details.ordtime *1000 | date: 'MM/dd/yyyy'}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Taken by:</span>
+                <div  class="text-truncate">{{details.tracking.user}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Customer Name:</span>
+                <div> {{details.custname}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Sales Rep:</span>
+                <div > {{details.salereps?.reps | joinArrayProperty: 'repcode'}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Terms:</span>
+                <span>{{ details.terms }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Order Total:</span>
+                <span>{{ details.ordertotal | currency:'USD' }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Backorder Total:</span>
+                <span>{{ details.backordtotal | currency:'USD' }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Exemption Stauts:</span>
+                <div>
+                    <div>
+                        <i *ngIf="!details.exemption.pass && details.taxamt == 0" class="text text-error icon-warning"  appToolTip [content]="exemption"></i>
+                        <ng-template #exemption>Exemption Details</ng-template>
+                       {{details.taxamt > 0 ? ' Sales Tax charged' : details.exemption.msg}}
+                      </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'invoices'">
+            <div>
+                <span class="label text-grey-700 d-block">Invoice No.:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Customer Name:</span>
+                <div> {{details.custname}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Sales Rep:</span>
+                <div > {{details.salereps?.reps | joinArrayProperty: 'repcode'}}</div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Terms:</span>
+                <span>{{ details.terms }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Invoice date:</span>
+                <span>{{ details.invdate  *1000 | date: 'MM/dd/yyyy'}}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Due date:</span>
+                <div class="row" *ngFor="let date of details.duedates">
+                    <span class="col-18">{{ date.duedate  *1000 | date: 'MM/dd/yyyy'}}</span>
+                </div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Total:</span>
+                <span>{{ details.invoicetotal | currency:'USD'}}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Blance due:</span>
+                <span>{{ details.amtbaldue | currency:'USD' }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Ship via:</span>
+                <span>{{ details.shipvia }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Tracking:</span>
+                <span>{{ details.shiptrack }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Shipment No.:</span>
+                <span>{{ details.shpno }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Order No.:</span>
+                <span>{{ details.ordno }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">PO No.:</span>
+                <span>{{ details.ponumber }}</span>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'receipts'">
+            <div>
+                <span class="label text-grey-700 d-block">Receipt No.:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Type:</span>
+                <span>{{ details.type }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Document:</span>
+                <span>{{ details.document }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Total Amount:</span>
+                <span>{{ details.amounttotal | currency:'USD'}}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Unaplied:</span>
+                <span>{{ details.unapplied | currency:'USD' }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Payment Method:</span>
+                <span>{{ details.method }}</span>
+            </div>
+
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'shipments'">
+            <div>
+                <span class="label text-grey-700 d-block">Shipment No.:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Ship Via:</span>
+                <span>{{ details.shipviadesc }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Tracking No.:</span>
+                <span>{{ details.shiptrack }}</span>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'credits'">
+            <div>
+                <span class="label text-grey-700 d-block">Credit No.:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Invoice No.:</span>
+                <span>{{ details.invno }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Po No.:</span>
+                <span>{{ details.ponumber }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Sales Rep:</span>
+                <span>{{details.salereps?.reps | joinArrayProperty: 'repcode'}}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Amount:</span>
+                <span>{{ details.credittotal }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Balance available:</span>
+                <span>{{ details.amtbalavail }}</span>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'projects'">
+            <div>
+                <span class="label text-grey-700 d-block">Project No.:</span>
+                <span>{{ details._id }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Name:</span>
+                <span>{{ details.name }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Type:</span>
+                <span>{{ details.description?.projecttype?.description }}</span>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Participants:</span>
+                <div *ngFor="let participant of details.participants" class="inline row">
+                    <div class="text-truncate col-18">{{participant.type}}</div>
+                    <div class="text-truncate col-18 text-right"><strong>{{participant.custno}}</strong></div>
+                  </div>
+            </div>
+            <div>
+                <span class="label text-grey-700 d-block">Usage:</span>
+                <span>{{ details.description?.usage }}</span>
+            </div>
+        </ng-container>
+
+        <ng-container *ngSwitchDefault>N/A</ng-container>
+    </div>
+</mat-card>

@@ -1,0 +1,156 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <ng-container *ngIf="pageReady">
+    <app-collection [collection]="collection" [searchControl]="searchComponent" (request)="updateTabs(filtersComp.getQuery(), collection.getSearch()); updatePageTitle()">
+      <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+        <div class="d-flex justify-content-between align-items-center">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer" (click)="onExport()">
+            <mat-icon>download</mat-icon>
+          </button>
+          <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      </div>
+      <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+          <mat-cell *matCellDef="let lead" class="justify-content-center">
+            <span class="status-icon">
+              <app-lead-status-icon [lead]="lead"></app-lead-status-icon>
+            </span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="contactname">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="firstname" arrowPosition="after" class="stack">Contact Name</span>
+            <span mat-sort-header="company" arrowPosition="after" class="stack">Company</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"><b>{{ lead.firstname }} {{ lead.lastname }}</b></div>
+              <div  class="text-truncate">{{ lead.company }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="idgrp" *ifAllowed="['OR','leads.properties.idgrp.read','leads.properties.salesrep.read']">
+          <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+            <span mat-sort-header="idgrp" arrowPosition="after" class="stack" *ifAllowed="['leads.properties.idgrp.read']">Group</span>
+            <span mat-sort-header="salesrep" arrowPosition="after" class="stack" *ifAllowed="['leads.properties.salesrep.read']">Sales Rep</span>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div class="text-truncate" *ifAllowed="['leads.properties.idgrp.read']">{{ lead.idgrp }}</div>
+              <div class="text-truncate" *ifAllowed="['leads.properties.salesrep.read']">{{ lead.salesrep }}</div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="address">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="city">
+            <div>
+              City / State / Zip
+            </div>
+          </mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div class="info-block">
+                <div class="left">
+                  <div class="text-truncate">{{ lead.city }}, {{ lead.state }} </div>
+                  <div class="text-truncate">{{ lead.zip }}</div>
+                </div>
+                <div class="right">
+                  <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="address"></i>
+                </div>
+              </div>
+              <ng-template #address>
+                <div class="address-tooltip p-2">
+                  <div class="row">
+                    <div class="col-2" *ngIf="lead.country === 'USA'">
+                      <mat-icon *ngIf="lead.addrValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                      <mat-icon *ngIf="lead.addrValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                      <mat-icon *ngIf="lead.addrValid === 'invalid'" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+                    </div>
+                    <div class="col">
+                      <p>{{ lead.address1 }}</p>
+                      <p>{{ lead.address2 }}</p>
+                      <p>{{ lead.city }}, {{ lead.state }}, {{ lead.zip }}</p>
+                      <p>{{ lead.country | map:getCountryName.bind(this) }}</p>
+                      <p *ngIf="lead.addrRdi" class="mt-10"><span class="text-capitalize">{{lead.addrRdi | lowercase}} </span>address</p>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="lastseen">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="showcode">Last Seen</mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div>{{ lead.showcode }}</div>
+              <div *ngIf="lead.events.length > 0"> on {{ lead.events.slice(-1).pop().audttime !== 0 ? (lead.events.slice(-1).pop().audttime * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="datestart">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="datestart">Created On</mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <span>{{ lead.datestart !== 0 ? (lead.datestart * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</span>
+          </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="audttime">
+          <mat-header-cell *matHeaderCellDef mat-sort-header="audttime">Last Maintained</mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div class="text-truncate"> {{ lead.audtuser }} </div>
+              <div class="text-truncate"> on {{ lead.audttime !== 0 ? (lead.audttime * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }} </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="_actions">
+          <mat-header-cell *matHeaderCellDef></mat-header-cell>
+          <mat-cell *matCellDef="let lead">
+            <div class="mat-cell-contents">
+              <div class="row-actions-container">
+                <div class="row-actions">
+                  <ng-container  *ifAllowed="['leads.methods.update']">
+                    <button *ngIf="lead.status === 'NOMATCH' || lead.status === 'MULTIPLE'" mat-icon-button
+                    (click)="$event.stopPropagation();openMatchLeadForm(lead)"
+                    class="action text-primary cursor-pointer"
+                    matTooltip="Match Lead">
+                      <i class="material-icons">
+                        person_add
+                      </i>
+                    </button>
+                    <button *ngIf="lead.status === 'MATCHED'" mat-icon-button (click)="$event.stopPropagation();openMatchLeadForm(lead)"
+                            class="action text-primary cursor-pointer"
+                            matTooltip="Rematch Lead">
+                      <i class="material-icons">
+                        person_search
+                      </i>
+                    </button>
+                    <button *ngIf="lead.status === 'MATCHED'" mat-icon-button (click)="$event.stopPropagation();unmatchLead(lead)"
+                            class="action text-primary cursor-pointer"
+                            matTooltip="Unmatch Lead">
+                      <i class="material-icons">
+                        person_off
+                      </i>
+                    </button>
+                </ng-container>
+                </div>
+              </div>
+            </div>
+          </mat-cell>
+        </ng-container>
+        <mat-header-row *matHeaderRowDef="tableColumns"></mat-header-row>
+        <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)" appScrollTo></mat-row>
+      </app-collection-results>
+      <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+  </ng-container>
+</div>

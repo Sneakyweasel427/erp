@@ -1,0 +1,44 @@
+<form [formGroup]="formGroup">
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="firstname" placeholder="First Name">
+                <app-form-control-error [control]="formGroup.get('firstname')" controlFriendlyName="First name" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="lastname" placeholder="Last Name">
+                <app-form-control-error [control]="formGroup.get('lastname')" controlFriendlyName="Last name" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-18">
+            <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onPhoneCountryChange($event, formGroup.get('phone'))"></app-phone-input>
+        </div>
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput required formControlName="email" placeholder="Email">
+                <app-form-control-error [control]="formGroup.get('email')" controlFriendlyName="Email" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-18">
+            <app-phone-input formControlName="fax" label="Fax" class="w-100" (countryChange)="onFaxCountryChange($event,  formGroup.get('fax'))"></app-phone-input>
+        </div>
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input matInput formControlName="company" placeholder="Company">
+                <app-form-control-error [control]="formGroup.get('company')" controlFriendlyName="Company" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+    </div>
+    <div class="row mt-5">
+        <div class="col">
+            <app-form-address [formGroup]="formGroup.get('address')" [countries]="countries" [required]="false" class="w-100"></app-form-address>
+        </div>
+    </div>
+</form>

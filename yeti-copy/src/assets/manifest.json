@@ -1,0 +1,16 @@
+{
+    "name": "StepUp CRM",
+    "short_name": "StepUp CRM",
+    "description": "Custom CRM by StepUp",
+    "icons": [
+      {
+        "src": "img/touch/chrome-touch-icon-192x192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      }
+    ],
+    "start_url": "/",
+    "display": "standalone",
+    "theme_color": "#ff4081",
+    "background_color": "#ff4081"
+  }

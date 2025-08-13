@@ -1,0 +1,75 @@
+<div class="dialog-content-wrapper">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div><h2 class="fs-16 lh-18 text-black font-400 mb-0">Statement details for {{this.modalData._id}}</h2></div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();"><mat-icon>clear</mat-icon></button>
+  </div>
+  <mat-dialog-content class="p-0">
+  <mat-spinner class="mt-3 mb-3" *ngIf="!pageReady" [color]="['accent']"></mat-spinner>
+    <table *ngIf="report && pageReady" mat-table class="small-screen-table {{report.lines.length ===1?'no-border':''}}" [dataSource]="report.lines">
+      <ng-container matColumnDef="docno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Doc. Number</th>
+        <td mat-cell *matCellDef="let item">
+              <span class="text-accent-A600">
+             <a [routerLink]="['/receivables/receipts',item.document]" target="_blank">{{item.document}}</a>
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Doc. Date</th>
+        <td mat-cell *matCellDef="let item">
+          <span>{{ item.date !== 0 ? (item.date * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="po">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Ref. / PO #</th>
+        <td mat-cell *matCellDef="let item">
+          <span *ngIf="item.ponumber" class="text-accent-A600">
+             <a [routerLink]="['/sales/orders',item.reference]" target="_blank">{{item.reference}}</a>
+          </span>
+          <span *ngIf="!item.ponumber">N/A</span>
+          <br/>
+          <span *ngIf="item.ordno" class="text-accent-A600">
+             <a [routerLink]="['/sales/orders',item.ponumber]" target="_blank">{{item.ponumber}}</a>
+          </span>
+          <span *ngIf="!item.ordno">N/A</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="duedate">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Due Date</th>
+        <td mat-cell *matCellDef="let item">
+          <span>{{ item.duedate !== 0 ? (item.duedate * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Total Amount</th>
+        <td mat-cell *matCellDef="let item">
+          <span>{{ item.total | currency }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="amountdue">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Amount Due</th>
+        <td mat-cell *matCellDef="let item">
+          <span>{{ item.amount | currency }}</span>
+        </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td colspan="5" class="mat-cell">No information available</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['docno','date','po','duedate','total','amountdue']"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['docno','date','po','duedate','total','amountdue'];"></tr>
+    </table>
+    <div *ngIf="report" class="row pt-2 pb-2 pr-3 {{report.lines.length >1?'':'row-border-top'}}">
+      <div class="col-26"></div>
+      <div class="col-10">
+        <div class="row">
+          <div class="font-500">TOTAL</div>
+          <div class="pl-4">
+            <div>{{ report.amtbaldue | currency }} </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-4" *ngIf="!report && pageReady">No information available.</div>
+  </mat-dialog-content>
+</div>
+

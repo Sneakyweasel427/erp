@@ -1,0 +1,246 @@
+<form [formGroup]="formGroup">
+<div class="px-3 pt-3 pb-4 bg-primary-100">
+  <div class="row">
+    <div class="col-8">
+      <mat-form-field class="w-100">
+        <mat-label>Apply To</mat-label>
+        <mat-select #applyToSelect required (selectionChange)="onApplyToChange(applyToSelect.value)">
+          <ng-container *ngIf="type === 'PAYMENT'">
+            <mat-option *ngFor="let applyTo of applyToForPayment" [value]="applyTo">{{ applyTo }}</mat-option>
+          </ng-container>
+          <ng-container *ngIf="type === 'REFUND'">
+            <mat-option *ngFor="let applyTo of applyToForRefund" [value]="applyTo">{{ applyTo }}</mat-option>
+          </ng-container>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+<!--    <div class="col-28">-->
+<!--      <form *ngIf="type === 'item' || type === 'misc'" [formGroup]="searchForm" class="row" novalidate (submit)="onSearchSubmit($event)">-->
+        <div class="col-20">
+          <ng-container *ngIf="applyToSelect.value !== 'Misc'">
+            <form class="w-100" [formGroup]="searchForm">
+              <mat-form-field class="w-100" [ngClass]="{'mat-form-field-invalid-2': searchForm.get('documentno').invalid}">
+                <input #searchInput matInput [placeholder]="applyToSelect.value === 'Bills' ? 'Bill No.' : (applyToSelect.value === 'Credit' || applyToSelect.value === 'Apply Credit') ? 'Credit No.' : (applyToSelect.value === 'Payment' || applyToSelect.value === 'Apply Cash') ? 'Payment No.' : 'Document No.'" formControlName="documentno"
+                       (keyup.enter)="searchForDocuments(searchResultsTemplate, searchInput.value)">
+<!--                <mat-icon *ngIf="!searching" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); applyToSelect.value ? searchForDocuments(searchResultsTemplate, searchInput.value) : $event.preventDefault()">search</mat-icon>-->
+<!--                <mat-spinner *ngIf="searching" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>-->
+                <app-form-control-error [control]="searchForm.get('documentno')" controlFriendlyName="Document No." matSuffix></app-form-control-error>
+              </mat-form-field>
+            </form>
+          </ng-container>
+
+<!--          <mat-form-field class="w-100">-->
+<!--            <mat-label>Search</mat-label>-->
+<!--            <input matInput formControlName="keyword" id="searchInput">-->
+<!--          </mat-form-field>-->
+        </div>
+        <div class="col-8 align-self-end">
+          <ng-container *ngIf="applyToSelect.value !== 'Misc'">
+            <div class="w-100">
+              <mat-spinner *ngIf="searching" color="accent" class="centered" diameter="25"></mat-spinner>
+              <button *ngIf="!searching" mat-flat-button color="accent"  (click)="searchForDocuments(searchResultsTemplate, searchInput.value)" [disabled]="searching" class="w-100 bg-disable-accent">Search</button>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="applyToSelect.value === 'Misc'">
+            <div class="w-100">
+              <button mat-flat-button color="accent" class="w-100 align-middle alt-btn mat-elevation-z" (click)="onAddMisc(); $event.preventDefault()">
+                <span class="plus">Add Expense</span>
+              </button>
+            </div>
+          </ng-container>
+        </div>
+<!--      </form>-->
+<!--    </div>-->
+  </div>
+</div>
+
+
+
+
+</form>
+
+<!--<form [formGroup]="formGroup">-->
+<!--  <div class="row m-0">-->
+<!--    <mat-form-field class="w-100">-->
+<!--      <mat-label>Apply To</mat-label>-->
+<!--      <mat-select #applyToSelect required (selectionChange)="onApplyToChange(applyToSelect.value)">-->
+<!--        <ng-container *ngIf="type === 'PAYMENT'">-->
+<!--          <mat-option *ngFor="let applyTo of applyToForPayment" [value]="applyTo">{{ applyTo }}</mat-option>-->
+<!--        </ng-container>-->
+<!--        <ng-container *ngIf="type === 'REFUND'">-->
+<!--          <mat-option *ngFor="let applyTo of applyToForRefund" [value]="applyTo">{{ applyTo }}</mat-option>-->
+<!--        </ng-container>-->
+<!--      </mat-select>-->
+<!--    </mat-form-field>-->
+<!--  </div>-->
+<!--</form>-->
+<!--<form >-->
+<!--  <div class="row">-->
+<!--    <ng-container *ngIf="applyToSelect.value !== 'Misc'">-->
+<!--      <form class="col w-100" [formGroup]="searchForm">-->
+<!--        <mat-form-field class="w-100" [ngClass]="{'mat-form-field-invalid-2': searchForm.get('documentno').invalid}">-->
+<!--          <input #searchInput matInput [placeholder]="applyToSelect.value === 'Bills' ? 'Bill No.' : (applyToSelect.value === 'Credit' || applyToSelect.value === 'Apply Credit') ? 'Credit No.' : (applyToSelect.value === 'Payment' || applyToSelect.value === 'Apply Cash') ? 'Payment No.' : 'Document No.'" formControlName="documentno"-->
+<!--                 (keyup.enter)="searchForDocuments(searchResultsTemplate, searchInput.value)">-->
+<!--          <mat-icon *ngIf="!searching" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); applyToSelect.value ? searchForDocuments(searchResultsTemplate, searchInput.value) : $event.preventDefault()">search</mat-icon>-->
+<!--          <mat-spinner *ngIf="searching" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>-->
+<!--          <app-form-control-error [control]="searchForm.get('documentno')" controlFriendlyName="Document No." matSuffix></app-form-control-error>-->
+<!--        </mat-form-field>-->
+<!--      </form>-->
+<!--    </ng-container>-->
+<!--    <ng-container *ngIf="applyToSelect.value === 'Misc'">-->
+<!--      <div class="my-3 col-auto">-->
+<!--        <button mat-flat-button color="accent" class="w-100 align-middle alt-btn mat-elevation-z" (click)="onAddMisc(); $event.preventDefault()">-->
+<!--          <span class="plus">Add Expense</span>-->
+<!--        </button>-->
+<!--      </div>-->
+<!--    </ng-container>-->
+<!--  </div>-->
+<!--</form>-->
+
+<ng-template #searchResultsTemplate>
+  <mat-spinner *ngIf="!searchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0 d-flex flex-column justify-content-between" style="height: 100%;" *ngIf="searchResults">
+
+    <table *ngIf="applyToSelect.value === 'Bills'" mat-table class="small-table-row details-panel-table" [dataSource]="searchResults">
+      <ng-container matColumnDef="check">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+          <mat-checkbox (change)="$event ? toggleAll() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let bill; let index">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(bill) : null"
+                        [checked]="selection.isSelected(bill)"
+                        matTooltip="Select Bill">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="bill">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Bill #</th>
+        <td mat-cell *matCellDef="let bill"> {{ bill._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="billno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Bill No.</th>
+        <td mat-cell *matCellDef="let bill"> {{ bill.billno }} </td>
+      </ng-container>
+      <ng-container matColumnDef="vendno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">
+          <span>Vend. No</span><br/>
+          <span>Vendor</span>
+        </th>
+        <td mat-cell *matCellDef="let bill"><span>{{ bill.vendno }}</span><br/><span>{{bill.vendname}}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="billnet">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Bill Net</th>
+        <td mat-cell *matCellDef="let bill"> {{ bill.billnet }} </td>
+      </ng-container>
+      <ng-container matColumnDef="billdate">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Bill Date</th>
+        <td mat-cell *matCellDef="let bill"> {{ bill.billdate !== 0 ? (bill.billdate * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <ng-conatiner>
+        <tr mat-header-row *matHeaderRowDef="['check', 'bill', 'billno', 'vendno', 'billnet', 'billdate']"></tr>
+        <tr mat-row
+            (click)="selection.toggle(row)"
+            *matRowDef="let row; columns: ['check', 'bill', 'billno', 'vendno', 'billnet', 'billdate']"></tr>
+      </ng-conatiner>
+    </table>
+
+    <table *ngIf="applyToSelect.value === 'Credit' || applyToSelect.value === 'Apply Credit'" mat-table class="small-table-row details-panel-table" [dataSource]="searchResults">
+      <ng-container matColumnDef="check">
+        <th mat-header-cell *matHeaderCellDef class="table-header">
+          <mat-checkbox (change)="$event ? toggleAll() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let credit">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(credit) : null"
+                        [checked]="selection.isSelected(credit)"
+                        matTooltip="Select Credit">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="credit">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Credit #</th>
+        <td mat-cell *matCellDef="let credit" class="pl-4">{{credit._id}}</td>
+      </ng-container>
+      <ng-container matColumnDef="ponumber">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> PO #</th>
+        <td mat-cell *matCellDef="let credit" class="pl-4">{{credit.ponumber}}</td>
+      </ng-container>
+      <ng-container matColumnDef="creditdate">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Credit Date</th>
+        <td mat-cell *matCellDef="let credit"> {{ credit.createdon !== 0 ? (credit.createdon * 1000  | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }} </td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Amount</th>
+        <td mat-cell *matCellDef="let credit"> {{credit.amtbalavail | currency }}</td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <ng-conatiner>
+        <tr mat-header-row *matHeaderRowDef="['check', 'credit', 'ponumber', 'creditdate', 'amount']"></tr>
+        <tr mat-row
+            (click)="selection.toggle(row)"
+            *matRowDef="let row; columns: ['check', 'credit', 'ponumber', 'creditdate', 'amount']"></tr>
+      </ng-conatiner>
+    </table>
+
+    <table *ngIf="applyToSelect.value === 'Payment' || applyToSelect.value === 'Apply Cash'" mat-table class="small-table-row details-panel-table" [dataSource]="searchResults">
+      <ng-container matColumnDef="check">
+        <th mat-header-cell *matHeaderCellDef class="table-header">
+          <mat-checkbox (change)="$event ? toggleAll() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let payment">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(payment) : null"
+                        [checked]="selection.isSelected(payment)"
+                        matTooltip="Select Payment">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="payment">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal pl-4"> Payment #</th>
+        <td mat-cell *matCellDef="let payment" class="pl-4">{{payment._id}}</td>
+      </ng-container>
+      <ng-container matColumnDef="paymentdate">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Payment Date</th>
+        <td mat-cell *matCellDef="let payment"> {{ payment.createdon !== 0 ? (payment.createdon * 1000  | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A'  }} </td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Amount</th>
+        <td mat-cell *matCellDef="let payment"> {{payment.amount | currency }}</td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <ng-conatiner>
+        <tr mat-header-row *matHeaderRowDef="['check', 'payment', 'paymentdate', 'amount']"></tr>
+        <tr mat-row
+            (click)="selection.toggle(row)"
+            *matRowDef="let row; columns: ['check', 'payment', 'paymentdate', 'amount']"></tr>
+      </ng-conatiner>
+    </table>
+
+    <ng-container>
+      <div class="container">
+        <div class="row">
+          <button mat-flat-button (click)="cancel()" class="bg-primary-100 col" style="border-radius: 0;" >Cancel</button>
+          <button mat-flat-button [disabled]="!selection.hasValue()" color="accent" class="col" style="border-radius: 0;" (click)="onConfirmSelection()">Select {{applyToSelect.value === 'Bills' ? 'Bill(s)' : (applyToSelect.value === 'Credit' || applyToSelect.value === 'Apply Credit') ? 'Credit(s)' : applyToSelect.value === 'Payment' ? 'Payment(s)' : 'Documents'}}</button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ng-template>

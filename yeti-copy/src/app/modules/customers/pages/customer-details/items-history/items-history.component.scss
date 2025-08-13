@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.mat-column-image {
+    max-width: 175px;
+}
+.mat-column-item {
+    max-width: 100px;
+}
+.mat-column-invoices,
+.mat-column-credits {
+    max-width: 130px;
+}
+.mat-column-year { 
+    max-width: 100px;
+}
+.mat-column-month {
+    max-width: 100px;
+}
+.mat-column-qty {
+    max-width: 100px;
+}
+.mat-column-value {
+    max-width: 120px;
+}
+.info-block {
+    display: flex;
+    align-items: center;
+  
+    .icon-info {
+      margin-right: 10px;
+      font-size: 18px;
+  
+      &:hover {
+        color: mat.get-color-from-palette($grey-palette, A100) !important;
+      }
+    }
+  
+    .left {
+      flex-grow: 1;
+      max-width: 40px;
+    }
+  
+    .right {
+      flex-grow: 7;
+    }
+  }

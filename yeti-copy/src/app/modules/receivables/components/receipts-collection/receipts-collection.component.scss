@@ -1,0 +1,27 @@
+@import "src/assets/style/material/variables";
+
+.mat-column-method {
+  max-width: 55px;
+  .status-icon {
+    line-height: 1;
+  }
+}
+.mat-column-date,
+.mat-column-rcptno  {
+  max-width: 120px;
+}
+.mat-column-salereps {
+  max-width: 150px;
+}
+.mat-column-terms {
+  max-width: 100px;
+}
+.mat-column-customer {
+  max-width: 200px;
+}
+.mat-column-amount {
+  max-width: 120px;
+}
+.filters-wrapper {
+  border-top: 1px solid #DADADA;
+}

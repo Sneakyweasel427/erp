@@ -1,0 +1,63 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+    <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="pageReady">
+      <div class="dasboard-tabs-wrapper mb-30">
+        <div class="row p-0 pb-4 pt-2 m-0 justify-content-start">
+          <div class="col px-0 status-border" *ngFor="let tab of stats">
+            <a mat-button [color]="tab.color" class="w-100 h-100" [routerLink]="['/', 'leads', 'list']" [queryParams]="{ f__tab: tab.name }" tabindex="1">
+              <span class="fs-16 lh-24">{{tab.label | titlecase}}</span>
+              <span class="text-black fs-20 d-block negative-top">{{ tab.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row m-0 p-0 dashboard-cards">
+        <div class="col-17 col-sm-36 col-md-36 col-lg-36 col-xl-17 pr-xl-4 pl-0 card">
+          <app-advanced-search module="leads" [route]="['/', 'leads', 'list']" [filters]="filters" placeholder="Search Leads..." (save)="refSearches.saveSearch($event)"></app-advanced-search>
+          <app-saved-searches #refSearches module="leads" [route]="['/', 'leads', 'list']"></app-saved-searches>
+        </div>
+        <div *ngIf="dashboards.length" class="col-18 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 pl-xl-4 card">
+
+          <div *ngFor="let dashboard of dashboards; let dashboardIndex = index" class="pt-3 px-0 w-100">
+            <span class="text-black d-block search-label pb-10 fs-16 lh-24 row-border-bottom border-primary-600">{{ dashboard.title + ':'}}</span>
+            <mat-table class="app-collection-results"
+                       [ngClass]="{ 'no-border': leadsCollections[dashboardIndex].getResults()?.length === 1 }"
+                       [dataSource]="leadsCollections[dashboardIndex].getResults()">
+              <ng-container matColumnDef="created">
+                <mat-cell mat-cell *matCellDef="let list">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ list.listdate !== 0 ? (list.listdate * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A'}}</div>
+                  </div>
+                  <span *ngIf="!list.listdate">N/A</span>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="name">
+                <mat-cell mat-cell *matCellDef="let list">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{list.name}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="leadcount">
+                <mat-cell mat-cell *matCellDef="let list">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{list.leadcount ? list.leadcount : '0'}}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-12"> No matching records were found</td>
+              </tr>
+              <mat-row *matRowDef="let list; columns: tableColumns;" (click)="goToLeadList($event, list)"></mat-row>
+            </mat-table>
+            <div *ngIf="leadsCollections[dashboardIndex].getTotal() > 10" class="load-more-button mt-2 mb-2 text-center"
+                 [routerLink]="['/', 'leads', 'list']" [queryParams]="{ f__tab: 'nomatch' }">
+              <span class="text-primary">show all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,196 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.wrap {
+    flex-wrap: nowrap;
+    min-height: 100%;
+    .intro {
+        width: 48%;
+        padding: 140px 40px 70px 40px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: #f8b9cd;
+        color: $white;
+   
+        h2 {
+            font-size: 32px;
+            line-height: 40px;
+            margin: 0 0 20px 0;
+            font-weight: 500;
+        }
+        p {
+            font-size: 18px;
+            line-height: 24px;
+            margin: 0;
+        }
+        .logo {
+            width: 90px;
+            height: 90px;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            z-index: 2;
+        }
+        .contact-cta-wrapper {
+            position: absolute;
+            left: 40px;
+            bottom: 40px;
+            right: 40px;
+            column-count: $white;
+        }
+    }
+    .form-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 60%;
+        padding: 130px 50px 40px 50px;
+
+        .contact-cta-wrapper {
+            position: absolute;
+            left: 40px;
+            top: 40px;
+            right: 40px;
+            font-size: 16px;
+            line-height: 40px;
+            font-weight: 400;
+        }
+        .copy-wrapper {
+            font-size: 16px;
+            line-height: 40px;
+            font-weight: 400;
+            display: none;
+        }
+
+        form {
+            max-width: 460px;
+            h2 {
+                font-size: 28px;
+                line-height: 40px;
+                font-weight: 500;
+                margin: 0 0 10px 0;
+            }
+            .form-cta {
+                font-size: 16px;
+                font-weight: 400;
+                margin-bottom: 80px;
+            }
+
+            mat-form-field {
+                margin: 0 0 30px 0;
+                border-radius: 6px;
+            }
+
+            .mat-form-field-underline {
+                display: none !important;
+                &:before {
+                    height: 0 !important;
+                }
+            }
+
+            .btn-wrapper {
+                margin: 60px 0 0 0;
+                button {
+                    padding: 0 44px;
+                    height: 46px;
+                    line-height: 46px;
+                }
+            }
+            .password-strength-wrapper {
+                min-height: 24px;
+            }
+        }
+        .invalid-key {
+            font-size: 28px;
+            line-height: 40px;
+            font-weight: 400;
+            color: #821C3D;
+            text-align: center;
+            max-width: 537px;
+            margin: 0 auto;
+
+            p {
+                margin: 70px 0 0 0;
+            }
+        }
+    }
+
+    @media (max-width: 960px) {
+        .intro {
+            display: none;
+        }
+        .form-wrapper {
+            width: 100%;
+            flex-direction: column;
+            padding: 40px 50px 40px 50px;
+
+            .contact-cta-wrapper {
+                display: none;
+            }
+            form {
+                padding-bottom: 30px;
+                .form-cta {
+                    margin-bottom: 30px;
+                }
+                .btn-wrapper {
+                    margin: 20px 0 0 0;
+                }
+            }
+            .copy-wrapper {
+                display: flex;
+                width: 100%;
+            }
+            .invalid-key {
+                flex: 1;
+            }
+        }
+
+    }
+}
+:host ::ng-deep  .mat-form-field-appearance-fill .mat-form-field-underline  {
+    display: none !important;
+}
+:host ::ng-deep .mat-form-field-appearance-fill .mat-form-field-flex {
+    border-radius: 6px !important;
+    padding: 5px 10px 0 10px;
+}
+:host ::ng-deep mat-form-field {
+    &.bg-grey {
+        .mat-form-field-flex {
+            background: #EBEBEB;
+        }
+    }
+    &.bg-white {
+        .mat-form-field-flex {
+            background: #fff;
+        }
+    }
+}
+
+:host ::ng-deep  mat-password-strength-info {
+    mat-card {
+        background: none;
+        border: none;
+        color: $white;
+        justify-content: flex-start;
+        padding: 0;
+
+        mat-card-content {
+            padding: 0;
+            color: $white;
+            font-size: 18px;
+            line-height: 24px;
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-weight: 500;
+        }
+        .mat-icon {
+            &.mat-primary {
+                color: mat.get-color-from-palette($Yeti-accent, 950) ;
+            }
+            &.mat-warn {
+                color: $white;
+            }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+@import "src/assets/style/material/variables";
+
+.mat-card-header {
+  padding: 18px;
+
+  .edit {
+    font-size: 18px;
+    margin-right: 5px;
+  }
+}
+
+.mat-card-title {
+  margin-bottom: 0px !important;
+  font-size: 18px;
+  font-weight: 400;
+}
+.items-list {
+  p {
+    margin-bottom: 10px;
+  }
+  i {
+    vertical-align: middle;
+  }
+  .lead-status {
+    line-height: 24px;
+  }
+}
+
+
+

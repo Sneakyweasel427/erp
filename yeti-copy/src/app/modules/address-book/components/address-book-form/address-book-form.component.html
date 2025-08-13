@@ -1,0 +1,385 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0 d-flex align-items-center">
+        {{data.title}}
+      </h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel()" [disabled]="data.addressBooksSaveInProgress">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{errorMessage}}
+  </div>
+  <mat-dialog-content>
+    <div *ngIf="!data.loading" class="container pb-4 pr-4 pl-4 pt-0">
+      <form [formGroup]="form">
+        <div class="pb-2">
+          <h4>Contact Info</h4>
+        </div>
+        <mat-form-field class="w-100">
+          <mat-label>Type</mat-label>
+          <mat-select formControlName="ctype" (selectionChange)="contactTypeChanged($event.value)" required>
+            <mat-option *ngFor="let type of contactTypes" [value]="type.value">{{type.label}}</mat-option>
+          </mat-select>
+          <app-form-control-error [control]="form.get('ctype')" controlFriendlyName="Contact Type" matSuffix></app-form-control-error>
+        </mat-form-field>
+        <div *ngIf="form.get('ctype').value">
+          <div class="row"  *ngIf="form.get('ctype').value === 'CONTACT'">
+            <div class="col">
+              <mat-form-field class="w-100">
+                <input matInput formControlName="firstname" placeholder="First Name" required>
+                <app-form-control-error [control]="form.get('firstname')" controlFriendlyName="First Name" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col">
+              <mat-form-field class="w-100">
+                <input matInput formControlName="lastname" placeholder="Last Name">
+                <app-form-control-error [control]="form.get('lastname')" controlFriendlyName="Last Name" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row" *ngIf="form.get('ctype').value === 'GENERIC'">
+            <div class="col">
+              <mat-form-field class="w-100">
+                <input matInput formControlName="description" placeholder="Description" required>
+                <app-form-control-error [control]="form.get('description')" controlFriendlyName="Contact description" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row" *ngIf="form.get('ctype').value === 'LOCATION'">
+            <div class="col">
+              <mat-form-field class="w-100">
+                <input matInput formControlName="company" placeholder="Location name" required>
+                <app-form-control-error [control]="form.get('company')" controlFriendlyName="Location name" matSuffix></app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+          <div  class="row">
+            <div class="col"  *ngIf="form.get('ctype').value === 'CONTACT'">
+              <mat-form-field class="w-100">
+                <input matInput formControlName="title" placeholder="Title">
+              </mat-form-field>
+            </div>
+            <div class="col">
+              <mat-form-field class="w-100">
+                <mat-label>Tag</mat-label>
+                <mat-select formControlName="type">
+                  <mat-option *ngFor="let type of addressTypes" [value]="type.value">{{type.label}}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <mat-form-field class="w-100">
+                <textarea matInput
+                          formControlName="notes"
+                          placeholder="Notes"> </textarea>
+              </mat-form-field>
+            </div>
+          </div>
+          <div formArrayName="phone">
+            <div class="pt-4 pb-2" *ngIf="getPhones().controls.length">
+              <h4>Phone</h4>
+            </div>
+            <div *ngFor="let phone of getPhones().controls; let phoneFormGroupIndex=index" class="row" [formGroupName]="phoneFormGroupIndex">
+              <div class=col-1>
+                <span (click)="removePhoneAt(phoneFormGroupIndex)" class="remove-item-button">
+                  <mat-icon class="cursor-pointer">remove_circle</mat-icon>
+                </span>
+              </div>
+
+              <div class="col">
+                <mat-form-field class="w-100">
+                  <mat-label>Label</mat-label>
+                  <mat-select formControlName="label">
+                    <mat-option *ngFor="let type of phoneTypes" [value]="type.value">{{type.label}}</mat-option>
+                  </mat-select>
+                  <app-form-control-error [control]="phone.get('label')" controlFriendlyName="Label" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col">
+                <app-phone-input formControlName="value" label="Phone" class="w-100" (countryChange)="onCountryChange($event, phone.get('value'))"></app-phone-input>
+              </div>
+            </div>
+          </div>
+          <div class="row pt-4">
+            <div class="col">
+              <a href
+                (click)="addNewPhone($event)"
+                class="add-item-link">
+                <mat-icon class="cursor-pointer">
+                  add_circle
+                </mat-icon>
+                Add Phone / Fax
+              </a>
+            </div>
+          </div>
+          <div formArrayName="email">
+            <div class="pt-4 pb-2" *ngIf="getEmails().controls.length">
+              <h4>Email</h4>
+            </div>
+            <div class="row"
+                *ngFor="let email of getEmails().controls; let emailFormGroupIndex=index"
+                [formGroupName]="emailFormGroupIndex">
+              <div class=col-1>
+                <span (click)="removeEmailAt(emailFormGroupIndex)"
+                      class="remove-item-button">
+                  <mat-icon class="cursor-pointer">
+                    remove_circle
+                  </mat-icon>
+                </span>
+              </div>
+
+              <div class="col">
+                <mat-form-field class="w-100">
+                  <mat-label>Label</mat-label>
+                  <mat-select formControlName="label">
+                    <mat-option *ngFor="let type of emailTypes"
+                                [value]="type.value">{{type.label}}</mat-option>
+                  </mat-select>
+
+                  <app-form-control-error [control]="email.get('label')"
+                                          controlFriendlyName="Label"
+                                          matSuffix>
+                  </app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col">
+                <mat-form-field class="w-100">
+                  <input matInput
+                        formControlName="value"
+                        placeholder="Email">
+
+                  <app-form-control-error [control]="email.get('value')"
+                                          controlFriendlyName="Email"
+                                          matSuffix>
+                  </app-form-control-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+          <div class="row  pt-4">
+            <div class="col">
+              <a href
+                (click)="addNewEmail($event)"
+                class="add-item-link">
+                <mat-icon class="cursor-pointer">
+                  add_circle
+                </mat-icon>
+                Add Email
+              </a>
+            </div>
+          </div>
+          <div class="row pt-4">
+            <div class="col-18">
+              <div class="row">
+                <div class="col-27">
+                  <p class="mb-0">Use as default shipping location</p>
+                </div>
+                <div class="col text-right">
+                  <mat-slide-toggle formControlName="default"></mat-slide-toggle>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div formArrayName="address">
+            <div class="pt-4 pb-2" *ngIf="getAddresses().controls.length">
+              <h4>Address</h4>
+            </div>
+            <div class="address-item"
+                *ngFor="let address of getAddresses().controls; let addressFormGroupIndex=index"
+                [formGroupName]="addressFormGroupIndex">
+
+              <div class="row">
+                <div class=col-1>
+                  <span (click)="removeAddressAt(addressFormGroupIndex)"
+                        class="remove-item-button">
+                    <mat-icon class="cursor-pointer">
+                      remove_circle
+                    </mat-icon>
+                  </span>
+                </div>
+
+                <div class="col">
+                  <div class="row">
+                    <div class="col-18">
+                      <mat-form-field class="w-100">
+                        <mat-label>Label</mat-label>
+                        <mat-select formControlName="label">
+                          <mat-option *ngFor="let type of addressContactTypes"
+                                      [value]="type.value">{{type.label}}</mat-option>
+                        </mat-select>
+
+                        <app-form-control-error [control]="address.get('label')"
+                                                controlFriendlyName="Label"
+                                                matSuffix>
+                        </app-form-control-error>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col">
+                      <app-form-address [formGroup]="address.get('value')" [countries]="countries"></app-form-address>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row pt-4">
+            <div class="col">
+              <a href
+                (click)="addNewAddress($event)"
+                class="add-item-link">
+                <mat-icon class="cursor-pointer">
+                  add_circle
+                </mat-icon>
+                Add Address
+              </a>
+            </div>
+          </div>
+          <div formArrayName="web">
+            <div class="pt-4 pb-2" *ngIf="getWebAddresses().controls.length">
+              <h4>Web</h4>
+            </div>
+            <div class="row"
+                *ngFor="let webAddress of getWebAddresses().controls; let webAddressFormGroupIndex=index"
+                [formGroupName]="webAddressFormGroupIndex">
+              <div class=col-1>
+                <span (click)="removeWebAddressAt(webAddressFormGroupIndex)"
+                      class="remove-item-button">
+                  <mat-icon class="cursor-pointer">
+                    remove_circle
+                  </mat-icon>
+                </span>
+              </div>
+
+              <div class="col">
+                <mat-form-field class="w-100">
+                  <mat-label>Label</mat-label>
+                  <mat-select formControlName="label">
+                    <mat-option *ngFor="let type of webAddressTypes"
+                                [value]="type.value">{{type.label}}</mat-option>
+                  </mat-select>
+
+                  <app-form-control-error [control]="webAddress.get('label')"
+                                          controlFriendlyName="Label"
+                                          matSuffix>
+                  </app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col">
+                <mat-form-field class="w-100">
+                  <input matInput
+                        formControlName="value"
+                        placeholder="Web">
+
+                  <app-form-control-error [control]="webAddress.get('value')"
+                                          controlFriendlyName="Web"
+                                          matSuffix>
+                  </app-form-control-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+          <div class="row pt-4">
+            <div class="col">
+              <a href
+                (click)="addNewWebAddress($event)"
+                class="add-item-link">
+                <mat-icon class="cursor-pointer">
+                  add_circle
+                </mat-icon>
+                Add Web Address
+              </a>
+            </div>
+          </div>
+          <div>
+            <div class="pt-4 pb-2" *ngIf="form.get('webaccount').get('active').value">
+              <h4>Web account</h4>
+            </div>
+            <div class="row web-account"
+              *ngIf="form.get('webaccount').get('active').value"
+              formGroupName="webaccount">
+
+                  <div class=col-1>
+                    <span (click)="removeWebAccount()"
+                          class="remove-item-button">
+                      <mat-icon class="cursor-pointer">
+                        remove_circle
+                      </mat-icon>
+                    </span>
+                  </div>
+
+                  <div class="col">
+                    <div class="row">
+                      <div class="col">
+                        <mat-form-field class="w-100">
+                          <mat-label>User</mat-label>
+                          <mat-select formControlName="email" required>
+                            <mat-option *ngFor="let email of emailAddresses"
+                                        [value]="email.value">{{email.value}}</mat-option>
+                          </mat-select>
+
+                          <app-form-control-error [control]="form.get('webaccount').get('email')"
+                                                  controlFriendlyName="User"
+                                                  matSuffix>
+                          </app-form-control-error>
+                        </mat-form-field>
+                      </div>
+
+                      <div class="col">
+                        <mat-slide-toggle formControlName="notify">Notify client</mat-slide-toggle>
+                      </div>
+
+                    </div>
+
+                  </div>
+            </div>
+            <div class="row pt-4"
+                *ngIf="!form.get('webaccount').get('active').value">
+              <div class="col">
+                <a href
+                  (click)="addWebAccount($event)"
+                  class="add-item-link">
+                  <mat-icon class="cursor-pointer">
+                    add_circle
+                  </mat-icon>
+                  Add Web Account
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </form>
+    </div>
+    <div *ngIf="data.loading" class="container p-4">
+        <app-skelethon [skelethonConfig]="skelethonConfig"></app-skelethon>
+    </div>
+    </mat-dialog-content>
+
+  <mat-dialog-actions *ngIf="!loading">
+    <div class="container">
+      <div class="row">
+        <button mat-flat-button (click)="cancel()" class="bg-primary-100 col"  [disabled]="data.addressBooksSaveInProgress">Cancel</button>
+        <button mat-flat-button color="accent" class="col" type="submit" (click)="save()" [disabled]="data.addressBooksSaveInProgress">
+            <span *ngIf="!data.addressBooksSaveInProgress"> Save </span>
+            <mat-icon *ngIf="data.addressBooksSaveInProgress">
+              <mat-spinner color="accent"
+                          class="initial"
+                          diameter="20">
+              </mat-spinner>
+            </mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-dialog-actions>
+
+</div>

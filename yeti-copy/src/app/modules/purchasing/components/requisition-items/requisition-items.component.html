@@ -1,0 +1,30 @@
+<div class="row mt-3">
+  <div class="col-36 px-0">
+    <app-requisition-items-search  [itemLocations]="itemLocations"
+                                   (addItem)="addItem($event)"
+                                   (itemSelected)="itemSelected($event)"
+                                   class="d-block w-100 bg-primary-100 py-3 mb-3">
+    </app-requisition-items-search>
+  </div>
+</div>
+<div *ngIf="itemForms.length"><h4 class="title text-grey-A300 font-weight-medium mt-20">Items</h4></div>
+<div class="row mb-5">
+  <div class="col px-0">
+    <div class="row m-0">
+    <form [formGroup]="formGroup">
+      <div formArrayName="items">
+        <app-requisition-item-form *ngFor="let itemForm of itemForms; let itemIndex = index"
+                                   [formGroup]="itemForm" [itemLocations]="itemLocations"
+                                   (remove)="removeItem(itemIndex)"
+                                   class="d-block py-3 px-0 row-border-bottom"></app-requisition-item-form>
+      </div>
+    </form>
+  </div>
+  </div>
+</div>
+<div *ngIf="requisition" class="col">
+  <div class="row mt-3 mb-4">
+      <div class="col-32 text-accent-950 font-700">TOTALS</div>
+      <div class="col-4 value text-accent-950 font-700 text-right sm-icon">{{ requisition.reqnet | currency }}</div>
+    </div>
+</div>

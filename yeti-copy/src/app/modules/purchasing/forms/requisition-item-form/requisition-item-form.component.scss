@@ -1,0 +1,23 @@
+.hide-arrows::-webkit-inner-spin-button,
+.hide-arrows::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.hide-arrows {
+  -webkit-appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.canceled .mat-form-field-appearance-legacy.mat-form-field-disabled {
+  opacity: 0.35;
+}
+
+:host ::ng-deep .mat-form-field-appearance-legacy.mat-form-field-disabled {
+  .mat-form-field-underline {
+    display: none !important;
+  }
+  .mat-select-arrow-wrapper {
+    visibility: hidden;
+  }
+}

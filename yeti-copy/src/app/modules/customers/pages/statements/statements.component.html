@@ -1,0 +1,174 @@
+<ng-container *ngIf="pageReady">
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchComponent"
+                  [limit]="30"
+                  (request)="addExtraFilter(); updatePageTitle()">
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <button matTooltip="Download" mat-icon-button class="text-primary cursor-pointer">
+          <mat-icon (click)="downloadStatements()">download</mat-icon>
+        </button>
+      </div>
+    </div>
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container matColumnDef="custname">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="_id" class="stack ">Cust. No. </span>
+          <span mat-sort-header="custname" class="stack ">Name</span>
+        </mat-header-cell>
+        <mat-cell  *matCellDef="let item">
+          <div *ngIf="item" class="mat-cell-contents">
+            <div>{{item._id}}</div>
+            <div class="text-truncate"><b>{{item.custname}}</b></div>
+          </div>
+          <div *ngIf="!item"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="idgrp">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+          <span mat-sort-header="idgrp" arrowPosition="after" class="stack">Group </span>
+          <span class="stack">Sales Rep</span>
+        </mat-header-cell>
+        <mat-cell class="pl-25" *matCellDef="let item">
+          <div class="info-block">
+            <div class="left">
+              <div class="text-truncate">{{ item.idgrp }}</div>
+              <div class="text-truncate"> {{ item.salereps?.reps | joinArrayProperty: 'repcode' }} </div>
+            </div>
+            <div *ngIf="item.idgrp" class="right pl-10">
+              <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="saleReps"></i>
+            </div>
+          </div>
+          <ng-template #saleReps>
+            <div class="sale-reps-tooltip">
+              <div class="row">
+                <div class="col">
+                  <p class="font-500">Commission:</p>
+                </div>
+                <div class="col text-right">
+                  <p>{{ item.salereps.commission }}%</p>
+                </div>
+              </div>
+              <div class="row mt-1" *ngIf="item.salereps.reps.length">
+                <div class="col text-left font-500">Split:</div>
+              </div>
+              <div class="row" *ngFor="let rep of item.salereps.reps">
+                <div class="col-36">
+                  <mat-divider></mat-divider>
+                </div>
+                <div class="col">
+                  <p>{{ rep.repcode }}</p>
+                </div>
+                <div class="col text-right">
+                  <p>{{ rep.percentage }}%</p>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="billing.city" arrowPosition="after" class="stack">City</span>
+          <span mat-sort-header="billing.state" arrowPosition="after" class="stack">State</span>
+          <span mat-sort-header="billing.zip" arrowPosition="after" class="stack">Zip</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="info-block">
+              <div class="left">
+                <div class="text-truncate">{{ item.billing.city }}, {{ item.billing.state }}</div>
+                <div class="text-truncate">{{ item.billing.zip }}</div>
+              </div>
+              <div class="right pl-10">
+                <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="address"></i>
+              </div>
+            </div>
+            <ng-template #address>
+              <div class="address-tooltip p-2">
+                <div class="row">
+                  <div class="col-2" *ngIf="item.billing.country === 'USA'">
+                    <mat-icon *ngIf="item.billing.isValid === 'api_validated'"
+                              class="text-success material-icons-outlined">where_to_vote
+                    </mat-icon>
+                    <mat-icon *ngIf="item.billing.isValid === 'user_validated'"
+                              class="text-warning material-icons-outlined">person_pin_circle
+                    </mat-icon>
+                    <mat-icon *ngIf="item.billing.isValid === 'invalid' || item.billing.isValid === ''"
+                              class="text-danger material-icons-outlined">fmd_bad
+                    </mat-icon>
+                  </div>
+                  <div class="col">
+                    <p>{{ item.billing.address }}</p>
+                    <p [innerHTML]="item.billing.notes | preserveNewLine"></p>
+                    <p>{{ item.billing.city }}, {{ item.billing.state }}, {{ item.billing.zip }}</p>
+                    <p>{{ item.billing.country | map:getCountryName.bind(this) }}</p>
+                    <p *ngIf="item.billing.rdi" class="mt-10"><span
+                      class="text-capitalize">{{item.billing.rdi | lowercase}} </span>address</p>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="terms">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="payment.terms"> Terms</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <span *ngIf="item">{{item.payment.terms }}</span>
+          <div *ngIf="!item"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="laststatement">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="stats.datelaststmt">Last Statement</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <span *ngIf="item">{{item.stats.datelaststmt * 1000 | date:'MM/dd/yyyy'}}</span>
+          <div *ngIf="!item"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="outstandingbalance">
+        <mat-header-cell *matHeaderCellDef class="" mat-sort-header="stats.amtbaldue">Outstanding Balance</mat-header-cell>
+        <mat-cell class="justify-content-center" *matCellDef="let item">
+          <span *ngIf="item">{{item.stats.amtbaldue | currency }}</span>
+          <div *ngIf="!item"
+               class="ghost-placeholder">
+            <div class="line-placeholder"></div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Preview Items"
+                        (click)="$event.stopPropagation(); showItemsPreview(item)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+                <button mat-icon-button matTooltip="Print" (click)="$event.stopPropagation();goToPrintPreview(item)" class="ml-10">
+                  <mat-icon>print</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="['custname','idgrp','city','terms','laststatement','outstandingbalance','_actions']" class="three-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns:['custname','idgrp','city','terms','laststatement','outstandingbalance','_actions']; let i = index" [id]="entity._id" (click)="goToItem($event, entity._id)"></mat-row>
+    </app-collection-results>
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</div>
+</ng-container>

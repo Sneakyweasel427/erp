@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "src/assets/style/material/variables";
+
+.mat-card-header {
+  padding: 18px;
+
+  .edit {
+    font-size: 18px;
+    margin-right: 5px;
+  }
+}
+
+.mat-card-title {
+  margin-bottom: 0px !important;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.mat-divider {
+  padding: 15px 20px;
+  margin-top: 15px;
+  position: relative !important;
+}
+
+.add-item-link {
+  font-size: 13px;
+
+  .mat-icon {
+    font-size: 18px;
+    position: relative;
+    top: 4px;
+  }
+}
+
+.remove-item-button {
+  .mat-icon {
+    font-size: 18px;
+    position: relative;
+    top: 22px;
+  }
+}
+
+.location-validated-message {
+  color: map.get($grey-palette, A200);
+  font-size: 13px;
+}

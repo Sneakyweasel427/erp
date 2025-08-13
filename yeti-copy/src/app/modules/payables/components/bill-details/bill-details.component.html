@@ -1,0 +1,308 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-bill-loading-skeleton *ngIf="loading || !bill || !vendor"></app-bill-loading-skeleton>
+    <mat-card *ngIf="bill && !loading && vendor" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-headerjustify-content-between">
+        <mat-card-title>{{bill._id}}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="bill-status" *ngIf="this.bill.status">
+            <mat-label class="m-auto">
+              <app-bill-status-icon [bill]="bill" class="mr-2"></app-bill-status-icon>
+              <span class="text-primary align-middle">{{ this.bill.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="row-actions" *ngIf="bill.status ==='ENTERED'">
+          <button (click)="showPostBillModal()" *ifAllowed="['bills.methods.update']"  mat-icon-button matTooltip="Post Bill">
+            <i class="text-primary material-icons">check_circle</i></button>
+          <button (click)="showDeleteBillModal()" *ifAllowed="['bills.methods.delete']"  mat-icon-button matTooltip="Delete Bill"><i class="text-primary material-icons">delete</i></button>
+        </div>
+        <div class ="row-actions">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="bills" [identifier]="bill._id" [printTemplates]="printTemplates" [documentStatus]="bill.status"></app-print-button>
+        </div>
+        <div *ngIf="bill.status ==='ENTERED'" class="edit-space row-actions">
+          <button matTooltip="Edit" mat-icon-button *ifAllowed="['bills.methods.update']"  (click)="$event.stopPropagation();openBillEditModal()"
+                  class="action text-primary edit cursor-pointer">
+            <i class="material-icons">edit</i>
+          </button>
+        </div>
+        <mat-card-subtitle>
+          <span class="font-500 text-accent-A600 cursor-pointer"> <a [routerLink]="['/', 'vendors', 'vendors', bill.vendno]">{{bill.vendno}}</a></span>
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  d-flex label pr-0 pl-0">
+                      <i class="material-icons">receipt</i>From Vendor:</div>
+                    <div class="col-sm value margin-icon-left">
+                      <span *ngIf="authService.isAllowed('bills.properties.vendno.read') && this.bill.vendname" class="text-accent-A600">
+                         <a [routerLink]="['/vendors/vendors', this.bill.vendno]" target="_blank">{{ this.bill.vendname }}</a>
+                      </span>
+                      <span *ngIf="!authService.isAllowed('bills.properties.vendno.read') && this.bill.vendname">{{ this.bill.vendname | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Vendor Group:
+                    </div>
+                    <div class="col-sm value">
+                      {{this.bill.idgrp | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">location_city</i>Address:
+                    </div>
+                    <div class="col-sm value d-flex margin-icon-left align-items-center line-height-address">
+                      <div *ngIf="vendor.address.address ||vendor.address.city || vendor.address.state || vendor.address.zip">
+                        <i *ngIf="vendor.address.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                        <i *ngIf="vendor.address.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                        <i *ngIf="vendor.address.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                        <span>{{vendor.address.address}}</span><br/>
+                        <span>{{vendor.address.city}}, <span *ngIf="vendor.address.city && vendor.address.state"></span>{{vendor.address.state}}, {{vendor.address.zip}}</span><br/>
+                        <span>{{(vendor.address.country | map:countriesService.getCountryByIso.bind(countriesService)).countryName}}</span>
+                      </div>
+                      <span *ngIf="!vendor.address.address && !vendor.address.city && !vendor.address.state && !  vendor.address.zip">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0 margin-icon-left">Phone:</div>
+                    <div class="col-sm value">{{(this.vendor.address.phone | formatPhone) | notAvailableInfo}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Web:</div>
+                    <div class="col-sm value text-truncate">{{this.vendor.address.web | notAvailableInfo}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Email:</div>
+                    <div class="col-sm {{vendor.address.email?'text-accent-A600':'text-black'}} value text-truncate">
+                      <a *ngIf="vendor.address && vendor.address.email"
+                         [href]="'mailto:' + vendor.address.email">{{vendor.address.email | notAvailableInfo }}</a>
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{showMidColumn ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order"
+                     [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label d-flex pr-0 pl-0">
+                      <i class="material-icons">person</i>Contact Name:
+                    </div>
+                    <div class="col-sm  margin-icon-left value text-align-right">
+                      {{vendor.addressbook[0] && (vendor.addressbook[0].firstname || vendor.addressbook[0].lastname)?
+                      vendor.addressbook[0].firstname+ ' '+ vendor.addressbook[0].lastname : 'N/A' }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">Phone:</div>
+                    <div class="col-sm value text-truncate text-align-right">
+                      {{ getContactPhone() | formatPhone }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Fax:</div>
+                    <div class="col-sm value text-truncate text-align-right">
+                      {{ getContactFax() | formatPhone }}
+                  </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Email:</div>
+                    <div class="col-sm {{vendor.addressbook[0] && vendor.addressbook[0]?.email?'text-accent-A600':'text-black'}} value text-truncate text-align-right">
+                      {{vendor.addressbook[0]?.email[0]?.value | notAvailableInfo}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Remit Location:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{remitLocation?.description | notAvailableInfo }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Remit Address:
+                    </div>
+                    <div class="col-sm  value text-align-right text-truncate">
+                      {{remitLocation?.location.address | notAvailableInfo }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label  pr-0 pl-0"><i class="material-icons">info</i>Bill Number:</div>
+                    <div class="col-sm value text-align-right">
+                      {{bill.billno | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">Bill Date:</div>
+                    <div class="col-sm  value text-align-right">
+                      {{ bill.billdate !== 0 ? (bill.billdate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+                  </div>
+                  <div class="row item ml-0 mr-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Last maintained:</div>
+                    <div class="col-sm value text-align-right">
+                      <span class="line-height-address"
+                            *ngIf="bill.audtuser || bill.audttime">{{bill.audtuser | notAvailableInfo}}
+                        <br/><span>on {{ bill.audttime !== 0 ? (bill.audttime * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span></span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      PO Number:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      <a *ngIf="bill.ponumber && authService.isAllowed('purchases.methods.read')"
+                         [routerLink]="['/', 'purchasing', 'purchase-orders', bill.ponumber]">{{ bill.ponumber }}</a>
+                      <span *ngIf="!bill.ponumber">N/A</span>
+                      <span *ngIf="!authService.isAllowed('purchases.methods.read')">{{ bill.ponumber | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">
+                      PO Date:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{ bill.podate !== 0 ? (bill.podate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Rec.No.:
+                    </div>
+                    <div class="col-sm value text-align-right">
+                      <a *ngIf="bill.recno && authService.isAllowed('purchases.methods.read')"
+                         [routerLink]="['/', 'purchasing', 'purchase-receipts', bill.recno]">{{bill.recno}}</a>
+                      <span *ngIf="!bill.recno">N/A</span>
+                      <span *ngIf="!authService.isAllowed('purchases.methods.read')">{{bill.recno | notAvailableInfo}}</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Rec.Date:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{ bill.recdate !== 0 ? (bill.recdate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">monetization_on</i>Terms:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{bill.terms | notAvailableInfo }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Bill Net:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{bill.billnet | currency }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Bill Total:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{bill.billtotal | currency }}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">
+                      Amt.Bal.Due:
+                    </div>
+                    <div class="col-sm  value text-align-right">
+                      {{bill.amtbaldue | currency }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="info-col comments-wrapper ">
+            <div class="divider"></div>
+            <div class="row item mr-0 ml-0">
+              <div class="col-36 label pr-0 pl-0">
+                <i class="material-icons">
+                  textsms</i>Description:
+              </div>
+              <div
+                class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">{{bill.description | notAvailableInfo}}</div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">
+                    textsms</i>Description:
+                </div>
+                <div
+                  class="mw-100 margin-icon-left p-0 text-black value line-height-address">{{bill.description | notAvailableInfo }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-accordion *ngIf="bill && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content"  *ngIf="authService.isAllowed('bills.properties.distribution.read')">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="72px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Distribution</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit distribution on this bill</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0">
+            <button *ngIf="bill.status ==='ENTERED'&& authService.isAllowed('bills.properties.distribution.update')" mat-icon-button matTooltip="Edit" class="default-icon-button"
+                    (click)="$event.stopPropagation();openBillDistributionModal()">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-32 expanded-margin px-0"  *ifAllowed="['bills.properties.distribution.read']">
+            <table mat-table class="small-screen-table {{ bill.distribution.length === 1 ? 'no-border' : '' }} mb-2 mt-4"
+                   [dataSource]="bill.distribution">
+              <ng-container matColumnDef="account">
+                <th class="font-weight-normal" mat-header-cell *matHeaderCellDef>Account</th>
+                <td mat-cell *matCellDef="let item">
+                  <div class="font-weight-normal">{{ item.glaccount }}</div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Description</th>
+                <td mat-cell *matCellDef="let item">
+                  <span class="font-weight-bold">{{item.gldesc | notAvailableInfo}}</span>
+                  <br/>
+                  <div>{{ item.description | notAvailableInfo }}</div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef class="font-weight-normal">Amount</th>
+                <td mat-cell *matCellDef="let item">
+                  <div>{{ item.amount | currency }}</div>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['account','description','amount']">
+              </tr>
+              <tr mat-row *matRowDef="let row; columns: ['account','description','amount'];">
+              </tr>
+            </table>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

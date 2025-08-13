@@ -1,0 +1,3 @@
+<div *ngIf="customer" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pt-0 pb-0">
+  <app-receipts-collection [showCreate]="authService.isAllowed('receipts.methods.create')" [createParams]="{custno: customer._id}" extraFilter="customer eq {{ customer._id }}"></app-receipts-collection>
+</div>

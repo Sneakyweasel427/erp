@@ -1,0 +1,26 @@
+@import "src/assets/style/material/variables";
+
+mat-cell,
+mat-header-cell {
+  &.mat-column-status {
+    max-width: 80px;
+    .status-icon {
+      line-height: 1;
+    }
+  }
+  &.mat-column-date {
+    max-width: 150px;
+  }
+  //&.mat-column-source {
+  //  max-width: 250px;
+  //}
+  //&.mat-column-reference {
+  //  max-width: 150px;
+  //}
+  &.mat-column-credit {
+    max-width: 150px;
+  }
+  &.mat-column-debit {
+    max-width: 150px;
+  }
+}

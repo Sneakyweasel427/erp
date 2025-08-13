@@ -1,0 +1,87 @@
+<div class="row mt-3">
+  <div class="col-36">
+    <app-adjustment-item-search [itemLocations]="itemLocations" (addItem)="addItemToAdjustment($event)" (itemSelected)="itemSelected($event)"
+                              class="d-block w-100 bg-primary-100 py-3 mb-3"></app-adjustment-item-search>
+  </div>
+</div>
+<div *ngIf="itemForms.length"><h4 class="title text-grey-A300 font-weight-medium mt-20">Items to Transfer</h4></div>
+<div class="row mb-5">
+  <div class="col-36">
+    <form [formGroup]="formGroup">
+      <div formArrayName="items">
+        <ng-container *ngFor="let itemForm of itemForms">
+          <div [formGroup]="itemForm" (keydown.enter)="$event.preventDefault();" class="bottom-border border-primary-600">
+            <div class="row pt-3 flex-nowrap">
+              <div class="col-1"></div>
+              <div class="col-4">
+                <img [item]="itemForm.get('itemno').value" class="img-fluid" width="140"/>
+              </div>
+              <div class="col-26">
+                <div class="row">
+                  <div class="col-36 col-md-12">
+                    <mat-form-field class="w-100">
+                      <mat-label>{{ itemForm.get('itemno').value }}</mat-label>
+                      <input matInput formControlName="description" required>
+                      <app-form-control-error [control]="itemForm.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-12 col-md-6 d-flex">
+                    <mat-form-field class="w-75">
+                      <mat-label>Qty. Adj.</mat-label>
+                      <input id="qtyInput" matInput formControlName="qtyadjusted" type="number" appInputPatternOnly="[\d.]" required>
+                      <app-form-control-error [control]="itemForm.get('qtyadjusted')" controlFriendlyName="Qty. Adj." matSuffix></app-form-control-error>
+                    </mat-form-field>
+                    <div class="w-25 align-self-center">
+                      <button mat-icon-button type="button" class="icon-info text-primary-A100 icon-sm ml-2 d-flex flex-column justify-content-center align-items-center"
+                              (click)="openItemInventoryModal(itemForm.get('itemno').value)"></button>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <mat-form-field class="w-100">
+                      <mat-label>Adj. Type</mat-label>
+                      <mat-select formControlName="adjtype" required (selectionChange)="setQtyAdjMax(itemForm)">
+                        <mat-option value="increase">+ (Incr)</mat-option>
+                        <mat-option value="decrease">- (Decr)</mat-option>
+                      </mat-select>
+                      <app-form-control-error [control]="itemForm.get('adjtype')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <mat-form-field class="w-100">
+                      <mat-label>Location</mat-label>
+                      <mat-select formControlName="location" required (selectionChange)="setQtyAdjMax(itemForm)">
+                        <ng-container *ngIf="itemForm.get('adjtype').value === 'increase'; else filtered">
+                          <mat-option *ngFor="let itemLocation of itemLocations" [value]="itemLocation._id">{{ itemLocation._id }}</mat-option>
+                        </ng-container>
+                        <ng-template #filtered>
+                          <mat-option *ngFor="let itemLocation of itemSpecificLocations['adj-' + itemForm.get('itemno').value]" [value]="itemLocation.location">{{ itemLocation.location }}</mat-option>
+                        </ng-template>
+                      </mat-select>
+                      <app-form-control-error [control]="itemForm.get('location')" controlFriendlyName="Location" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-12 col-md-6 d-flex">
+                    <mat-form-field class="w-75">
+                      <mat-label>Unit Cost</mat-label>
+                      <input matInput formControlName="unitcost" type="number" appInputPatternOnly="[\d.]" required>
+                      <app-form-control-error [control]="itemForm.get('unitcost')" controlFriendlyName="Unit Cost" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-2 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+                <div class="pt-3 text-left">
+                  <button *ngIf="!formGroup.disabled" mat-icon-button type="button" matTooltip="Remove item from transfer" class="icon-close" (click)="onRemove(itemForm);"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </form>
+  </div>
+</div>

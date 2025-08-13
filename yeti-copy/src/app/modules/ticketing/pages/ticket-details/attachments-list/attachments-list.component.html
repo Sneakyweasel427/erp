@@ -1,0 +1,17 @@
+<mat-card>
+    <mat-card-header class="bg-primary-100 border-bottom  border-primary-600">
+        <mat-card-title> Attachments</mat-card-title>
+        <button mat-icon-button class="close" (click)="onCancel()">
+            <mat-icon>clear</mat-icon>
+        </button>
+    </mat-card-header>
+    <mat-card-content class="default-size">
+        <div class="container">
+            <div class="row" >
+                <div *ngFor="let doc of data.documents" (click)="openAttachedDocument(doc.id)" class="w-100 border-bottom border-primary-600 py-1" [ngClass]="{'col-18':data.documents?.length>2}">
+                    <span class="d-inline-flex text-accent-300"><i class="material-icons align-self-center mr-1 text-grey-1000">attachment</i>{{doc.name}}</span>
+                 </div>
+            </div>
+        </div>
+    </mat-card-content>
+</mat-card>

@@ -1,0 +1,46 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="description" placeholder="Description">
+        <app-form-control-error [control]="formGroup.get('description')"
+                                controlFriendlyName="Description"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+  </div>
+  <div class="row">
+    <div class="col p-0 mr-2">
+      <mat-form-field class="w-100">
+        <mat-label>Receive To</mat-label>
+        <mat-select formControlName="receiveto" required>
+          <mat-option *ngFor="let receiveTo of itemsLocations" [value]="receiveTo._id">{{ receiveTo._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('receiveto')"
+                                controlFriendlyName="ReceiveTo"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col p-0">
+      <mat-form-field class="w-100">
+        <mat-label>Bill To</mat-label>
+        <mat-select formControlName="billto" required>
+          <mat-option *ngFor="let billTo of itemsLocations" [value]="billTo._id">{{ billTo._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('billto')"
+                                controlFriendlyName="BillTo"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <mat-form-field class="w-100">
+      <input matInput formControlName="comments" placeholder="Comments">
+      <app-form-control-error [control]="formGroup.get('comments')"
+                              controlFriendlyName="Comments"
+                              matSuffix>
+      </app-form-control-error>
+    </mat-form-field>
+  </div>
+</form>

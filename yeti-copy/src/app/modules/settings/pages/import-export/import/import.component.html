@@ -1,0 +1,43 @@
+<mat-card class="mb-3">
+  <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+    <mat-card-title>
+      Import Items
+    </mat-card-title>
+  </mat-card-header>
+
+
+  <mat-card-content class="container px-4 pb-0 mb-0 pt-1">
+
+
+    <div>
+      <mat-spinner *ngIf="loading" [color]="['accent']"></mat-spinner>
+      <form *ngIf="!loading" [formGroup]="formGroup">
+        <div class="row">
+          <div class="col">
+            <mat-form-field class="w-100">
+              <mat-label>Item Category</mat-label>
+              <mat-select formControlName="cookbookid" required>
+                <mat-option *ngFor="let category of categories" [value]="category.value">
+                  {{ category.label }}
+                </mat-option>
+              </mat-select>
+              <app-form-control-error [control]="formGroup.get('cookbookid')" controlFriendlyName="Item Category" matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <app-input-files formControlName="documents" [allowMultiple]="false" [accept]="['.xls', '.xlsx']"></app-input-files>
+          </div>
+        </div>
+      </form>
+    </div>
+  </mat-card-content>
+  <mat-card-footer class="pt-0">
+    <div class="container">
+      <div class="row">
+        <button [disabled]="loading || formGroup.invalid" mat-flat-button color="accent" class="offset-18 col-18" (click)="handleRequest()">Import Items</button>
+      </div>
+    </div>
+  </mat-card-footer>
+</mat-card>

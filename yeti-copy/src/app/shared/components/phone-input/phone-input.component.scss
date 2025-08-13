@@ -1,0 +1,19 @@
+.phone-valid {
+    background-color: #fff !important;
+}
+
+.phone-invalid {
+    &.ng-touched {
+        border-color: #d0021b !important;
+        background-color: #ffebee !important;
+        .mat-form-field-underline {
+            background-color: #d0021b !important;
+        }
+    }
+   
+}
+.phone-input-wrapper {
+    mat-select {
+        max-width: 120px;
+    }
+}

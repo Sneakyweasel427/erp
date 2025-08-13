@@ -1,0 +1,105 @@
+@use '@angular/material' as mat;
+@import 'src/assets/style/material/variables';
+
+.page-content-wrapper {
+    min-height: 100%;
+    align-content: stretch;
+    display: flex;
+    padding-left: 78px;
+    position: relative;
+    &.side-menu-extended {
+        padding-left: 262px;
+    }
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 206;
+}
+
+.content-wrapper {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+
+    .main-content-wrapper {
+        flex-grow: 1;
+        width: min-content;
+    }
+}
+
+app-header {
+    position: sticky;
+    top: -81px;
+    transition: all 0.3s linear;
+    display: block;
+    z-index: 205;
+}
+
+.visibleHeader {
+    app-header {
+            position: sticky;
+            top: 0;
+            z-index: 205;
+            transition: all 0.3s linear;
+    }
+}
+.sidebar {
+    min-width: 76px;
+    background: #F7F7F7;
+}
+.visibleHeader ::ng-deep .stickyHeader {
+        mat-header-row {
+            transition: all 0.3s linear;
+            top: 80px !important;
+        }
+}
+
+.visibleHeader ::ng-deep  .tabs-navigation.stickyNav {
+    transition: all 0.3s linear;
+    top: 80px !important;
+}
+
+
+.side-content {
+    border-left: 1px solid mat.get-color-from-palette($Yeti-primary, 600);
+    width: 350px;
+    margin-left: -20px;
+    z-index: 207;
+
+    &>div {
+        width: 349px;
+        background: $white;
+        height: 100%;
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 207;
+    }
+}
+
+@media(max-width:1570px) {
+    .side-content {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        left: 0;
+        background: rgba(0,0,0,0.3);
+        margin: 0;
+        width: auto;
+        z-index: 1000;
+        &>div {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+        }
+    }   
+}

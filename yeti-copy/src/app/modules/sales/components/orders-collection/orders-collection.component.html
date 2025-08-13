@@ -1,0 +1,245 @@
+<ng-container *ngIf="isReady">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchControl"
+                    [limit]="30"
+                    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                    (response)="onResponse()"
+                    (errors)="onErrors()">
+        <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+        <div class="d-flex justify-content-between align-items-center">
+            <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+            <div class="d-flex justify-content-between align-items-center">
+                <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+                <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer ml-20" (click)="onExport()">
+                    <mat-icon>download</mat-icon>
+                </button>
+                <span *ngIf="downloading" class="p-2 ml-20"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+                <button mat-flat-button color="accent" [routerLink]="['/','sales', 'orders', 'create']" [queryParams]="createParams" *ngIf="showCreate" class="pl-1 pr-20 ml-20 br-16 add-new-btn">
+                    <span class="d-flex">
+                        <i class="material-icons align-self-center text-white mr-15">add_circle</i>
+                        <span class="align-self-center btn-label">Create Order</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+        <app-collection-results matSort>
+            <ng-container matColumnDef="status" >
+                <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+                <mat-cell *matCellDef="let item" class="justify-content-center">
+                    <app-order-status-icon [order]="item"></app-order-status-icon>
+                </mat-cell>
+            </ng-container>
+    
+            <ng-container matColumnDef="_id">
+                <mat-header-cell *matHeaderCellDef>
+                    <span mat-sort-header="_id">Order No.</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="info-block">
+                            <div class="left text-truncate">
+                                <div class="text-truncate">{{ item._id }} </div>
+                                <span  *ngIf="item.orderHFC" class="text hfc-note">HOLD FOR CONFIRMATION</span>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+    
+            <ng-container matColumnDef="custno">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start">
+                    <span mat-sort-header="custno" arrowPosition="after" class="stack">Cust. No.</span>
+                    <span mat-sort-header="custname" arrowPosition="after" class="stack">Name</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><b>{{ item.custno }}</b></div>
+                        <div class="text-truncate">{{ item.custname }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+    
+            <ng-container matColumnDef="ordtime">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start">
+                    <span mat-sort-header="ordtime" arrowPosition="after" class="stack">Order Date</span>
+                    <span mat-sort-header="audit.created.by.user" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.audit.created.by.read']">Entered By</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><b>{{ item.ordtime !== 0 ? (item.ordtime * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) :'N/A' }}</b></div>
+                        <div class="text-truncate"  *ifAllowed="['orders.properties.audit.created.by.read']">{{ item.audit.created.by.user }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+          
+            <ng-container matColumnDef="ponumber" *ngIf="authService.isAllowed('orders.properties.ponumber.read') || authService.isAllowed('orders.properties.project.projectname.read')">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start">
+                    <span mat-sort-header="ponumber" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.ponumber.read']">PO #</span>
+                    <span mat-sort-header="project.projectname" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.project.projectname.read']">Project Name</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"  *ifAllowed="['orders.properties.ponumber.read']"><b>{{ item.ponumber }}</b></div>
+                        <div class="text-truncate"  *ifAllowed="['orders.properties.project.projectname.read']">{{ item.project.projectname }}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+          
+            <ng-container matColumnDef="idgrp" *ngIf="authService.isAllowed('orders.properties.idgrp.read') || authService.isAllowed('orders.properties.salereps.reps.read')">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                    <span mat-sort-header="idgrp" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.idgrp.read']">Group</span>
+                    <span class="stack"  *ifAllowed="['orders.properties.salereps.reps.read']">Sales Rep</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="info-block">
+                          <div class="left">
+                            <div class="text-truncate"  *ifAllowed="['orders.properties.idgrp.read']"> {{ item.idgrp }} </div>
+                            <div class="text-truncate" *ifAllowed="['orders.properties.salereps.reps.read']"> {{ item.salereps?.reps | joinArrayProperty: 'repcode' }} </div>
+                          </div>
+                          <div class="right pl-10" *ifAllowed="['orders.properties.salereps.reps.read']">
+                            <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="saleReps"></i>
+                          </div>
+                        </div>
+              
+                        <ng-template #saleReps>
+                          <div class="sale-reps-tooltip">
+                            <div class="row">
+                              <div class="col">
+                                <p class="font-500">Commission:</p>
+                              </div>
+                              <div class="col text-right">
+                                <p>{{ item.salereps.commission }}%</p>
+                              </div>
+                            </div>
+                            <div class="row mt-1" *ngIf="item.salereps.reps.length">
+                                <div class="col">
+                                  <p class="font-500">Split:</p>
+                                </div>
+                            </div>
+                            <div class="row" *ngFor="let rep of item.salereps.reps">
+                              <div class="col-36"> <mat-divider></mat-divider> </div>
+                              <div class="col">
+                                <p>{{ rep.repcode }}</p>
+                              </div>
+                              <div class="col text-right">
+                                <p>{{ rep.percentage }}%</p>
+                              </div>
+                            </div>
+                          </div>
+                        </ng-template>
+                      </div>
+                </mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="originsource" *ifAllowed="['orders.properties.tracking.originsource.read']">
+                <mat-header-cell *matHeaderCellDef>
+                    <span mat-sort-header="tracking.originsource">Order Source</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate"><b>{{ item.tracking.originsource | notAvailableInfo }}</b></div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="ordertotal">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start">
+                  <span mat-sort-header="ordertotal" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.ordertotal.read']">Order Total</span>
+                  <span mat-sort-header="backordtotal" arrowPosition="after" class="stack" *ifAllowed="['orders.properties.backordtotal.read']">Open Value</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="info-block">
+                            <div class="left">
+                                <div class="text-truncate">{{ item.ordertotal | currency }}</div>
+                                <div class="text-truncate">{{ item.backordtotal | currency }}</div>
+                            </div>
+                            <div class="right pl-10">
+                                <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="orderInfo"></i>
+                            </div>
+                        </div>
+          
+                        <ng-template #orderInfo>
+                            <div class="order-info-tooltip p-2">
+                                <div class="row">
+                                    <div class="col"><p><b>Items Value:</b></p></div>
+                                    <div class="col text-right"><p><b>{{ item.itemtotal | currency }}</b></p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p>Discount:</p></div>
+                                    <div class="col text-right"><p>{{ item.discamt | currency }}</p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p>Misc. Value:</p></div>
+                                    <div class="col text-right"><p>{{ item.misctotal | currency }}</p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p><b>Order NET Value:</b></p></div>
+                                    <div class="col text-right"><p><b>{{ item.ordernet | currency }}</b></p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p><b>Tax:</b></p></div>
+                                    <div class="col text-right"><p><b>{{ item.taxamt | currency }}</b></p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p><b>Order Total:</b></p></div>
+                                    <div class="col text-right"><p><b>{{ item.ordertotal | currency }}</b></p></div>
+                                </div>
+                                <div class="row">
+                                    <div class="col"><p><b>Backorder Total:</b></p></div>
+                                    <div class="col text-right"><p><b>{{ item.backordtotal | currency }}</b></p></div>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="taxamt" *ifAllowed="['orders.properties.exemption.pass.read']">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <span *ngIf="!item.exemption.pass && item.taxamt == 0 && !item.orderHFC" class="status-icon">
+                            <mat-icon class="text text-error  v-align-middle" appToolTip [content]="taxexemptionInfo">warning</mat-icon>
+                            <ng-template #taxexemptionInfo>
+                                <div class="order-info-tooltip">
+                                    <p>Issue with exemption certificate ({{item.shipto.state}})</p>
+                                </div>
+                            </ng-template>
+                        </span>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="audttime" *ifAllowed="['OR','orders.properties.audit.updated.by.read','orders.properties.audit.updated.date.timestamp.read']">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="audttime" class="flex-column">Last Maintained</mat-header-cell>
+                <mat-cell *matCellDef="let item">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate" *ifAllowed="['orders.properties.audit.updated.by.read']">{{ item.audit.updated.by.user }}</div>
+                        <div class="text-truncate" *ifAllowed="['orders.properties.audit.updated.date.timestamp.read']"> on {{ item.audit.updated.date.timestamp !== 0 ? (item.audit.updated.date.timestamp * 1000 | date:'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }} </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="_actions">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let order">
+                    <div class="mat-cell-contents">
+                        <div class="row-actions-container">
+                            <div class="row-actions">
+                                <button mat-icon-button matTooltip="Preview Shipping Status" (click)="$event.stopPropagation(); showShippingStatus(order)" *ngIf="order.function !== 'CANCELED'">
+                                    <mat-icon>local_shipping</mat-icon>
+                                </button>
+                                <button mat-icon-button matTooltip="Preview Items" (click)="$event.stopPropagation(); showItemsPreview(order)" class="ml-10" *ifAllowed="['orders.properties.items.itemno.read']">
+                                    <mat-icon>preview</mat-icon>
+                                </button>
+                                <app-print-button resource="orders" [identifier]="order._id" [printTemplates]="printTemplates" [documentStatus]="order.status"></app-print-button>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <mat-header-row *matHeaderRowDef="tableColumns" class="two-levels-header"></mat-header-row>
+            <mat-row *matRowDef="let entity; columns: tableColumns; let i = index"
+                        [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+        </app-collection-results>
+
+        <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+</ng-container>

@@ -1,0 +1,21 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "src/assets/style/material/variables";
+
+.file-upload {
+  background-color: map.get($grey-palette, 300);
+  background-repeat: no-repeat;
+  background-size: 100px;
+  background-position: center;
+  min-height: 80px;
+  margin: 20px 0px;
+}
+
+.file-upload-hidden {
+  display: none;
+}
+
+.drag-drop-message {
+  margin-left: 20px;
+  color: map.get($grey-palette, 800);
+}

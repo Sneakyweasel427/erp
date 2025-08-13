@@ -1,0 +1,54 @@
+<div class="wrap d-flex align-items-stretch">
+  <div class="intro"  [ngStyle]="loginSetup.leftSide.bgImage?{'background-image': 'url('+loginSetup.leftSide.bgImage+')'}:{'background-color': loginSetup.leftSide.bgColor ? loginSetup.leftSide.bgColor : '#fff' }">
+    <mat-icon *ngIf="loginSetup.leftSide.appLogo" [svgIcon]="loginSetup.leftSide.appLogo"  class="align-self-center mx-auto logo"  [ngStyle]="{'color': loginSetup.leftSide.appLogoColor ? loginSetup.leftSide.appLogoColor : '#EC4F82' }"></mat-icon>
+    <div [ngClass]="[loginSetup.leftSide.copyColor ? 'text-'+loginSetup.leftSide.copyColor : '']">
+      <h2 *ngIf="loginSetup.leftSide.title">{{loginSetup.leftSide.title}}</h2>
+      <p *ngIf="loginSetup.leftSide.intro">{{loginSetup.leftSide.intro}}</p>      
+    </div>
+    <div class="contact-cta-wrapper row m-0 p-0 justify-content-between" [ngStyle]="{'color': loginSetup.leftSide.copyColor ? loginSetup.leftSide.copyColor : '#fff' }">
+      <div class="col-26 text-left pl-0">&copy; {{ currentDate ? (currentDate | date: 'Y') : 'N/A'}} Step-up. All rights reserved</div>
+      <div class="col-10 text-right pr-0 cursor-pointer"><a href="https://www.step-up.today/" target="_blank" [ngStyle]="{'color': loginSetup.leftSide.copyColor ? loginSetup.leftSide.copyColor : '#fff' }">Contact</a></div>
+    </div> 
+    <span class="bg-image-overlay" *ngIf="loginSetup.leftSide.bgImageOverlay" [ngStyle]="{'background': loginSetup.leftSide.bgImageOverlay ? loginSetup.leftSide.bgImageOverlay : 'rbga(0,0,0,0.4)' }"></span>
+  </div>
+  <div class="form-wrapper" [ngStyle]="{'background-color': loginSetup.rightSide.bgColor ? loginSetup.rightSide.bgColor : '#fff' }" >
+    <div class="contact-cta-wrapper text-right" [ngStyle]="{'color': loginSetup.rightSide.copyColor ? loginSetup.rightSide.copyColor : '#6C6C6C' }">
+      Don't have an account yet? <a href="https://www.step-up.today/" target="_blank">Get in touch with us!</a>
+    </div>
+
+    <form [formGroup]="loginForm" (submit)="onSubmit()" class="m-auto">
+      <div>
+        <h2 class="text-center text-accent-950">{{loginSetup.rightSide.title}}</h2>
+        <div class="text-center form-cta" [ngStyle]="{'color': loginSetup.rightSide.copyColor ? loginSetup.rightSide.copyColor : '#6C6C6C' }">Enter your email and password</div>
+        <mat-form-field class="w-100 mt-2" appearance="fill" disableRipple [ngClass]="[loginSetup.rightSide.inputBg ? 'bg-'+loginSetup.rightSide.inputBg : '']">
+          <mat-label>Email</mat-label>
+          <input type="email" name="email" formControlName="email" matInput>
+        </mat-form-field>
+        <mat-form-field class="w-100"  appearance="fill" disableRipple [ngClass]="[loginSetup.rightSide.inputBg ? 'bg-'+loginSetup.rightSide.inputBg : '']">
+          <mat-label>Password</mat-label>
+          <input [type]="hidePassword ? 'password' : 'text'" name="password" formControlName="password" matInput >
+          <span mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </span>
+        </mat-form-field>
+        <div *ngIf="invalidCredentials" class="w-100 mt-2 form-message text-accent-300">
+          <p>Invalid Credentials</p>
+        </div>
+        
+        <div class="row p-0 btn-wrapper">
+          <div class="col pl-0 pt-10 fs-16">
+            <a [routerLink]="['/account/reset-password']">Forgot Password ?</a>
+          </div>
+          <div class="col pr-0 text-right">
+            <button mat-flat-button color="accent">{{(loading) ? 'Waiting' : 'Sign In'}}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="copy-wrapper row m-0 p-0 justify-content-between" [ngStyle]="{'color': loginSetup.rightSide.copyColor ? loginSetup.rightSide.copyColor : '#6C6C6C' }">
+      <div class="col-26 text-left pl-0">&copy; {{ currentDate ? (currentDate | date: 'Y') : 'N/A'}} Step-up. All rights reserved</div>
+      <div class="col-10 text-right pr-0 cursor-pointer"><a href="https://www.step-up.today/" target="_blank" [ngStyle]="{'color': loginSetup.rightSide.copyColor ? loginSetup.rightSide.copyColor : '#6C6C6C' }">Contact</a></div>
+    </div> 
+  </div>
+</div>

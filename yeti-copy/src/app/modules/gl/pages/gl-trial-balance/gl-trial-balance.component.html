@@ -1,0 +1,141 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pt-4 pb-0">
+  <ng-container *ngIf="report">
+    <div class="search mx-3 my-3" [formGroup]="searchForm">
+      <div class="row">
+        <div class="col-9">
+          <mat-form-field class="w-100">
+            <mat-label>Date</mat-label>
+            <input matInput
+                   [matDatepicker]="datePicker"
+                   [value]="searchForm.get('date').value | map:mapDatePickerValue"
+                   (dateChange)="onDateChanged($event.value)"
+                   (focus)="datePicker.open()">
+            <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #datePicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+        <div class="col-9">
+          <mat-form-field class="w-100">
+            <mat-label>From Account</mat-label>
+            <mat-select formControlName="fromaccount">
+              <mat-option value=''>All Accounts</mat-option>
+              <mat-option *ngFor="let account of accounts" [value]="account._id">{{account._id + ' - ' + account.desc}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-9">
+          <mat-form-field class="w-100">
+            <mat-label>To Account</mat-label>
+            <mat-select formControlName="toaccount">
+              <mat-option value=''>All Accounts</mat-option>
+              <mat-option *ngFor="let account of accounts" [value]="account._id">{{account._id + ' - ' + account.desc}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-7 align-self-center text-center">
+          <mat-label class="mr-5">Hide zero amount accounts</mat-label>
+          <mat-slide-toggle formControlName="hidezero" [checked]="searchForm.get('hidezero').value"></mat-slide-toggle>
+        </div>
+        <div class="col-2 d-flex justify-content-end align-items-center">
+          <div>
+            <button mat-icon-button matTooltip="Print" (click)="$event.stopPropagation(); goToPrintPreview()" class="mr-15 text-primary">
+              <mat-icon>print</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="loading" class="w-100">
+      <app-skelethon [skelethonConfig]="resultsListHeaderSkeleton" ></app-skelethon>
+      <app-skelethon [skelethonConfig]="resultsListSkeleton"></app-skelethon>
+    </div>
+    <app-collection-results *ngIf="!loading" [results]="report.lines | arrayFilter: applyFilters:searchValue:searchForm.value" [columnsToDisplay]="tableColumns" matSort>
+      <ng-container matColumnDef="_id">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="_id" arrowPosition="after">Account</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let line">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ line._id }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="desc">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="desc" arrowPosition="after">Description</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let line">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ line.desc }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="debit">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="debit" arrowPosition="after">Debit</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let line">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{line.debit | currency}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="credit">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="credit" arrowPosition="after">Credit</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let line">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ line.credit | currency }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let line">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="{{line._id}} Details" (click)="$event.stopPropagation(); openAccountDetailsModal(line)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" class=""></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+               (click)="openAccountDetailsModal(entity)" appScrollTo></mat-row>
+    </app-collection-results>
+    <div class="divider"></div>
+    <div class="totals mt-3">
+      <div class="row justify-content-end">
+        <div class="col-12">
+          <div class="container">
+            <div class="row mt-2 font-700 justify-content-between">
+              <div class="label text-primary">Debits:</div>
+              <div class="value text-accent-950">{{report.totaldr ? (report.totaldr | currency) : '$0.00'}}</div>
+            </div>
+            <div class="row mt-2 font-700  justify-content-between">
+              <div class="label text-primary">Credits:</div>
+              <div class="value text-accent-950">{{report.totalcr ? (report.totalcr | currency) : '$0.00'}}</div>
+            </div>
+            <div class="row mt-2 font-700  justify-content-between">
+              <div class="label text-primary">Out of Balance:</div>
+              <div class="value text-accent-950">{{report.outofbalance ? (report.outofbalance | currency) : '$0.00'}}</div>
+            </div>
+            <div class="row mt-2">
+              <mat-divider class="w-100"></mat-divider>
+            </div>
+            <div class="row mt-2 font-700  justify-content-between">
+              <div class="label text-primary align-self-center">Net Income/Loss:</div>
+              <div class="value text-accent-950 sm-icon">{{report.income ? (report.income | currency) : '$0.00'}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

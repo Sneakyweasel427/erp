@@ -1,0 +1,117 @@
+<div *ngIf="shipUnitForms.length === 0" class="w-100 d-flex align-items-center justify-content-center start-packing-container">
+    <button mat-flat-button color="accent" class="alt-btn start-packing-btn" (click)="addNewBox()" [disabled]="!canBePacked">Start Packing</button>
+</div>
+
+<div *ngIf="shipUnitForms.length > 0" class="w-100">
+    <div class="row">
+        <div class="col-18">
+            <p>Available Items</p>
+
+            <div class="row">
+                <div class="col">
+                    <button *ngIf="countUnpackedItems() !== 0" mat-flat-button color="accent" class="alt-btn mb-3 box-individually-btn" (click)="boxItemsIndividually()">Box All Items Individually</button>
+                </div>
+                <div class="col">
+                    <button *ngIf="countUnpackedItems() !== 0" mat-flat-button color="accent" class="alt-btn mb-3 box-individually-btn" (click)="boxAllInSameBox()">Box All In One Box</button>
+                </div>
+            </div>
+           
+            
+
+            <mat-card *ngFor="let item of lineItems; let index = index" class="line-item-card d-flex mb-3"
+                            [ngClass]="{ 'd-none': getQtyInBoxes(item) >= item.qtyinvoiced }"
+                            (mouseover)="validQty = validateQtyInput(qtyToAdd)">
+                <img mat-card-avatar [item]="item.itemno"/>
+                <div class="mx-3">
+                    <p class="m-0 fs-12 font-700">{{ item.itemno }}</p>
+                    <div>
+                        <span class="text-primary">Quantity:</span><span class="text-accent-300 ml-1">{{ item.qtyinvoiced - getQtyInBoxes(item) }}</span>
+                        <span class="text-primary ml-4">Location:</span><span class="text-accent-300 ml-1">{{ item.location }}</span>
+                    </div>
+                </div>
+                <div [ngClass]="{'bg-accent-150': !validQty }" class="qty-container position-absolute top-0 right-0 w-25 h-100 d-flex bg-primary-50 p-2 pl-3 align-items-center">
+                    <mat-form-field class="w-50" [ngClass]="{'mat-form-field-invalid': !validQty }">
+                        <mat-label>Qty</mat-label>
+                        <input matInput type="number" name="add-{{ index }}" #qtyToAdd 
+                                        [min]="1" 
+                                        [max]="item.qtyinvoiced - getQtyInBoxes(item)" 
+                                        [value]="item.qtyinvoiced - getQtyInBoxes(item)"
+                                        (change)="validQty = validateQtyInput(qtyToAdd)">
+                    </mat-form-field>
+                    <button mat-icon-button color="accent" class="mx-2" 
+                            [disabled]="!(openedBox + 1) || !validQty" 
+                            (click)="moveItemInBox(item, openedBox, qtyToAdd.value)">
+                        <mat-icon>keyboard_double_arrow_right</mat-icon>
+                    </button>
+                </div>
+            </mat-card>
+            <div *ngIf="countUnpackedItems() === 0">No items to pack</div>
+        </div>
+
+        <div class="col-18">
+            <p>Boxes</p>
+            <mat-accordion>
+                <ng-container *ngFor="let shipUnit of shipUnitForms; let boxIndex = index">
+                    <mat-expansion-panel [expanded]="openedBox === boxIndex" class="mb-3 expansion-panel full-width-content">
+                        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px" 
+                                                    (click)="openedBox = (openedBox === boxIndex) ? undefined : boxIndex">
+                            <mat-panel-title class="align-self-center">
+                                <div>
+                                    <span class="panel-title d-block">Box {{ boxIndex + 1 }}</span>
+                                    <span class="panel-subtitle d-block text-primary-A100">
+                                        <ng-container *ngIf="shipUnit.get('items')?.length == 0">No Items</ng-container>
+                                        <ng-container *ngIf="shipUnit.get('items')?.length > 0">
+                                            {{ shipUnit.get('items').length }} Item{{ shipUnit.get('items').length > 1 ? 's' : '' }}
+                                        </ng-container>
+                                    </span>
+                                </div>
+                            </mat-panel-title>
+                            <mat-panel-description class="mr-0">
+                                <button mat-icon-button matTooltip="Remove box" class="d-inline-block" (click)="removeBox(boxIndex)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </mat-panel-description>
+                        </mat-expansion-panel-header>
+
+                        <ng-template matExpansionPanelContent>
+                            <ng-container *ngIf="shipUnit.get('items').controls.length === 0">
+                                <div class="m-4 d-flex align-items-center">
+                                    <span>This box is empty, start adding some items.</span>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngFor="let boxedItemForm of shipUnit.get('items').controls; let index = index;">
+                                <mat-divider></mat-divider>
+                                <div class="boxed-item-card d-flex align-items-center">
+                                    <div [ngClass]="{'bg-accent-150': !validateQtyInput(qtyToRemove) }" class="qty-container w-25 h-100 d-flex bg-primary-50 p-2 pr-3 align-items-center">
+                                        <button mat-icon-button color="accent" class="mx-2" 
+                                                [disabled]="!validateQtyInput(qtyToRemove)" 
+                                                (click)="removeItemFromBox(boxedItemForm.value, openedBox, qtyToRemove.value)">
+                                            <mat-icon>keyboard_double_arrow_left</mat-icon>
+                                        </button>
+                                        <mat-form-field class="w-50" [ngClass]="{'mat-form-field-invalid': !validateQtyInput(qtyToRemove) }">
+                                            <mat-label>Qty</mat-label>
+                                            <input matInput type="number" name="remove-{{ index }}" #qtyToRemove 
+                                                            [min]="1" 
+                                                            [max]="boxedItemForm.get('qty').value" 
+                                                            [value]="boxedItemForm.get('qty').value">
+                                        </mat-form-field>
+                                    </div>
+                                    <img mat-card-avatar [item]="boxedItemForm.get('itemno').value" class="m-3"/>
+                                    <div class="m-3">
+                                        <p class="m-0 fs-12 font-700">{{ boxedItemForm.get('itemno').value }}</p>
+                                        <div>
+                                            <span class="text-primary">Quantity:</span><span class="text-accent-300 ml-1">{{ boxedItemForm.get('qty').value }}</span>
+                                            <span class="text-primary ml-4">Location:</span><span class="text-accent-300 ml-1">{{ boxedItemForm.get('location').value }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-template>
+                    </mat-expansion-panel>
+                </ng-container>
+            </mat-accordion>
+            <button mat-flat-button class="w-100 alt-btn bg-grey-600" *ngIf="countEmptyBoxes() === 0 && countUnpackedItems() > 0" (click)="addNewBox()">Add box</button>
+        </div>
+    </div>
+</div>

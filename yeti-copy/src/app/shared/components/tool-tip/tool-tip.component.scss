@@ -1,0 +1,26 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.tooltip {
+  box-shadow: rgba(0, 0, 0, 0.3) 0px 0px 20px -5px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #fff;
+  max-width: 420px;
+  min-width: 160px;
+  font-size: 10px;
+  color: mat.get-color-from-palette($grey-palette, A100);
+  &.dark {
+    background: rgba(97,97,97,.9);
+    color: #fff;
+    min-width: 50px;
+  }
+  &.errors {
+    min-width: 120px;
+    text-align: left;
+    padding: 10px;
+    font-size: 11px;
+    color: mat.get-color-from-palette($red-palette, 500);
+    background: mat.get-color-from-palette($red-palette, 50);
+  }
+}

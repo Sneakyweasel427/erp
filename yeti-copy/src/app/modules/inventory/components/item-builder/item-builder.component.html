@@ -1,0 +1,111 @@
+<div *ngIf="errorMessage" class="fs-12 lh-14 pl-30 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{ errorMessage }}
+</div>
+
+<ng-container *ngIf="viewState === 'LOADING'">
+    <div class="my-5">
+        <mat-spinner [color]="['accent']" class="centered"></mat-spinner>
+    </div>
+</ng-container>
+
+<ng-container *ngIf="viewState === 'LIST_COOKBOOKS'">
+    <mat-list>
+        <ng-container *ngFor="let cb of cookbooksCollection.getResults(); let isLast = last;">
+            <mat-list-item class="component-item">
+                <p matLine class="fs-14 lh-18">{{ cb.name }}</p>
+                <p matLine class="fs-12 lh-16 text-grey-800">{{ cb.description }}</p>
+                <button mat-flat-button (click)="selectCookbook(cb)" class="select-component-button bg-primary-300">Start Building</button>
+            </mat-list-item>
+            <mat-divider *ngIf="!isLast" class="border-primary-400"></mat-divider>
+        </ng-container>
+    </mat-list>
+</ng-container>
+
+<ng-container *ngIf="['COOKBOOK_BUILDER', 'SEARCHING_COMPONENTS', 'BUILDING_ITEM'].includes(viewState)">
+    <div class="d-flex h-100">
+        <div class="col-8 border-right col-steps">
+            <mat-list class="pt-0">
+                <ng-container *ngFor="let component of cookbook.components; let isLast = last">
+                    <mat-list-item [disabled]="component.disabled" (click)="goToComponent(component)" class="component-step cursor-pointer" [ngClass]="{'selected': stepComponent === component}">
+                        <h3 matLine>
+                            {{ component.fullname ? component.fullname : component.title }}
+                            <span *ngIf="component.required" class="text-danger">&nbsp;*</span>
+                        </h3>
+                        <p matLine class="fs-12 lh-16 text-grey-800">
+                            {{ component._id ? component._id : component.desc }}
+                        </p>
+                        <mat-icon *ngIf="!component._id">chevron_right</mat-icon>
+                        <mat-icon *ngIf="component._id && component.valid" class="text-success">check_circle</mat-icon>
+                        <mat-icon *ngIf="component._id && !component.valid" class="text-error" [matTooltip]="component.error">warning</mat-icon>
+                    </mat-list-item>
+                    <mat-divider *ngIf="!isLast"></mat-divider>
+                </ng-container>
+            </mat-list>
+        </div>
+        <div class="col-18 col-items pb-4">
+            <div class="row py-3 header">
+                <div class="col d-flex flex-column justify-content-between">
+                    <div>
+                        <span>{{ itemsCollection.getTotal() }}</span>
+                        <span class="text-grey-800">&nbsp; {{ stepComponent?.title | lowercase }}(s) found</span>
+                    </div>
+                    <div *ifAllowed="['cookbook.properties.ignoreConstraints.create']">
+                        <mat-checkbox [(ngModel)]="cookbook.ignoreConstraints" (change)="onIgnoreConstraintsChange()">Ignore Constraints</mat-checkbox>
+                    </div>
+                </div>
+                <div class="col text-right">
+                    <mat-form-field appearance="fill" disableRipple>
+                        <input matInput [(ngModel)]="searchKeyword" (keyup.enter)="searchInComponents()" placeholder="Search for components ...">
+                        <mat-icon *ngIf="!searchKeyword" matSuffix>search</mat-icon>
+                        <mat-icon *ngIf="searchKeyword" matSuffix (click)="clearSearch()" class="cursor-pointer">close</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div *ngIf="['SEARCHING_COMPONENTS', 'BUILDING_ITEM'].includes(viewState)" class="my-5">
+                        <mat-spinner [diameter]="64" color="accent" class="centered"></mat-spinner>
+                    </div>
+                    <mat-list *ngIf="viewState === 'COOKBOOK_BUILDER'">
+                        <ng-container *ngFor="let item of itemsCollection.getResults(); let isLast = last;">
+                            <mat-list-item class="component-item" [ngClass]="{'selected': item._id === stepComponent._id}">
+                                <img matListAvatar width="80" height="50" [item]="item._id">
+                                <p matLine class="fs-14 lh-18">{{ item.fullname }}</p>
+                                <p matLine class="fs-12 lh-16 text-grey-800">{{ item._id }}</p>
+                                <button mat-flat-button (click)="addComponent(stepComponent, item)" class="select-component-button bg-primary-300">Use this</button>
+                                <button mat-flat-button (click)="removeComponent(stepComponent)" class="remove-component-button bg-accent-300 text-white">Remove</button>
+                            </mat-list-item>
+                            <mat-divider *ngIf="!isLast" class="border-primary-400"></mat-divider>
+                        </ng-container>
+                    </mat-list>
+                </div>
+            </div>
+            <div class="row" *ngIf="itemsCollection.getLastPage() > 1">
+                <div class="col text-center">
+                    <button mat-icon-button class="mx-10 text-grey-1000" (click)="prevComponentsPage()" [disabled]="itemsCollection.getPage() === 1"> 
+                        <mat-icon>chevron_left</mat-icon>
+                    </button> 
+                    <button mat-icon-button class="mx-10 text-grey-1000" (click)="nextComponentsPage()" [disabled]="itemsCollection.getPage() === itemsCollection.getLastPage()"> 
+                        <mat-icon>chevron_right</mat-icon>
+                    </button> 
+                </div>
+            </div>
+        </div>
+        <div class="col-10 py-3 border-left col-result">
+            <ng-container *ngIf="!builtItem?._id">
+                <img *ngIf="builtImages?.length > 0" [src]="builtImages[0]" size="md" width="700" class="rounded border-primary-600 img-fluid" />
+                <div *ngIf="builtImages?.length === 0" class="placeholder-built-item">
+                    <mat-icon>category</mat-icon>
+                    <p class="fs-24 text-primary-500 text-center">Select more components</p>
+                </div>
+            </ng-container>
+            <ng-container *ngIf="builtItem?._id">
+                <img [item]="builtItem" size="md" width="700" (click)="openItemImagesLightbox(builtItem)" class="rounded border-primary-600 img-fluid" />
+                <h2>{{ builtItem.fullname }}</h2>
+                <p class="fs-14 lh-18 text-grey-800">{{ builtItem._id }}</p>
+                <p class="font-700 fs-20 text-accent-950">Total: {{ builtItem | map:mapItemPrice:pricelist | currency:'USD' }}</p>
+            </ng-container>
+        </div>
+    </div>
+</ng-container>

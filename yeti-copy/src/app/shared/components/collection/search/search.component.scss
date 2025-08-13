@@ -1,0 +1,22 @@
+input {
+    width: 140px;
+}
+
+.invisible {
+    visibility: hidden;
+}
+
+.open-wrapper {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 16px;
+    color: #adadad;
+    font-size: 14px;
+    line-height: 14px;
+    border-color: #ebebeb;
+    background: #ebebeb;
+
+    mat-icon {
+        cursor: pointer;
+    }
+}

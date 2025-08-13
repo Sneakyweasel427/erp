@@ -1,0 +1,166 @@
+<div class="pb-4 pt-2">
+<div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <div class="py-4">
+    <ng-container *ngIf="loading">
+      <div class="container px-0">
+        <app-user-loading-skeleton></app-user-loading-skeleton>
+      </div>
+
+    </ng-container>
+    <div class="container px-0">
+      <mat-card *ngIf="!loading && user" class="mb-3 document-main-details">
+        <mat-card-header
+          class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+          <mat-card-title>
+            {{ user.name }}
+          </mat-card-title>
+          <div class="pl-3 ml-auto header-margin-right d-flex">
+            <div *ngIf="user.status" class="user-status outlined-user">
+              <mat-label class="m-auto d-flex align-items-center">
+                <ng-container [ngSwitch]="user.status">
+                  <i *ngSwitchCase="'ACTIVE'" class="material-icons mr-2 text-success">check_circle</i>
+                  <i *ngSwitchCase="'PENDING'" class="material-icons mr-2 text-warn">hourglass_empty</i>
+                  <i *ngSwitchCase="'INACTIVE'" class="material-icons mr-2 text-error">do_not_disturb</i>
+                </ng-container>
+                {{ user.status }}
+              </mat-label>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button mat-icon-button
+                    (click)="openUserChangeStatusModal()"
+                    class="action text-primary cursor-pointer"
+                    [matTooltip]="user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'">
+              <i *ngIf="user.status === 'ACTIVE'" class="material-icons">
+                do_not_disturb_on
+              </i>
+              <i *ngIf="user.status === 'INACTIVE'" class="material-icons">
+                check_circle
+              </i>
+            </button>
+            <button mat-icon-button
+                    (click)="openUserDeleteModal()"
+                    class="action text-primary edit cursor-pointer"
+                    matTooltip="Delete user">
+              <i class="material-icons">
+                delete
+              </i>
+            </button>
+          </div>
+          <div class="edit-space row-actions">
+            <button mat-icon-button
+                    (click)="openUserEditModal()"
+                    class="action text-primary edit cursor-pointer"
+                    matTooltip="Edit">
+              <i class="material-icons">
+                edit
+              </i>
+            </button>
+          </div>
+          <mat-card-subtitle>
+            <span class="customer-id"> {{ user.type }} </span>
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="overview-block">
+            <div class="row p-0 m-0 info-col-wrapper">
+
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                <div class="row m-0 p-0">
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label pr-0 pl-0">
+                        <i class="material-icons">info</i>Email:
+                      </div>
+                      <div
+                        class="col-sm value text-truncate margin-icon-left">
+                        <a *ngIf="user.credentials.email"
+                           [href]="'mailto:' + user.credentials.email"
+                           class="text-accent-A600">{{user.credentials.email}}</a>
+                        <span *ngIf="!user.credentials.email">N/A</span>
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Phone:
+                      </div>
+                      <div class="col-sm value">
+                        {{user.phone ? (user.phone | formatPhone) : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Last Seen:
+                      </div>
+                      <div class="col-sm value">
+                        {{ (user | map:getLastLogin) ? ((user | map:getLastLogin) * 1000 | date:'MM/dd/yyyy') : 'N/A' }}
+                      </div>
+                    </div>
+                    <div class="expand-button margin-icon-left text-center" (click)="setColumnVisibility()">
+                        <span
+                          class="expand material-icons text-primary">{{isColVisible ? 'expand_less' : 'more_horiz'}}</span>
+                    </div>
+                  </div>
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order">
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label  pr-0 pl-0 d-flex align-items-center">
+                        <i class="material-icons">account_circle</i>Account Type:
+                      </div>
+                      <div class="col-sm margin-icon-left value">
+                        {{ user.type ? user.type : 'N/A'}}
+                      </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Rep. Code:
+                      </div>
+                      <div class="col-sm value">
+                        {{user.repcode ? (user.repcode | uppercase) : 'N/A'}}</div>
+                    </div>
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">Subrep. Code:</div>
+                      <div class="col-sm value">
+                        {{user.subrepcode ? (user.subrepcode | uppercase) : 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                <div class="row m-0 p-0">
+                  <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm  d-flex label pr-0 pl-0 d-flex align-items-center align-self-start">
+                        <i class="material-icons">manage_accounts</i>Roles:
+                      </div>
+                      <div class="col-sm margin-icon-left value" >
+                        <span *ngFor="let role of user.roles" class="w-100 d-block lh-18">{{role | titlecase}}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+              <div class="info-col w-100">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">
+                      textsms</i>Notes:
+                  </div>
+                  <div class="col-36 margin-icon-left p-0 text-black value line-height-address">
+                    {{user.notes ? user.notes : 'N/A'}}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,20 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type" required>
+          <mat-option *ngFor="let type of types" [value]="type.value">{{ type.label }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')" controlFriendlyName="Type" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-36">
+      <mat-form-field class="w-100">
+        <mat-label>Claim Description</mat-label>
+        <input matInput formControlName="description" placeholder="Claim Description">
+        <app-form-control-error [control]="formGroup.get('description')" controlFriendlyName="Description" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

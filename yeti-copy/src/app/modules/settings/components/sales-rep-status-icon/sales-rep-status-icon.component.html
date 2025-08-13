@@ -1,0 +1,3 @@
+<ng-container *ngFor="let current of statuses | async">
+    <mat-icon *ngIf="salesRep.status === current.status" aria-hidden="false" aria-label="{{ current.label }}" class="text-{{ current.color }}">{{ current.matIcon }}</mat-icon>
+</ng-container>

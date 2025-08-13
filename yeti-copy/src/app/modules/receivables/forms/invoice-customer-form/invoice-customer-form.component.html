@@ -1,0 +1,146 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100" [ngClass]="{'mat-form-field-invalid-2': formGroup.get('custno').invalid}">
+        <input #customerSearchInput matInput required placeholder="Customer" formControlName="custno"
+               (keyup.enter)="searchForCustomers(searchResultsCustomers, customerSearchInput.value)">
+        <mat-icon *ngIf="!searchingCustomers && !formGroup.get('custno').value" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForCustomers(searchResultsCustomers, customerSearchInput.value)">search</mat-icon>
+        <mat-icon *ngIf="!searchingCustomers && formGroup.get('custno').value" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); clearCustomer()">close</mat-icon>
+        <mat-spinner *ngIf="searchingCustomers" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+        <app-form-control-error [control]="formGroup.get('custno')" controlFriendlyName="Customer" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>
+<ng-container *ngIf="customer">
+  <div class="row">
+    <div class="col-36 col-xl-18">
+      <div class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Customer Details
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Customer No.:</div>
+              <div class="value">{{customer._id}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Order Value:</div>
+              <div class="value">{{customer.custname}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Order NET:</div>
+              <div class="value">{{customer.payment.terms}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Order Date:</div>
+              <div class="value">{{customer.payment.pricelist}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-36 col-xl-18">
+      <div class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Billing Information
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Name:</div>
+              <div class="value">{{customer._id}}<br>{{customer.custname}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Address:</div>
+              <div class="value">
+                {{customer.billing.address}}<br>
+                {{customer.billing.city}}, {{customer.billing.state}}, {{customer.billing.zip}}<br>
+                {{customer.billing.country}}
+              </div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Buyer Name:</div>
+              <div class="value">{{customer.addressbook[0].firstname && customer.addressbook[0].lastname ? customer.addressbook[0].firstname + ' ' + customer.addressbook[0].lastname : customer.addressbook[0].firstname && !customer.addressbook[0].lastname ? customer.addressbook[0].firstname : customer.addressbook[0].lastname && !customer.addressbook[0].firstname ? customer.addressbook[0].lastname : 'N/A'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Phone:</div>
+              <div class="value">{{customer.addressbook[0].phone[0]?.value ? customer.addressbook[0].phone[0].value : 'N/A'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Email:</div>
+              <div class="value">{{customer.addressbook[0].email[0]?.value ? customer.addressbook[0].email[0].value : 'N/A'}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-container d-flex">
+        <div class="row w-100">
+          <div class="info-title col-12 pr-15">
+            Shipping Information
+          </div>
+          <div class="details col-24">
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Address:</div>
+              <div class="value">
+                {{customer.billing.address}}<br>
+                {{customer.billing.city}}, {{customer.billing.state}}, {{customer.billing.zip}}<br>
+                {{customer.billing.country}}
+              </div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Contact Name:</div>
+              <div class="value">{{customer.addressbook[0].firstname && customer.addressbook[0].lastname ? customer.addressbook[0].firstname + ' ' + customer.addressbook[0].lastname : customer.addressbook[0].firstname && !customer.addressbook[0].lastname ? customer.addressbook[0].firstname : customer.addressbook[0].lastname && !customer.addressbook[0].firstname ? customer.addressbook[0].lastname : 'N/A'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Phone:</div>
+              <div class="value">{{customer.addressbook[0].phone[0]?.value ? customer.addressbook[0].phone[0].value : 'N/A'}}</div>
+            </div>
+            <div class="info d-flex justify-content-between">
+              <div class="label pr-15">Email:</div>
+              <div class="value">{{customer.addressbook[0].email[0]?.value ? customer.addressbook[0].email[0].value : 'N/A'}}</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</ng-container>
+
+<ng-template #searchResultsCustomers>
+  <mat-spinner *ngIf="!customerSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="customerSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="customerSearchResults">
+      <ng-container matColumnDef="custname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.custname }} </td>
+      </ng-container>
+      <ng-container matColumnDef="custno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. #</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.city }} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.state }} </td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country</th>
+        <td mat-cell *matCellDef="let customer"> {{ customer.billing.country }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['custname', 'custno', 'city', 'state', 'country']"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: ['custname', 'custno', 'city', 'state', 'country']; let customerIndex=index"
+          (click)="selectCustomer(customerSearchResults[customerIndex])"></tr>
+    </table>
+  </div>
+</ng-template>

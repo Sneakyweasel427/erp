@@ -1,0 +1,17 @@
+<form [formGroup]="formGroup">
+    <div class="row my-5">
+        <div class="col text-center">
+            <mat-card *ngFor="let type of types"
+                      class="item-type-card text-center" 
+                      [ngClass]="{'selected': formGroup.get('type').value === type.value}"
+                      (click)="formGroup.get('type').setValue(type.value)">
+                <mat-card-content>
+                    <div class="fs-18 w-100 mb-3">{{ type.label }}</div>
+                    <div class="w-100 text-center pt-2 pb-4">
+                        <mat-icon>check_circle_outline</mat-icon>
+                    </div>
+                </mat-card-content>
+            </mat-card>
+        </div>
+    </div>
+</form>

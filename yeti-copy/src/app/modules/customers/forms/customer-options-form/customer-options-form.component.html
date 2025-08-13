@@ -1,0 +1,126 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Customer Group</mat-label>
+        <mat-select formControlName="idgrp">
+          <mat-option *ngFor="let group of customerGroups" [value]="group._id">{{group._id}}</mat-option>
+        </mat-select>
+
+        <app-form-control-error [control]="formGroup.get('idgrp')"
+                                controlFriendlyName="Group"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+
+    <div class="col"
+         formGroupName="options">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="taxid"
+               placeholder="Tax ID">
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row mt-30"
+       formGroupName="options">
+    <div class="col-18">
+      <div class="row">
+        <div class="col-27">
+          <p class="mb-0">Require Exemption Certificate</p>
+        </div>
+        <div class="col text-right">
+          <mat-slide-toggle formControlName="exemptionrequired"></mat-slide-toggle>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-2"
+       formGroupName="options">
+    <div class="col-18">
+      <div class="row">
+        <div class="col col-27">
+          <p class="mb-0">Allow Backorders</p>
+        </div>
+        <div class="col text-right">
+          <mat-slide-toggle formControlName="allowbo"></mat-slide-toggle>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-2 mb-10"
+       formGroupName="options">
+    <div class="col-18">
+      <div class="row">
+        <div class="col-27">
+          <p class="mb-0">Allow Partial Shipments</p>
+        </div>
+        <div class="col text-right">
+          <mat-slide-toggle formControlName="partialship"></mat-slide-toggle>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="row"
+       formGroupName="options">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Ship Via</mat-label>
+        <mat-select formControlName="shipvia">
+          <mat-option *ngFor="let shipmentMethod of shipmentMethods" [value]="shipmentMethod._id">{{shipmentMethod._id}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('options').get('shipvia')"
+                                controlFriendlyName="Ship Via"
+                                matSuffix>
+        </app-form-control-error>
+
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="shipviadesc"
+               placeholder="Ship Via Desc.">
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row"
+       formGroupName="options">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Ship From</mat-label>
+        <mat-select formControlName="shipfrom">
+          <mat-option *ngFor="let itemLocation of itemLocations" [value]="itemLocation._id">{{itemLocation._id}}</mat-option>
+        </mat-select>
+
+        <app-form-control-error [control]="formGroup.get('options').get('shipfrom')"
+                                controlFriendlyName="Ship From"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Preferred Communication</mat-label>
+        <mat-select formControlName="communication">
+          <mat-option *ngFor="let wayOfCommunication of preferredCommunicationWays"
+                      [value]="wayOfCommunication">
+            {{wayOfCommunication}}</mat-option>
+        </mat-select>
+
+        <app-form-control-error [control]="formGroup.get('options').get('communication')"
+                                controlFriendlyName="Preferred Communication"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

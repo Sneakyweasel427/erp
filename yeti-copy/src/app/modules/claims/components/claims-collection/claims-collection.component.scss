@@ -1,0 +1,22 @@
+@import "src/assets/style/material/variables";
+
+mat-cell,
+mat-header-cell {
+    &.mat-column-status {
+        max-width: 55px;
+        .status-icon {
+            line-height: 1;
+        }
+    }
+    &.mat-column-claimno  {
+        max-width: 110px;
+    }
+    &.mat-column-audit_created,
+    &.mat-column-salereps,
+    &.mat-column-invno {
+        max-width: 150px;
+    }
+    &.mat-column-value {
+        max-width: 120px;
+    }
+}

@@ -1,0 +1,57 @@
+<div class="row">
+  <div class="mt-5 col-36">
+    <h4>Shipping Boxes</h4>
+  </div>
+</div>
+
+<form [formGroup]="formGroup">
+  <ng-container *ngIf="shipunits.controls.length === 0">
+    <div class="d-flex">
+      <mat-icon class="text-warn mr-2">info</mat-icon>
+      <span class="text-warn align-self-center">No ship units added.</span>
+    </div>
+    
+  </ng-container>
+  <div class="row py-1 flex" *ngFor="let unitForm of shipunits.controls; let i = index" formArrayName="shipunits">
+    <ng-container [formGroup]="unitForm">
+      <div class="col-2 pt-4"><span class="font-500 text-primary">{{ unitForm.get('unit').value }}</span></div>
+      <div class="col-8">
+        <mat-form-field class="w-100">
+          <input matInput type="number" formControlName="width" required placeholder="Width (inches)">
+          <app-form-control-error [control]="unitForm.get('width')" controlFriendlyName="Width" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-8">
+        <mat-form-field class="w-100">
+          <input matInput type="number" formControlName="length" required placeholder="Length (inches)">
+          <app-form-control-error [control]="unitForm.get('length')" controlFriendlyName="Length" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-8">
+        <mat-form-field class="w-100">
+          <input matInput type="number" formControlName="height" required placeholder="Height (inches)">
+          <app-form-control-error [control]="unitForm.get('height')" controlFriendlyName="Height" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-8">
+        <mat-form-field class="w-100">
+          <input matInput type="number" formControlName="weight" required placeholder="Weight (lbs)">
+          <app-form-control-error [control]="unitForm.get('weight')" controlFriendlyName="Weight" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col-2 d-flex justify-content-center align-self-start" style="overflow: hidden;">
+        <div class="pt-3 text-left">
+          <button mat-icon-button type="button" matTooltip="Remove package" class="icon-close" (click)="onRemoveShipUnit(i);"></button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="row pb-1 pt-4">
+    <div class="my-3 col-auto">
+      <button mat-flat-button color="accent" class="w-100 align-middle alt-btn mat-elevation-z" (click)="onAddShipUnit(); $event.preventDefault()">
+        <span class="plus">Add Package</span>
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,99 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+    <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="pageReady">
+      <div class="dasboard-tabs-wrapper mb-30">
+        <div class="row p-0 pb-4 pt-2 m-0 justify-content-start">
+          <div class="col px-0 status-border" *ngFor="let tab of stats">
+            <a mat-button [color]="tab.color" class="w-100 h-100" [routerLink]="['/', 'vendors', 'vendors', 'list']" [queryParams]="{ f__tab: tab.name }" tabindex="1">
+              <span class="fs-16 lh-24">{{tab.label | titlecase}}</span>
+              <span class="text-black fs-20 d-block negative-top">{{ tab.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row m-0 p-0  dashboard-cards">
+        <div class="col-17 col-sm-36 col-md-36 col-lg-36 col-xl-17 pr-xl-4 pl-0 card">
+          <app-advanced-search module="vendors" [route]="['/', 'vendors', 'vendors', 'list']" [filters]="filters" placeholder="Search Vendors..." (save)="refSearches.saveSearch($event)"></app-advanced-search>
+          <app-saved-searches #refSearches module="vendors" [route]="['/', 'vendors', 'vendors', 'list']"></app-saved-searches>
+        </div>
+        <div *ngIf="dashboards.length" class="col-18 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 pl-xl-4 card">
+
+          <div *ngFor="let dashboard of dashboards; let dashboardIndex = index" class="pt-3 px-0 w-100 stickyHeader">
+            <span class="text-black d-block search-label pb-10 fs-16 lh-24 row-border-bottom border-primary-600">{{ dashboard.title + ':'}}</span>
+            <mat-table mat-table
+                       class="app-collection-results"
+                       [ngClass]="{ 'no-border': vendorsCollections[dashboardIndex].getResults()?.length === 1 }"
+                       [dataSource]="vendorsCollections[dashboardIndex].getResults()">
+              <ng-conatiner matColumnDef="status">
+                <mat-cell *matCellDef="let vendor" class="justify-content-center">
+                  <app-vendor-status-icon [vendor]="vendor"></app-vendor-status-icon>
+                </mat-cell>
+              </ng-conatiner>
+              <ng-container matColumnDef="vendor">
+                <mat-cell *matCellDef="let vendor" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate">{{vendor._id}}</div>
+                    <div class="text-truncate"><b>{{vendor.vendname}}</b></div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="group" *ngIf="authService.isAllowed('vendors.properties.idgrp.read')">
+                <mat-cell *matCellDef="let vendor">
+                  <div class="mat-cell-contents">
+                    <div class="info-block">
+                      <div class="left">
+                        <div class="text-truncate" *ifAllowed="['vendors.properties.idgrp.read']"> {{ vendor.idgrp }} </div>
+                      </div>
+                    </div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <ng-container matColumnDef="address">
+                <mat-cell *matCellDef="let vendor">
+                  <div class="mat-cell-contents">
+                    <div class="info-block">
+                      <div class="left">
+                        <div class="text-truncate">{{ vendor.address.city }}, {{ vendor.address.state }}</div>
+                        <div class="text-truncate">{{ vendor.address.zip }}</div>
+                      </div>
+                      <div class="right pl-10">
+                        <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="address"></i>
+                      </div>
+                    </div>
+                    <ng-template #address>
+                      <div class="address-tooltip">
+                        <div class="row">
+                          <div class="col-2" *ngIf="vendor.address.country === 'USA'">
+                            <mat-icon *ngIf="vendor.address.isValid === 'api_validated'" class="text-success material-icons-outlined">where_to_vote</mat-icon>
+                            <mat-icon *ngIf="vendor.address.isValid === 'user_validated'" class="text-warning material-icons-outlined">person_pin_circle</mat-icon>
+                            <mat-icon *ngIf="vendor.address.isValid === 'invalid'" class="text-danger material-icons-outlined">fmd_bad</mat-icon>
+                          </div>
+                          <div class="col">
+                            <p>{{ vendor.address.address }}</p>
+                            <span class="d-block" [innerHTML]="vendor.address.notes | preserveNewLine"></span>
+                            <p>{{ vendor.address.city }}, {{ vendor.address.state }}, {{ vendor.address.zip }}</p>
+                            <p>{{ vendor.address.country | map:getCountryName.bind(this) }}</p>
+                            <p *ngIf="vendor.address.rdi"><span class="text-capitalize">{{vendor.address.rdi | lowercase}} </span>address</p>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </div>
+                </mat-cell>
+              </ng-container>
+              <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-12"> No documents found</td>
+              </tr>
+              <mat-row *matRowDef="let vendor; columns: tableColumns" (click)="goToVendorDetails($event, vendor)"></mat-row>
+            </mat-table>
+            <div *ngIf="vendorsCollections[dashboardIndex].getTotal() > dashboard.limit" class="load-more-button mt-2 mb-2 text-center"
+                 [routerLink]="['/', 'vendors', 'vendors', 'list']" [queryParams]="{ f__tab: 'hold' }">
+              <span class="text-primary">show all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

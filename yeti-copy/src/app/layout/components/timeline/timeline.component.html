@@ -1,0 +1,110 @@
+<div class="row py-4 px-4 m-0 h-100 align-content-start">
+  <div class="col-30 align-self-center pl-0">
+      <h2 class="text-accent-950 m-0">Timeline</h2>
+  </div>
+  <div class="col-6 align-self-center text-right pr-0">
+      <span class="rounded-circle cursor-pointer close-btn d-flex justify-content-center align-items-center" (click)="close()">
+          <i class="material-icons  text-grey-A300">close</i>
+      </span>
+  </div>
+  <div *ngIf="loadingLogs && collectionHandler.getPage() === 1" class="loading-spinner-container h-100 w-100">
+    <mat-spinner [color]="['accent']"  class="centered"></mat-spinner>
+  </div>
+  <ng-container *ngIf="!logs.length">
+    <div class="fs-14 w-100 text-center h-100 d-flex justify-content-center align-items-center">
+      <div>
+        No logs found.
+      </div>
+    </div>
+  </ng-container>
+
+  <div *ngIf="logs.length" class="mt-5 pb-5 w-100">
+    <div class="content">
+      <mat-accordion [multi]="false">
+        <mat-expansion-panel *ngFor="let log of logs" class="card w-100 mb-3 expansion-panel">
+          <mat-expansion-panel-header class="d-flex align-items-center content-between pl-15 pr-15" collapsedHeight="72px">
+            <mat-panel-title class="align-self-center">
+              <div>
+            <span class="panel-title d-block fs-14">
+              <div class="d-flex">
+                <div class="d-flex align-items-center icon-container text-primary">
+                  <div class="icon-container-inner d-flex align-items-center justify-content-center">
+                    <mat-icon *ngIf="log.action === 'created'">add_circle</mat-icon>
+                    <mat-icon *ngIf="log.action === 'updated'">edit</mat-icon>
+                  </div>
+                </div>
+                <div class="pl-15">
+                  <div class="title font-500">{{ log.createdBy.name }}</div>
+                  <div class="time">{{ log.createdAt !== 0 ? (log.createdAt * 1000 | date: 'MM/dd/yyyy H:mm' | notAvailableInfo) : 'N/A' }}</div>
+                </div>
+              </div>
+            </span>
+                <span class="panel-subtitle d-block text-primary-A100 pl-15 fs-14">Document {{ log.action === 'created' ? 'created' : 'fields updated' }}</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          
+          <ng-template matExpansionPanelContent>
+            <button mat-flat-button color="accent" class="w-100" (click)="showDocumentVersion(log)">View This Version</button>
+            <div *ngIf="log.modified.length" class="pt-3">
+              <div class="label text-accent-A600 font-500">Modified fields:</div>
+              <ng-container *ngFor="let entry of log.modified">
+                <ng-container *ngFor="let item of entry">
+                  <div class="name pt-2 text-primary-700">{{ item.label }}</div>
+                  <div class="value pb-2">{{ 'from ' + (item.prevValue ? item.prevValue : 'N/A') }}{{' to ' + (item.currValue ? item.currValue : 'N/A') }}</div>
+                </ng-container>
+              </ng-container>
+            </div>
+            <div *ngIf="log.added.length" class="pt-3">
+              <div class="label text-accent-A600 font-500">Added fields:</div>
+              <ng-container *ngFor="let entry of log.added">
+                <ng-container *ngFor="let item of entry">
+                  <div class="name pt-2 text-primary-700">{{item.label}}</div>
+                  <div class="value pb-2">{{ item.currValue ? item.currValue : 'N/A' }}</div>
+                </ng-container>
+              </ng-container>
+
+            </div>
+            <div *ngIf="log.removed.length" class="pt-3">
+              <div class="label text-accent-A600 font-500">Removed fields:</div>
+              <ng-container *ngFor="let entry of log.removed">
+                <ng-container *ngFor="let item of entry">
+                  <div class="name pt-2 text-primary-700">{{ item.label }}</div>
+                  <div class="value pb-2">{{ item.prevValue ? item.prevValue : 'N/A' }}</div>
+                </ng-container>
+              </ng-container>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <button mat-flat-button
+              *ngIf="collectionHandler.getPage() < collectionHandler.getLastPage()"
+              [disabled]="loadingLogs"
+              (click)="loadMore()"
+              color="accent" class="mt-2">
+        <span>
+          <ng-container *ngIf="loadingLogs">Loading....</ng-container>
+          <ng-container *ngIf="!loadingLogs">Load More</ng-container>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #templateDialogFullView>
+  <div *ngIf="loadingDocument" class="loading-spinner-container h-100 w-100">
+    <mat-spinner [color]="['accent']"  class="centered"></mat-spinner>
+  </div>
+
+  <ng-contaner *ngIf="!loadingDocument">
+    <div [ngSwitch]="resource" class="px-4">
+      <app-customer-details *ngSwitchCase="resourceType.CUSTOMER" [customer]="document" [readonly]="true"></app-customer-details>
+      <app-order-details *ngSwitchCase="resourceType.ORDER" [order]="document" [readonly]="true"></app-order-details>
+      <app-project-details *ngSwitchCase="resourceType.PROJECT" [project]="document" [readonly]="true"></app-project-details>
+      <app-lead-details *ngSwitchCase="resourceType.LEAD" [lead]="document" [readonly]="true"></app-lead-details>
+    </div>
+  </ng-contaner>
+</ng-template>

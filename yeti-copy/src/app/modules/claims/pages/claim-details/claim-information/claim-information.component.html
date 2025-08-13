@@ -1,0 +1,373 @@
+<div class="py-4">
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-claim-loading-skeleton *ngIf="loading"></app-claim-loading-skeleton>
+    <mat-card *ngIf="claim && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{ claim._id }}</mat-card-title>
+        <mat-card-subtitle>
+          <span *ngIf="!authService.isAllowed('customers.methods.read')" class="font-500">
+            <span>{{ claim.custname }}</span>
+          </span>
+          <span *ngIf="authService.isAllowed('customers.methods.read')" class="font-500 text-accent-A600">
+             <a [routerLink]="['/customers/customers', claim.custno]" target="_blank">{{ claim.custname }}</a>
+          </span>
+        </mat-card-subtitle>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status">
+            <mat-label class="m-auto">
+              <app-claim-status-icon [claim]="claim" class="mr-2"></app-claim-status-icon>
+              <span class="text-primary align-middle">{{ claim.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="edit-space row-actions">
+          <ng-container *ngIf="claim.status === 'OPEN'">
+            <button mat-icon-button (click)="closeClaim()" *ifAllowed="['claims.methods.update']">
+              <i matTooltip="Close" class="text-primary material-icons">cancel</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="claim.status === 'PENDING'">
+            <button mat-icon-button (click)="reopenClaim()" *ifAllowed="['claims.methods.update']">
+              <i matTooltip="Open" class="text-primary material-icons">folder_open</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="claim.status === 'CLOSED' && (claim.resolution === 'DENIED' || claim.resolution === 'CANCELED')">
+            <button mat-icon-button (click)="reopenClaim()" *ifAllowed="['claims.methods.update']">
+              <i matTooltip="Reopen" class="text-primary material-icons">folder_open</i>
+            </button>
+          </ng-container>
+        </div>
+        <div class="edit-space row-actions" *ifAllowed="['print.methods.read']">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="claims" [identifier]="claim._id" [printTemplates]="printTemplates" [documentStatus]="claim.status"></app-print-button>
+        </div>
+        <ng-container *ngIf="claim | map:_hasEdit.bind(this)">
+          <div class="edit-space row-actions">
+            <button matTooltip="Edit" *ifAllowed="['claims.methods.update']" mat-icon-button (click)="openClaimEditModal()" class="action text-primary edit cursor-pointer">
+              <i class="material-icons">edit</i>
+            </button>
+          </div>
+        </ng-container>
+
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.custno.read']">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">person</i>Customer No:
+                    </div>
+                    <div class="col-sm value text-truncate margin-icon-left">
+                      <span *ngIf="!authService.isAllowed('customers.methods.read') || !claim.custno" class="font-500">
+                        <span>{{ claim.custno | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('customers.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/customers/customers', claim.custno]" target="_blank">{{ claim.custno }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.idgrp.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Group:
+                    </div>
+                    <div class="col-sm value text-truncate">
+                      {{ claim.idgrp | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.idgrp.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Invoice No.:
+                    </div>
+                    <div class="col-sm value text-truncate">
+                      <span *ngIf="!authService.isAllowed('invoices.methods.read') || !claim.linked.invoice?.id" class="font-500">
+                        <span>{{ claim.linked.invoice?.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('invoices.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/receivables/invoices', claim.linked.invoice?.id]" target="_blank">{{ claim.linked.invoice?.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.shipvia.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship Via:
+                    </div>
+                    <div class="col-sm value">
+                      {{ claim.shipvia | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.shipviadesc.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Description:
+                    </div>
+                    <div class="col-sm value">
+                      {{ claim.shipviadesc | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['claims.properties.shiptrack.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship. Track.:
+                    </div>
+                    <div class="col-sm value">
+                      {{ claim.shiptrack | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{ showMidColumn ? 'expand_less' : 'more_horiz' }}</span>
+                  </div>
+                </div>
+
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label px-0">
+                      <i class="material-icons">local_shipping</i>Shipped to:
+                    </div>
+                    <div class="col-sm value margin-icon-left line-height-address">
+                      <span *ngIf="claim.shipto.address || claim.shipto.city || claim.shipto.state || claim.shipto.zip">
+                        <i *ngIf="claim.shipto.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                        <i *ngIf="claim.shipto.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                        <i *ngIf="claim.shipto.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                        <span>{{ claim.shipto.address }}</span><br/>
+                        <span class="d-block" [innerHTML]="claim.shipto.notes | preserveNewLine"></span>
+                        <span>{{ claim.shipto.city }},</span><span *ngIf="claim.shipto.city && claim.shipto.state"> {{ claim.shipto.state }}, {{ claim.shipto.zip }}</span><br/>
+                        <span>{{ countriesService.getCountryByIso3(claim.shipto.country)?.countryName }}</span>
+                      </span>
+                      <div *ngIf="!(claim.shipto.address && claim.shipto.city && claim.shipto.state && claim.shipto.zip)">
+                        <span>N/A</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Shipped To Address Type:</div>
+                    <div class="col-sm  value">
+                      {{ claim.shipto.rdi | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">settings</i>Entered By:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      <span>{{ claim.audit.created.by.user }}<br/><span>on {{ claim.audit.created.date.timestamp !== 0 ? (claim.audit.created.date.timestamp * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span></span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Last Maintained:
+                    </div>
+                    <div class="col-sm value">
+                      <span>{{ claim.audit.updated.by.user }}<br/><span>on {{ claim.audit.updated.date.timestamp !== 0 ? (claim.audit.updated.date.timestamp * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}</span></span>
+                    </div>
+                  </div>
+                  <ng-container *ngIf="claim.resolution === 'CREDITRETURN' || claim.resolution === 'REFUNDRETURN' || claim.resolution === 'REFUNDDESTROY'">
+                    <div class="row item mr-0 ml-0">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0">
+                        Return Location:
+                      </div>
+                      <div class="col-sm value">
+                        {{ claim.return_location | notAvailableInfo }}
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">textsms</i>Description:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                    {{ claim.description | notAvailableInfo }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">info</i>Type:
+                    </div>
+                    <div class="col-sm value margin-icon-left text-right">
+                      {{ claim.type | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Resolution:
+                    </div>
+                    <div class="col-sm value text-right font-500">
+                      {{ claim.resolution | notAvailableInfo }}
+                    </div>
+                  </div>
+                  <div class="divider" *ngIf="claim.resolution === 'CREDITRETURN' || claim.resolution === 'REFUNDRETURN' || claim.resolution === 'REPLACE' || claim.resolution === 'CREDITDESTROY' || claim.resolution === 'REFUNDDESTROY'"></div>
+                  <div class="row item mr-0 ml-0" *ngIf="claim.resolution === 'CREDITRETURN' || claim.resolution === 'REFUNDRETURN'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      RMA:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span *ngIf="!authService.isAllowed('returns.methods.read') || !claim.linked.rma?.id" class="font-500">
+                        <span>{{ claim.linked.rma?.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('returns.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/returns', claim.linked.rma?.id]" target="_blank">{{ claim.linked.rma?.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="claim.resolution === 'REPLACE'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Replacement Order:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span *ngIf="!authService.isAllowed('orders.methods.read') || !claim.linked.replacement?.id" class="font-500">
+                        <span>{{ claim.linked.replacement?.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('orders.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/sales/orders', claim.linked.replacement?.id]" target="_blank">{{ claim.linked.replacement?.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ngIf="claim.resolution === 'CREDITDESTROY' || claim.resolution === 'REFUNDDESTROY'">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Credit:
+                    </div>
+                    <div class="col-sm value text-right">
+                      <span *ngIf="!authService.isAllowed('credits.methods.read') || !claim.linked.credit?.id" class="font-500">
+                        <span>{{ claim.linked.credit?.id | notAvailableInfo }}</span>
+                      </span>
+                      <span *ngIf="authService.isAllowed('credits.methods.read')" class="font-500 text-accent-A600">
+                         <a [routerLink]="['/receivables/credits', claim.linked.credit?.id]" target="_blank">{{ claim.linked.credit?.id }}</a>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0 text-accent-950 font-700 value text-capitalize">Claim Total:</div>
+                    <div class="col-sm value currency text-accent-950 font-700 text-right sm-icon">
+                      {{ claim.claimtotal ? (claim.claimtotal | currency) : 'N/A' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">textsms</i>Description:
+                </div>
+                <div class="mw-100 margin-icon-left p-0 text-black value line-height-address">{{ claim.description | notAvailableInfo }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-accordion *ngIf="claim && !loading">
+
+      <!--
+      -------------------------------------------- ITEMS  --------------------------------------------
+      -->
+
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Items</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit items on claim</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0" *ifAllowed="['claims.properties.items.update']">
+            <ng-container *ngIf="claim | map:_hasEdit.bind(this)">
+              <button mat-icon-button matTooltip="Edit" class="d-inline-block" (click)="$event.stopPropagation(); openClaimEditItems()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </ng-container>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+            <table class="items-table">
+              <thead class="row-border-bottom row-border-top">
+                <tr class="mat-header-row">
+                  <th></th>
+                  <th class="mat-header-cell"><span>SKU<br/></span>Product Name</th>
+                  <th class="mat-header-cell">Shipped</th>
+                  <th class="mat-header-cell">Claimed</th>
+                  <th class="mat-header-cell">Requested Action</th>
+                  <th class="mat-header-cell">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let item of claim.items; let isLast = last">
+                  <ng-container *ngIf="item.qtyclaim">
+                    <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !item.description }">
+                      <td class="mat-cell text-center">
+                        <img width="80" height="50" [item]="item.itemno">
+                      </td>
+                      <td class="mat-cell">
+                        <div class="text-black">
+                          <span class="mb-1 font-500 d-block">{{ item.itemno | notAvailableInfo }}<br/></span>
+                          <span>{{ item.description }}</span>
+                        </div>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{ item.qtyshipped }}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{ item.qtyclaim }}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <div>{{ item.request | notAvailableInfo }}</div>
+                      </td>
+                      <td class="mat-cell">
+                        <div class="">{{ item.extprice | currency }}</div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="item.damage" [ngClass]="{ 'row-border-bottom': isLast && claim.misc?.length === 0 }">
+                      <td></td>
+                      <td class="pr-0 pl-10" colspan="5">
+                        <div class="row-border-bottom"></div>
+                        <div class="pt-10 pb-10">
+                          <div class="row item m-0 mb-10" *ngIf="item.damage">
+                            <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                              <span class="font-500">Damage Description:</span>
+                              <div class="flex-grow-1 pl-10">{{ item.damage }}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </tbody>
+            </table>
+
+            <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+              <div class="row m-0 p-0">
+                <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+                <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  mt-3 px-0">
+                  <div class="row-border-bottom"></div>
+                  <div class="row item mx-0 my-2">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value text-capitalize">Claim Total:</div>
+                    <div class="col-sm value  text-accent-950 font-700  text-right sm-icon">{{ claim.claimtotal | currency }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

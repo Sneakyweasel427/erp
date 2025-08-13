@@ -1,0 +1,16 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.label-shipunit {
+  color: #b1b1b1;
+}
+
+.line-height-address .icon.material-icons-outlined {
+  margin-left: -32px !important;
+  margin-right: 8px !important;
+  position: absolute;
+}
+
+.height-100 {
+  height: 100%;
+}

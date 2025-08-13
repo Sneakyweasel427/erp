@@ -1,0 +1,37 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Update to Ready for Pickup</h2>
+      <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">Mark shipment as ready for pickup</span>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{ errorMessage }}
+  </div>
+
+  <mat-dialog-content>
+    <mat-spinner *ngIf="loading" [color]="['accent']" class="d-inline"></mat-spinner>
+    <div *ngIf="!loading" class="container px-4 pb-50">
+      <app-shipment-ship-pallets-form [hidden]="currentStep !== STEP_PACKING" [formGroup]="form"></app-shipment-ship-pallets-form>
+      <app-shipment-update-to-be-inv-form [hidden]="currentStep !== STEP_SHIPMENT_DETAILS" [formGroup]="form" [customer]="customer" [countries]="countries" [shipMethods]="shipMethods" [nmfcOptions]="nmfcOptions" [itemClassOptions]="itemClassOptions"></app-shipment-update-to-be-inv-form>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <div class="container">
+      <div class="row">
+        <ng-container *ngIf="currentStep === STEP_PACKING">
+          <button [disabled]="loading" mat-flat-button class="bg-primary-100 col" (click)="cancel()">Cancel</button>
+          <button [disabled]="loading" mat-flat-button color="accent" class="col" (click)="showShipDetailsForm()">Continue</button>
+        </ng-container>
+        <ng-container *ngIf="currentStep === STEP_SHIPMENT_DETAILS">
+          <button [disabled]="loading" mat-flat-button class="bg-primary-100 col" (click)="showPackingForm()">Back</button>
+          <button [disabled]="loading" mat-flat-button color="accent" class="col" (click)="save()">Save</button>
+        </ng-container>
+      </div>
+    </div>
+  </mat-dialog-actions>
+</div>

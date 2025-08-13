@@ -1,0 +1,78 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Items for {{modalData.receipt._id}}</h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  <mat-dialog-content class="p-0">
+    <table class="items-table">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top"></th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Product</th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top"><span class="pl-2">PO No.</span></th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Qty. Inv</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Qty. Rec</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Loc.</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Unit Cost</th>
+        <th class="mat-header-cell  mat-table-sticky mat-table-sticky-border-elem-top">Total</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container *ngFor="let item of modalData.receipt.items; let isLast = last">
+        <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !(item.comments) }">
+          <ng-container matColumnDef="image">
+            <td class="mat-cell text-center">
+              <img width="80" height="50" [item]="item.itemno">
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="product">
+            <td class="mat-cell">
+              <div class="text-black">
+                <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+                <span class="mb-1">{{ item.description }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="po">
+              <td class="mat-cell p-0">
+                <div class="col-sm {{item.ponumber?'text-accent-A600':'text-black'}} value text-truncate">
+                  <a *ngIf="item.ponumber" [routerLink]="['/','purchasing','purchase-orders', item.ponumber]">{{item.ponumber}}</a>
+                  <span *ngIf="!item.ponumber">N/A</span>
+                </div>
+              </td>
+          </ng-container>
+          <ng-container matColumnDef="qtyinv">
+            <td class="mat-cell">
+              <div class="text-black">{{ item.qtyinvoiced }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="qtyrec">
+            <td class="mat-cell font-weight-normal">
+              <span class="text-black">{{ item.qtyreceived }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="loc">
+            <td class="mat-cell">
+              <div class="text-align-right text-black">{{ item.location }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="unit">
+            <td class="mat-cell">
+              <div class="text-align-right text-black">{{ item.unitprice | currency }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="total">
+            <td class="mat-cell">
+              <div class="text-align-right text-black">{{ item.extprice | currency }}</div>
+            </td>
+          </ng-container>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+</div>

@@ -1,0 +1,797 @@
+<div class="py-4">
+  <div class="container px-0">
+    <mat-card class="mb-3 document-main-details" *ngIf="invoice && !loading">
+      <mat-card-header
+        class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title class="font-700">
+          {{invoice._id}}
+        </mat-card-title>
+        <mat-card-subtitle>
+          <span class="invoice-id font-500">
+            <a *ifAllowed="['customers.methods.read']" [routerLink]="['/', 'customers', 'customers', invoice.custno]" target="_blanck">
+              {{ invoice.custname }}
+            </a>
+            <span *ngIf="!authService.isAllowed('customers.methods.read')">{{ invoice.custname }}</span>
+          </span>
+        </mat-card-subtitle>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="invoice-status">
+            <i class="material-icons text-success" *ngIf="invoice.status  === 'SENT'" matTooltip="Invoice sent">mark_email_read</i>
+            <i class="material-icons text-warn" *ngIf="invoice.status  === 'NOTSENT'" matTooltip="Invoice not sent">pending</i>
+            <p *ngIf="invoice.status === 'SENT'">Sent</p>
+            <p *ngIf="invoice.status === 'NOTSENT'">Not Sent</p>
+          </div>
+          <div class="row-actions">
+            <button mat-icon-button (click)="showSendConfirmationEmailDialog()" matTooltip="Send invoice to customer"><i class="text-primary material-icons">send</i></button>
+            <app-print-button *ngIf="printTemplates && printTemplates.length" resource="invoices" [identifier]="invoice._id" [printTemplates]="printTemplates" [documentStatus]="invoice.status"></app-print-button>
+            <button mat-icon-button (click)="exportInvoice()" matTooltip="Export file" class="v-align-top">
+              <mat-icon [svgIcon]="'exportIcon'" class="align-self-center mx-auto cursor-pointer text-primary"></mat-icon>
+            </button>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0  p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">
+                        receipt
+                      </i>Bill to:
+                    </div>
+                    <div class="col-sm value margin-icon-left line-height-address">
+                      <div
+                        *ngIf="invoice.billto.address ||invoice.billto.city || invoice.billto.state || invoice.billto.zip">
+                        <i *ngIf="invoice.billto.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                        <i *ngIf="invoice.billto.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                        <i *ngIf="invoice.billto.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                        <span>{{invoice.billto.address}}</span><br/>
+                        <span class="d-block" [innerHTML]="invoice.billto.notes | preserveNewLine"></span>
+                        <span>{{invoice.billto.city}}, <span
+                          *ngIf="invoice.billto.city && invoice.billto.state"></span> {{invoice.billto.state}}, {{invoice.billto.zip}}
+                      </span><br/>
+                        <span>{{countriesService.getCountryByIso3(invoice.billto.country)?.countryName}}</span>
+                      </div>
+                      <span
+                        *ngIf="!invoice.billto.address && invoice.billto.city && invoice.billto.state && invoice.billto.zip">
+                    N/A
+                  </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-label label margin-icon-left pr-0 pl-0">
+                      Buyer Name:
+                    </div>
+                    <div class="col-sm value text-truncate">
+                      {{invoice.billcontact.name ? invoice.billcontact.name : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Phone:
+                    </div>
+                    <div class="col-sm value">
+                      {{invoice.billcontact.phone ? (invoice.billcontact.phone | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Fax:
+                    </div>
+                    <div class="col-sm value">
+                      {{invoice.billcontact.fax ? (invoice.billcontact.fax | formatPhone) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Email:
+                    </div>
+                    <div
+                      class="col-sm value text-truncate" [ngClass]="{'text-accent-A600':invoice.billcontact.email,'text-black':!invoice.billcontact.email}">
+                      <a *ngIf="invoice.billcontact && invoice.billcontact.email"
+                         [href]="'mailto:' + invoice.billcontact.email">{{invoice.billcontact.email}}</a>
+                      <span *ngIf="!invoice.billcontact.email">N/A</span>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Customer No:
+                    </div>
+                    <div class="col-sm value">
+                      <ng-container  *ngIf="authService.isAllowed('customers.methods.read')">
+                        <a *ngIf="invoice.custno" class="text-accent-A600"  target="_blanck"
+                         [routerLink]="['/', 'customers', 'customers', invoice.custno]"> {{invoice.custno}}</a>
+                      </ng-container>
+                      <ng-container  *ngIf="!authService.isAllowed('customers.methods.read')">
+                        <span class="text-black">{{invoice.custno}}</span>
+                      </ng-container>
+
+                      <span *ngIf="!invoice.custno" class="text-black"> N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['invoices.properties.idgrp.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Group:
+                    </div>
+                    <div class="col-sm value">
+                      {{invoice.idgrp ? invoice.idgrp : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0"  *ifAllowed="['invoices.properties.terms.read']">
+                    <div class="col-sm margin-icon-label label pr-0 pl-0">
+                      <i class="material-icons">monetization_on</i>Terms:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      <i *ngIf="invoice.ccattached && invoice.ccattached.holderName"
+                      matTooltip="Credit card saved on invoice" class="material-icons text-success value-left-icon">credit_score</i>{{invoice.terms ? invoice.terms : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0"  *ifAllowed="['invoices.properties.pricelist.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Price List:
+                    </div>
+                    <div class="col-sm value">
+                      {{invoice.pricelist ? invoice.pricelist : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0 d-flex align-items-center " *ifAllowed="['invoices.properties.taxamt.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-truncate">
+                      Exemption Status:
+                    </div>
+                    <div
+                      class="col-sm value  d-flex align-items-center {{!invoice.exemption.pass && invoice.taxamt == 0?'text-error':'text-black'}}">
+                      <i *ngIf="!invoice.exemption.pass && invoice.taxamt == 0"
+                          matTooltip="Missing Exemption Certificate" class="text material-icons icon text-error">warning</i>
+                      {{invoice.taxamt > 0 ? ' Sales Tax charged' : invoice.exemption.msg}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['invoices.properties.shipto.state.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Ship to State:
+                    </div>
+                    <div class="col-sm value">
+                      {{invoice.shipto.state ? invoice.shipto.state : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="setColumnVisibility()">
+                    <span
+                      class="expand material-icons text-primary">{{isColVisible ? 'expand_less' : 'more_horiz'}}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': isColVisible,'hidden':!isColVisible}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-label label pr-0 pl-0"><i class="material-icons">local_shipping</i>Ship
+                      to:
+                    </div>
+                    <div class="col-sm value line-height-address margin-icon-left">
+                  <span
+                    *ngIf="invoice.shipto.address ||invoice.shipto.city || invoice.shipto.state || invoice.shipto.zip">
+                    <i *ngIf="invoice.shipto.isValid === 'api_validated'" class="text-success icon material-icons-outlined" matTooltip="Address validated by app">where_to_vote</i>
+                    <i *ngIf="invoice.shipto.isValid === 'user_validated'" class="text-warning icon material-icons-outlined"  matTooltip="Address validated by user">person_pin_circle</i>
+                    <i *ngIf="invoice.shipto.isValid === 'invalid'" class="text-danger icon material-icons-outlined"  matTooltip="Address not validated">fmd_bad</i>
+                    <span>{{invoice.shipto.address}}</span><br/>
+                    <span class="d-block" [innerHTML]="invoice.shipto.notes | preserveNewLine"></span>
+                    <span>{{invoice.shipto.city}},</span><span
+                    *ngIf="invoice.shipto.city && invoice.shipto.state"> {{invoice.shipto.state}}, {{invoice.shipto.zip}}</span><br/>
+                    <span>{{countriesService.getCountryByIso2(invoice.shipto.country)?.countryName}}</span>
+                  </span>
+                      <div
+                        *ngIf="!(invoice.shipto.address && invoice.shipto.city && invoice.shipto.state && invoice.shipto.zip)">
+                        <span>N/A</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Address Type:</div>
+                    <div class="col-sm  value">
+                      {{invoice.shipto.rdi ? invoice.shipto.rdi : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Shipping Contact:</div>
+                    <div class="col-sm value">
+                      {{invoice.shipcontact.name ? invoice.shipcontact.name : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Phone:</div>
+                    <div class="col-sm value">
+                      {{invoice.shipcontact.phone ? (invoice.shipcontact.phone| formatPhone) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Fax:</div>
+                    <div class="col-sm value">
+                      {{invoice.shipto.fax ? (invoice.shipto.fax | formatPhone) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Email:</div>
+                    <div
+                      class="col-sm value  text-truncate " [ngClass]="{'text-accent-A600':invoice.shipcontact.email, 'text-black': !invoice.shipcontact.email}">
+                      <a *ngIf="invoice.shipcontact.email"
+                         [href]="'mailto:' + invoice.shipcontact.email">{{invoice.shipcontact.email}}</a>
+                      <span *ngIf="!invoice.shipcontact.email">N/A</span></div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['invoices.properties.shipvia.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Ship Via:</div>
+                    <div class="col-sm value">
+                      {{invoice.shipvia ? invoice.shipvia : 'N/A'}}</div>
+                  </div>
+                  <div class="row mr-0 ml-0 item"  *ifAllowed="['invoices.properties.shipviadesc.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Shipping Option:</div>
+                    <div class="col-sm value">
+                      {{invoice.shipviadesc ? invoice.shipviadesc : 'N/A'}}</div>
+                  </div>
+                  <div class="row mr-0 ml-0 item" *ifAllowed="['invoices.properties.shiptrack.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Tracking No:</div>
+                    <div class="col-sm value">
+                      {{invoice.shiptrack ? invoice.shiptrack : 'N/A'}}</div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-label label pr-0 pl-0"><i class="material-icons">settings</i>Entered
+                      By:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      {{invoice.audtuser ? invoice.audtuser : 'N/A'}}</div>
+                  </div>
+                  <div class="row item ml-0 mr-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Last maintained:</div>
+                    <div class="col-sm value">
+                      <span class="line-height-address"
+                            *ngIf="invoice.audtuser || invoice.audttime">{{invoice.audtuser}}<br/><span>on {{ invoice.audttime !== 0 ? ( invoice.audttime * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A'}}</span></span>
+                      <span *ngIf="!invoice.audtuser && !invoice.audttime">N/A</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="info-col comments-wrapper ">
+                <div class="divider"></div>
+                <div class="row item mr-0 ml-0" *ifAllowed="['invoices.properties.comments.read']">
+                  <div class="col-36 label pr-0 pl-0">
+                    <i class="material-icons">
+                      textsms</i>Comments:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                    {{invoice.comments ? invoice.comments : 'N/A'}}
+                  </div>
+                </div>
+                <div class="row item mr-0 ml-0"  *ifAllowed="['invoices.properties.instructions.read']">
+                  <div class="col-36 label pr-0 pl-0 margin-icon-left">
+                    Instructions:
+                  </div>
+                  <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                    {{invoice.instructions ? invoice.instructions : 'N/A'}}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-label label pr-0 pl-0">
+                      <i class="material-icons">info</i>Invoice Date:
+                    </div>
+                    <div class="col-sm text-uppercase value text-right">
+                      {{invoice.invdate !== 0 ? (invoice.invdate * 1000 | date: 'MM/dd/yyy' | notAvailableInfo) : 'N/A' }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">Order:</div>
+                    <div
+                      class="col-sm text-uppercase value text-right">
+                      <ng-container *ngIf="authService.isAllowed('orders.methods.read')">
+                        <a *ngIf="invoice.ordno" [routerLink]="['/', 'sales', 'orders', invoice.ordno, 'info']">
+                          {{invoice.ordno}}
+                        </a>
+                      </ng-container>
+                      <ng-container *ngIf="!authService.isAllowed('orders.methods.read')">
+                        <sapn> {{invoice.ordno}}</sapn>
+                      </ng-container>
+                      <span *ngIf="!invoice.ordno" class="text-black">N/A</span></div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">Order Date:</div>
+                    <div class="col-sm text-uppercase value text-right">
+                      {{ invoice.orddate !== 0 ? (invoice.orddate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">Shipment:</div>
+                    <div class="col-sm value text-uppercase text-right">
+                      <ng-container *ngIf="authService.isAllowed('shipments.methods.read')">
+                        <a *ngIf=" invoice.shpno"
+                        [routerLink]="['/', 'warehouse', 'shipping', 'shipments', invoice.shpno]">
+                            {{invoice.shpno}}
+                          </a>
+                      </ng-container>
+                      <ng-container *ngIf="!authService.isAllowed('shipments.methods.read')">
+                        <span> {{invoice.shpno}}</span>
+                      </ng-container>
+                      <span *ngIf="!invoice.shpno" class="text-black">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm  margin-icon-left label pr-0 pl-0">Shipment Date:</div>
+                    <div class="col-sm value text-right">
+                      {{ invoice.shpdate !== 0 ? (invoice.shpdate * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">
+                      PO Number:
+                    </div>
+                    <div class="col-sm value text-right">
+                      {{invoice.ponumber ? invoice.ponumber : 'N/A'}}</div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label pr-0 pl-0">
+                      Reference:
+                    </div>
+                    <div class="col-sm value text-right">
+                      {{invoice.reference ? invoice.reference : 'N/A'}}</div>
+                  </div>
+                  <div class="divider"></div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label  margin-icon-label pr-0 pl-0">
+                      <i class="material-icons">calculate</i>Items Value:
+                    </div>
+                    <div
+                      class="col-sm value text-right">{{invoice.itemtotal  | currency}}</div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Discount:
+                    </div>
+                    <div class="col-sm  currency value  text-right">
+                      - {{invoice.discamt | currency}}</div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Misc Value:
+                    </div>
+                    <div
+                      class="col-sm value currency text-right"> + {{invoice.misctotal | currency}}</div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Invoice Net:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      {{invoice.invoicenet | currency}}
+                    </div>
+                  </div>
+
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label  margin-icon-left pr-0 pl-0">
+                      Tax:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      + {{invoice.taxamt | currency}}
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value">
+                      Invoice Total:
+                    </div>
+                    <div class="col-sm currency text-accent-950 value text-right sm-icon font-700 ">
+                      {{ invoice.invoicetotal | currency}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0"  *ifAllowed="['invoices.properties.amtbaldue.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Amt. Bal. Due:
+                    </div>
+                    <div class="col-sm value currency text-right">
+                      {{invoice.amtbaldue | currency}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row p-0 m-0 info-col-wrapper mb-5 comments-last-row">
+            <div class="info-col w-100">
+              <div class="divider"></div>
+              <div class="row item mr-0 ml-0"  *ifAllowed="['invoices.properties.comments.read']">
+                <div class="col-36 label pr-0 pl-0">
+                  <i class="material-icons">
+                    textsms</i>Comments:
+                </div>
+                <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                  {{invoice.comments ? invoice.comments : 'N/A'}}
+                </div>
+              </div>
+              <div class="row item mr-0 ml-0" *ifAllowed="['invoices.properties.instructions.read']">
+                <div class="col-36 label pr-0 pl-0 margin-icon-left">
+                  Instructions:
+                </div>
+                <div class="mw-100 margin-icon-left p-0 text-black value line-height-address multi-line">
+                  {{invoice.instructions ? invoice.instructions : 'N/A'}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <app-invoice-loading-skeleton *ngIf="!invoice || loading"></app-invoice-loading-skeleton>
+    <mat-accordion multi="false"  *ngIf="invoice && !loading">
+      <ng-container *ifAllowed="['invoices.properties.items.read']">
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="invoice.items && invoice.items.length">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between"
+                                      collapsedHeight="82px">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Items</span>
+                <span class="panel-subtitle d-block text-primary-A100">View items on invoice</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <ng-template matExpansionPanelContent>
+            <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+              <table class="items-table">
+                <thead class="row-border-bottom row-border-top">
+                  <tr class="mat-header-row">
+                    <th></th>
+                    <th class="mat-header-cell"><span>SKU<br/></span>Product Name</th>
+                    <th class="mat-header-cell">Loc.</th>
+                    <th class="mat-header-cell">Qty.Shp.</th>
+                    <th class="mat-header-cell">Unit Price</th>
+                    <th class="mat-header-cell text-align-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let item of invoice.items; let isLast = last">
+                    <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !(item.leadtime || item.comments || item.instructions) }">
+                      <td class="mat-cell text-center">
+                        <img width="80" height="50" [item]="item.itemno">
+                      </td>
+                      <td class="mat-cell">
+                        <div class="text-black">
+                          <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A'}}<br/></span>
+                          <span>{{item.description}}</span>
+                        </div>
+                      </td>
+                      <td class="mat-cell">
+                        <span>{{item.location}}</span>
+                      </td>
+                      <td class="mat-cell">
+                        <div>{{ item.qtyshipped ? item.qtyshipped : 'N/A' }}</div>
+                      </td>
+                      <td class="mat-cell font-weight-normal">
+                        <div class="d-flex align-items-center">
+                          <div *ngIf="!item.discamt" class="pl-3">{{ item.unitprice | currency }}</div>
+                          <div  *ngIf="item.discamt" class="pl-3 d-flex align-items-center">
+                            <div class="pr-2">
+                              <div class="text-decoration-line-through text-primary-700">{{ item.unitprice | currency }}</div>
+                              <div>{{ (item.qtyshipped * item.unitprice - item.discamt) / item.qtyshipped | currency }}</div>
+                            </div>
+                          </div>
+                          <i class="material-icons pl-10" matTooltip="Price Change"  *ngIf="item.priceover">price_change</i>
+                        </div>
+                      </td>
+                      <td class="mat-cell">
+                        <div
+                          class="text-align-right">{{computeTotal(item) | currency }}</div>
+                      </td>
+                    </tr>
+
+                    <tr *ngIf="item.comments || item.instructions">
+                      <td></td>
+                      <td class="pr-0 pl-10" colspan="5">
+                        <div class="row-border-bottom"></div>
+                        <div class="pt-10 pb-10">
+                          <div class="row item m-0 mb-10" *ngIf="item.comments">
+                            <div class="d-flex w-100 col-sm label text-primary  pr-0 pl-0">
+                              <span class="font-500 label">Comments:</span>
+                              <div class="flex-grow-1">{{item.comments}}</div>
+                            </div>
+                          </div>
+                          <div class="row item m-0 mb-10" *ngIf="item.instructions">
+                            <div class="d-flex w-100 col-sm label text-primary  pr-0 pl-0">
+                              <span class="font-500 label">Instructions: </span>
+                              <div class="flex-grow-1">{{item.instructions}}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+                  <tr *ngFor="let misc of invoice.misc; let isLast = last" [ngClass]="{'row-border-bottom' : isLast}" class="row-border-top">
+                    <td></td>
+                    <ng-container>
+                      <td class="mat-cell misc-row-cell" colspan="3">
+                        <span class="text-black mb-1 font-500 d-block">{{ misc.miscno ? misc.miscno : 'N/A' }}</span>
+                        <span class="text-black">{{ !misc.description ? '' : misc.description.toLowerCase() | titlecase  }}</span>
+                      </td>
+                    </ng-container>
+                    <td></td>
+                    <ng-container>
+                      <td class="mat-cell misc-row-cell">
+                        <div class="text-align-right">{{ misc.extprice | currency }} </div>
+                      </td>
+                    </ng-container>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-36 px-0 mb-3">
+                <div class="row m-0 p-0">
+                  <div class="col-26 col-sm-22 col-md-22 col-lg-26 col-xl-26 info-col  px-0"></div>
+                  <div class="col-10 col-sm-14  col-md-14  col-lg-10 col-xl-10  px-0 mt-3">
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Items Value:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        {{invoice.itemtotal  | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Discount:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        - {{invoice.discamt | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Misc Value:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        + {{invoice.misctotal | currency}}
+                      </div>
+                    </div>
+                    <div class="row-border-bottom"></div>
+                    <div class="row item mr-0 ml-0 mt-1 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Invoice Net:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        {{invoice.invoicenet | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1 mt-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Tax:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        + {{invoice.taxamt | currency}}
+                      </div>
+                    </div>
+                    <div class="row-border-bottom">
+                    </div>
+                    <div class="row item mr-0 ml-0 mt-1 mb-1">
+                      <div class="col-sm label margin-icon-left pr-0 pl-0 text-accent-950 font-700 value">
+                        Invoice Total:
+                      </div>
+                      <div class="col-sm value  text-accent-950 font-700  text-right sm-icon">
+                        {{invoice.invoicetotal | currency}}
+                      </div>
+                    </div>
+                    <div class="row item mr-0 ml-0 mb-1">
+                      <div class="col-sm label pr-0 pl-0 text-primary">
+                        Amount Balance Due:
+                      </div>
+                      <div class="col-sm value text-align-right font-500">
+                        {{invoice.amtbaldue | currency}}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </ng-container>
+
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="authService.isAllowed('invoices.properties.salesreps.commission.read') || authService.isAllowed('invoices.properties.salesreps.reps.read')">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Sales Rep</span>
+              <span class="panel-subtitle d-block text-primary-A100">View sales rep information, commission and commission split</span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="expanded-margin">
+            <div class="row pr-30 mr-0 pb-20">
+              <ng-container *ngIf="saleRepsCommissionType !== 'line'">
+                  <div class="col-13 col-sm-36 col-md-36 col-lg-13 col-xl-13 pb-3"  *ifAllowed="['invoices.properties.salesreps.commission.read']">
+                    <div class="row  pt-20 ">
+                          <div class="col-36 col-sm-18 col-md-18 col-lg-36 col-xl-36 ">
+                            <div class="row lh-24">
+                              <div class="label col-22">
+                                Commission Percentage:
+                              </div>
+                              <div class="col-14 value">
+                                {{invoice.salesreps.commission ? (invoice.salesreps.commission.toFixed(2) + '%') : 'N/A'}}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+              </ng-container>
+
+              <div class="col-23 col-sm-36 col-md-36  col-lg-23 col-xl-23"  *ifAllowed="['invoices.properties.salesreps.reps.read']">
+                <ng-container *ngIf="saleRepsCommissionType !== 'line'">
+                    <table mat-table class="large-screen-table {{invoice.salesreps.reps.length ===1?'no-border':''}} mt-2 mb-2"
+                    [dataSource]="getTableDataDependingOnLoading(invoice.salesreps.reps,loadMoreInvoice)">
+                        <ng-container matColumnDef="code">
+                          <th mat-header-cell
+                              *matHeaderCellDef
+                              class="font-500 pl-4 text-primary"> Code
+                          </th>
+                          <td mat-cell
+                              *matCellDef="let item"
+                              class="pl-4 text-primary"> {{item.repcode ? item.repcode : 'N/A'}} </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="split">
+                          <th mat-header-cell
+                              *matHeaderCellDef
+                              class="font-500 text-primary">Split
+                          </th>
+                          <td mat-cell class="text-primary"
+                              *matCellDef="let item"> {{item.percentage ? (item.percentage + '%') : 'N/A'}} </td>
+                        </ng-container>
+
+                        <tr class="no-border mat-row" *matNoDataRow>
+                          <td class="mat-cell" colspan="2">
+                            No matching records were found
+                          </td>
+                        </tr>
+                        <tr mat-header-row
+                            *matHeaderRowDef="['code', 'split']">
+                        </tr>
+                        <tr mat-row
+                            *matRowDef="let row; columns: ['code', 'split'];">
+                        </tr>
+                    </table>
+                    <div *ngIf="invoice.salesreps.reps.length >5" class="load-more-button mt-2 mb-2 text-center" (click)="loadMoreInvoices()">
+                          <span class="material-icons text-primary">{{loadMoreInvoice ? 'expand_less' : 'more_horiz'}}</span>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="saleRepsCommissionType === 'line'">
+                    <div *ngIf="invoice.salesreps.reps.length" class="mt-2 mb-2">
+                      <div class="row border-bottom pt-10 pb-10 m-0">
+                        <div class="col-12 font-700 text-primary ">Code</div>
+                        <div class="col-12 font-700 text-primary ">Item</div>
+                        <div class="col-12 font-700 text-primary ">Commission</div>
+                      </div>
+                      <div *ngFor="let rep of invoice.salesreps.reps; let isLast = last; let isFirst = first" class="row m-0" [ngClass]="{'pb-10 border-bottom':!isLast, 'pt-10':!isFirst}">
+                          <div class="col-12 label text-primary align-self-center">
+                            {{ rep.repcode ? rep.repcode : 'N/A' }}
+                          </div>
+                          <div class="col-24 label">
+                            <div *ngFor=" let item of rep.items; let isLast = last; let isFirst = first" class="row pt-10" [ngClass]="{'pb-10 border-bottom':!isLast}">
+                              <div class="col-18 text-primary">{{item.itemno ? item.itemno : 'N/A'}}</div>
+                              <div class="col-18 text-primary">{{item.commval ? (item.commval | currency) : 'N/A'}}</div>
+                            </div>
+                          </div>
+                      </div>
+                  </div>
+                  <div *ngIf="!invoice.salesreps.reps.length">
+                    <span>No sales reps found</span>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+      <ng-container  *ifAllowed="['invoices.properties.distribution.read']">
+        <mat-expansion-panel class="mb-3 expansion-panel full-width-content" *ngIf="invoice.distribution && invoice.distribution.length">
+          <mat-expansion-panel-header class="d-flex align-items-center justify-content-between">
+            <mat-panel-title class="align-self-center">
+              <div>
+                <span class="panel-title d-block">Expenses</span>
+                <span class="panel-subtitle d-block text-primary-A100">View the expenses on this invoice</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <div class="expanded-margin">
+              <div class="row pr-30 mr-0 pb-20">
+                <div class="col">
+                    <table mat-table
+                    class="large-screen-table {{invoice.distribution.length === 1 ? 'no-border' : ''}} mt-2 mb-2"
+                    [dataSource]="getTableDataDependingOnLoading(invoice.distribution ,loadMoreInvoice)">
+                        <ng-container matColumnDef="account">
+                          <th mat-header-cell
+                              *matHeaderCellDef
+                              class="font-500 pl-4 text-primary"> Account
+                          </th>
+                          <td mat-cell
+                              *matCellDef="let item"
+                              class="pl-4 text-primary"> {{item.glaccount ? item.glaccount : 'N/A'}} </td>
+                        </ng-container>
+                        <ng-container matColumnDef="accountDesc">
+                          <th mat-header-cell
+                              *matHeaderCellDef
+                              class="font-500 pl-4 text-primary"> Description
+                          </th>
+                          <td mat-cell
+                              *matCellDef="let item"
+                              class="pl-4 text-primary"> {{item.glaccountDesc ? item.glaccountDesc : 'N/A'}} </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="amount">
+                          <th mat-header-cell
+                              *matHeaderCellDef
+                              class="font-500 text-primary">Amount
+                          </th>
+                          <td mat-cell class="text-primary"
+                              *matCellDef="let item"> {{item.amount ? (item.amount | currency) : 'N/A'}} </td>
+                        </ng-container>
+
+
+                        <tr mat-header-row
+                            *matHeaderRowDef="['account', 'accountDesc', 'amount']">
+                        </tr>
+                        <tr mat-row
+                            *matRowDef="let row; columns: ['account', 'accountDesc', 'amount'];">
+                        </tr>
+                        <tr class="no-border mat-row" *matNoDataRow>
+                          <td class="mat-cell" colspan="3">
+                            No expenses were found
+                          </td>
+                        </tr>
+                      </table>
+                      <div *ngIf="invoice.distribution.length >5" class="load-more-button mt-2 mb-2 text-center"
+                            (click)="loadMoreInvoices()">
+                                  <span
+                                    class="material-icons text-primary">{{loadMoreInvoice ? 'expand_less' : 'more_horiz'}}</span>
+                      </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </mat-expansion-panel>
+      </ng-container>
+
+    </mat-accordion>
+  </div>
+</div>
+
+<ng-template #sendConfirmationEmail>
+  <div *ngIf="confirmationEmailError.length" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{confirmationEmailError}}
+  </div>
+  <div [ngClass]="confirmationEmailError.length ? 'mt-40' : ''" class="container template-content-container px-0">
+    <div class="pt-3 pb-3">
+      <h4> Email To:</h4>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="sendToCustomer" (change)="checkValidity()">Send to Customer</mat-checkbox>
+        </div>
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="sendToSaleReps" (change)="checkValidity()">Send to SaleReps</mat-checkbox>
+        </div>
+        <div class="w-100">
+          <mat-checkbox class="example-margin" [(ngModel)]="additionalEmailAddress" (change)="checkValidity()">Additional email address</mat-checkbox>
+        </div>
+        <div class="w-100"  *ngIf="additionalEmailAddress">
+          <mat-form-field class="w-100">
+            <mat-label>Enter email addresses separated by comma</mat-label>
+            <input matInput type="text" [(ngModel)]="additionalEmailsList">
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

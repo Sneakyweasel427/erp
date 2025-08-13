@@ -1,0 +1,124 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">{{ journalEntry.desc ? journalEntry.desc : 'Journal Entry Details' }}</h2>
+    </div>
+    <div class="actions d-flex">
+      <div class="mr-15">
+        <button *ngIf="journalEntry.source === 'GL' && journalEntry.status === 'ENTERED'" matTooltip="Delete Entry" mat-icon-button class="delete mr-2 text-primary" tabindex="-1" (click)="deleteEntry();">
+          <mat-icon>delete</mat-icon>
+        </button>
+        <button *ngIf="journalEntry.status === 'ENTERED'" matTooltip="Post Entry" mat-icon-button class="post mr-2 text-primary" tabindex="-1" (click)="postEntry();">
+          <mat-icon>check_circle</mat-icon>
+        </button>
+        <button *ngIf="journalEntry.source === 'GL' && journalEntry.status === 'POSTED'" matTooltip="Revert Entry" mat-icon-button class="revert mr-2 text-primary" tabindex="-1" (click)="revertEntry();">
+          <mat-icon>undo</mat-icon>
+        </button>
+        <button matTooltip="View details" mat-icon-button class="revert mr-2 text-primary" tabindex="-1" (click)="goToDetails($event);">
+          <mat-icon>info</mat-icon>
+        </button>
+      </div>
+
+      <button mat-icon-button class="close" tabindex="-1" (click)="close();">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </div>
+  </div>
+  <mat-spinner *ngIf="requesting" [color]="['accent']" style="position:absolute;"></mat-spinner>
+
+  <mat-dialog-content *ngIf="!requesting">
+    <div class="container">
+      <div class="row py-3">
+        <div class="col">
+          <div class="container">
+            <div class="row py-1">
+              <div class="col label text-primary-700">Status:</div>
+              <div class="col value">{{journalEntry.status}}</div>
+            </div>
+            <div class="row py-1">
+              <div class="col label text-primary-700">Date:</div>
+              <div class="col value">{{ journalEntry.date !== 0 ? (journalEntry.date * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+            </div>
+            <div class="row py-1">
+              <div class="col label text-primary-700">Source:</div>
+              <div class="col value">{{journalEntry.source + ' / ' + journalEntry.sourcedoc}}</div>
+            </div>
+            <div class="row py-1">
+              <div class="col label text-primary-700">Last Maintained:</div>
+              <div class="col value">{{ journalEntry.audttime !== 0 ? (journalEntry.audttime * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="col">
+          <div class="container">
+            <div class="row py-1">
+              <div class="col label text-primary-700">Credit:</div>
+              <div class="col value">{{ journalEntry.credit | currency}}</div>
+            </div>
+            <div class="row py-1">
+              <div class="col label text-primary-700">Debit:</div>
+              <div class="col value">{{journalEntry.debit | currency}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="journalEntry.reference">
+        <mat-divider></mat-divider>
+        <div class="row py-3">
+          <div class="col col-xl-18">
+            <div class="container">
+              <div class="row py-1">
+                <div class="col label text-primary-700">Reference:</div>
+                <div class="col value">{{ journalEntry.reference }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="journalEntry.notes">
+        <mat-divider></mat-divider>
+        <div class="row py-3">
+          <div class="col">
+            <div class="container">
+              <div class="row py-1">
+                <div class="col-auto label text-primary-700">Notes:</div>
+                <div class="col value">{{ journalEntry.notes }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+
+    <table class="items-table mb-5">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Account</th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Description</th>
+        <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Amount</th>
+      </tr>
+      </thead>
+      <mat-spinner *ngIf="loading || searching" [color]="['accent']" style="position:absolute;"></mat-spinner>
+      <tbody *ngIf="!loading && !searching" >
+      <ng-container *ngFor="let item of journalEntry.details; let isLast = last">
+        <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+          <td class="mat-cell">
+            <div>
+              <span>{{ item.accnt }}</span>
+            </div>
+          </td>
+          <td class="mat-cell">
+            <div>{{ item.desc }}</div>
+          </td>
+          <td class="mat-cell">
+            <div>{{ item.amount | currency }}</div>
+          </td>
+        </tr>
+      </ng-container>
+      </tbody>
+
+    </table>
+  </mat-dialog-content>
+</div>

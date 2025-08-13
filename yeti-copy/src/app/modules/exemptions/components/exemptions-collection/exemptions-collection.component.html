@@ -1,0 +1,146 @@
+<ng-container *ngIf="isReady">
+    <app-collection [collection]="collection"
+                    [searchControl]="searchControl"
+                    [limit]="30"
+                    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                    (response)="onResponse()"
+                    (errors)="onErrors($event)">
+        <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+        <div class="d-flex justify-content-between align-items-center">
+            <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+            <div class="d-flex justify-content-between align-items-center">
+                <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+                <button *ngIf="showCreate" mat-flat-button color="accent" [routerLink]="['/','exemptions', 'create']" [queryParams]="createParams" class="pl-1 pr-20 ml-20 br-16 add-new-btn">
+                    <span class="d-flex">
+                        <i class="material-icons align-self-center text-white mr-15">add_circle</i>
+                        <span class="align-self-center btn-label">Add Exemption</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+        <app-collection-results matSort>
+            <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef class="justify-content-center">Status</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <ng-container *ngIf="exemption.status === 'VALID' && (exemption.validfrom > now || now > exemption.validto); else exemptionStatus">
+                        <mat-icon matTooltip="Expired" class="status-expired">fiber_manual_record</mat-icon>
+                        <span class="ml-10">Expired</span>
+                    </ng-container>
+                    <ng-template #exemptionStatus>
+                        <app-exemption-status-icon [exemption]="exemption"></app-exemption-status-icon>
+                        <span class="status-{{ exemption.status | lowercase }} ml-10">{{ exemption.status | titlecase }}</span>
+                    </ng-template>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="validfrom">
+                <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+                  <span mat-sort-header="validfrom" arrowPosition="after" class="stack">Valid From </span>
+                  <span mat-sort-header="validto" arrowPosition="after" class="stack">Valid To</span>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">
+                            <ng-container>{{ exemption.validfrom > 0 ? (exemption.validfrom * 1000 | date) : 'N/A'}}</ng-container><br>
+                            <ng-container *ngIf="!exemption.doesNotExpire">{{ exemption.validto > 0 ? (exemption.validto * 1000 | date) : 'N/A' }}</ng-container>
+                            <ng-container *ngIf="exemption.doesNotExpire">Does Not Expire</ng-container>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="reason">
+                <mat-header-cell *matHeaderCellDef mat-sort-header="reason">Reason</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                      {{ exemption.reasoncode | notAvailableInfo }}
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="states">
+                <mat-header-cell *matHeaderCellDef>States</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <span *ngFor="let validfor of exemption.validfor.length > 3 ? exemption.validfor.slice(0,2) : exemption.validfor; let i = index" matTooltip="{{validfor.acceptedby.length ? 'Also Accepted By: ' + validfor.acceptedby.join(', ') : null}}" [ngClass]="{ 'font-500' : validfor.acceptedby.length}">
+                            {{validfor.state}}<span *ngIf="exemption.validfor.length > 3 ? i === 0 : i < exemption.validfor.length - 1">, </span>
+                        </span>
+                        <span *ngIf="exemption.validfor.length > 3"> (+ {{exemption.validfor.length - 2}} more) </span>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="customer">
+                <mat-header-cell *matHeaderCellDef>Customer</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">
+                            <a [routerLink]="['/', 'customers', 'customers', exemption.custno]" (click)="$event.stopPropagation();">{{ exemption.custno }}</a>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="attachments">
+                <mat-header-cell *matHeaderCellDef>Attached Documents</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <ng-container *ngIf="exemption.totaldocuments === 0">N/A</ng-container>
+                        <ng-container *ngIf="exemption.totaldocuments > 0">
+                            <span class="text-accent-300 cursor-pointer" (click)="$event.stopPropagation(); openFile(exemption.documents[0])">{{ exemption.documents[0].name }}</span>
+                            <span *ngIf="exemption.documents.length > 1" class="fs-12 lh-14 text text-primary-750 d-block"> (+{{ exemption.totaldocuments - 1 }} more)</span>
+                        </ng-container>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="verifiedby">
+                <mat-header-cell *matHeaderCellDef>Verified By</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <ng-container *ngIf="exemption.status === 'PENDING'">
+                            <span class="text-primary-750">Not Verified</span>
+                        </ng-container>
+                        <ng-container *ngIf="exemption.status === 'VALID' || exemption.status === 'INVALID'">
+                            <span>{{ exemption.verifiedby }}<br/>on {{exemption.verifiedon > 0 ? (exemption.verifiedon * 1000 | date) : 'N/A' }}</span>
+                        </ng-container>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="enteredby">
+                <mat-header-cell *matHeaderCellDef>Entered By</mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <div class="text-truncate">{{ exemption.audit.created.by.user }}<br/><ng-template *ngIf="exemption.audit.created.date.timestamp">on</ng-template> {{ exemption.audit.created.date.timestamp > 0 ? (exemption.audit.created.date.timestamp * 1000 | date) : 'N/A'}}</div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="_actions">
+                <mat-header-cell *matHeaderCellDef></mat-header-cell>
+                <mat-cell *matCellDef="let exemption">
+                    <div class="mat-cell-contents">
+                        <div class="row-actions-container">
+                            <div class="row-actions">
+                                <button mat-icon-button matTooltip="View Details" (click)="$event.stopPropagation(); showExemptionDetails(exemption)">
+                                    <mat-icon>preview</mat-icon>
+                                </button>
+                                <button mat-icon-button matTooltip="Edit" (click)="$event.stopPropagation(); showExemptionEdit(exemption)" class="ml-10" *ifAllowed="['exemptions.methods.update']">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button matTooltip="Delete" (click)="$event.stopPropagation(); showDeleteConfirmation(exemption)" class="ml-10" *ifAllowed="['exemptions.methods.delete']">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+            <mat-header-row *matHeaderRowDef="tableColumns" class="two-levels-header"></mat-header-row>
+            <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id" (click)="showExemptionDetails(entity)" class="cursor-pointer"></mat-row>
+        </app-collection-results>
+
+        <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+    </app-collection>
+</ng-container>

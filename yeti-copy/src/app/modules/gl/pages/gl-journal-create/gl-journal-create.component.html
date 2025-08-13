@@ -1,0 +1,37 @@
+<app-loading-skeleton *ngIf="loading"></app-loading-skeleton>
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+  <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+<div [hidden]="loading || saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-stepper #stepper linear>
+    <app-step [stepControl]="formBasicInfo" label="Basic Information" icon="info">
+      <app-gl-journal-entry-basic-info-form [formGroup]="formBasicInfo" [sourceDocs]="sourceDocs" [accounts]="accounts"></app-gl-journal-entry-basic-info-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons"
+                      [ngTemplateOutletContext]="{ form: formBasicInfo, isLast: true }"></ng-container>
+      </footer>
+    </app-step>
+    <ng-template #stepButtons let-form="form" let-isLast="isLast">
+      <div class="row">
+        <div class="col-9">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000"
+                  (click)="cancelJournalEntryCreate()">Cancel
+          </button>
+        </div>
+        <div class="col-9 offset-9" *ngIf="stepper.selectedIndex > 0">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" cdkStepperPrevious>
+            Back
+          </button>
+        </div>
+        <div class="col-9" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+          <button *ngIf="!isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" cdkStepperNext
+                  (click)="form.markAllAsTouched()">Continue
+          </button>
+          <button *ngIf="isLast" mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z"
+                  (click)="createJournalEntry()">Create
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </app-stepper>
+</div>

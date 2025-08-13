@@ -1,0 +1,73 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col p-0 mr-2">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="invoiceno" placeholder="Shipment No.">
+        <app-form-control-error [control]="formGroup.get('invoiceno')"
+                                controlFriendlyName="Shipment No."
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col p-0">
+      <mat-form-field class="w-100">
+        <mat-label>Shipment Date</mat-label>
+        <input matInput required 
+               [matDatepicker]="invdatePicker" 
+               [value]="formGroup.get('invdate').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('invdate', $event.value)"
+               (focus)="invdatePicker.open()">
+        <mat-datepicker-toggle [for]="invdatePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #invdatePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('invdate')" controlFriendlyName="Shipment Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col p-0 mr-2">
+      <mat-form-field class="w-100">
+        <input matInput formControlName="container" placeholder="Container No.">
+        <app-form-control-error [control]="formGroup.get('container')"
+                                controlFriendlyName="Container No."
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col p-0">
+      <mat-form-field class="w-100">
+        <mat-label>Expected Arrival Date</mat-label>
+        <input matInput required 
+               [matDatepicker]="exparvdatePicker" 
+               [value]="formGroup.get('exparvdate').value | map:mapDatePickerValue"
+               [min]="today"
+               (dateChange)="onDateChanged('exparvdate', $event.value)"
+               (focus)="exparvdatePicker.open()">
+        <mat-datepicker-toggle [for]="exparvdatePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #exparvdatePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('exparvdate')" controlFriendlyName="Expected Arrival Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <mat-form-field class="w-50">
+        <mat-label>Country</mat-label>
+        <mat-select formControlName="countryoforigin" required>
+            <mat-option *ngFor="let country of countries" [value]="country.iso3">{{ country.countryName }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('countryoforigin')"
+                              controlFriendlyName="Country"
+                              matSuffix>
+        </app-form-control-error>
+    </mat-form-field>
+  </div>
+  <div class="row">
+    <mat-form-field class="w-100">
+      <input matInput formControlName="comments" placeholder="Comments">
+      <app-form-control-error [control]="formGroup.get('comments')"
+                              controlFriendlyName="Comments"
+                              matSuffix>
+      </app-form-control-error>
+    </mat-form-field>
+  </div>
+</form>

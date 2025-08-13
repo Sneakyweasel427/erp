@@ -1,0 +1,62 @@
+@media (max-width: 1200px) {
+    .ticket-main-content {
+      flex: 0 0 66.66666667%;
+      max-width: 66.66666667%;
+    }
+    .ticket-info-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+      .ticket-stats {
+        overflow: auto;
+        padding-top: 1rem;
+        .users-list {
+          width: 45%;
+          float: left;
+          padding-bottom: 15px !important;
+          margin-top: 0 !important;
+        }
+        .last-update {
+          width: 45%;
+          float: left;
+        }
+        .linked-docs-list {
+          width: 45%;
+          float: right;
+          border-bottom: none;
+          padding-bottom: 0 !important;
+          margin-bottom: 0 !important;
+        }
+      }
+      
+    }
+    .activities-list-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-references-wrapper {
+      flex: 0 0 33.33333333%;
+      max-width: 33.33333333%;
+    }
+  }
+  
+  @media (max-width: 950px) {
+    .ticket-main-content {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-info-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .activities-list-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+    .ticket-references-wrapper {
+      flex: 0 0 100%;
+      max-width: 100%;
+      .mat-tab-group {
+        display: block !important;
+      }
+    }
+  }

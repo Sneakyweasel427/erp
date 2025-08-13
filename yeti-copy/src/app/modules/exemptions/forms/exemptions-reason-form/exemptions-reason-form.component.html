@@ -1,0 +1,18 @@
+<div [formGroup]="formGroup" class="row pt-3">
+  <div class="col-36">
+    <mat-form-field class="w-100">
+      <mat-label>Reason Code</mat-label>
+      <mat-select formControlName="reasoncode" (selectionChange)="onReasonChange()">
+        <mat-option *ngFor="let reason of reasons" [value]="reason.value">
+          {{ reason.value }}
+        </mat-option>
+      </mat-select>
+      <app-form-control-error [control]="formGroup.get('reasoncode')" controlFriendlyName="Reason Code" matSuffix></app-form-control-error>
+    </mat-form-field>
+  </div>
+  <div class="col-36 mt-5">
+    <mat-form-field class="w-100">
+      <textarea matInput formControlName="reasondesc" placeholder="Reason Description"></textarea>
+    </mat-form-field>
+  </div>
+</div>

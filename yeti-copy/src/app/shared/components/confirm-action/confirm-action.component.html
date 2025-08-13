@@ -1,0 +1,29 @@
+
+<div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex"  mat-dialog-title >
+  <div>
+     <h1 class="fs-16 lh-18 text-black font-400 mb-0">{{data.header}}</h1>
+     <h2 *ngIf="data.subHeader" class="fs-14 lh-18 text-black font-400 mb-0">{{data.subHeader}}</h2>
+   </div>
+   <button mat-icon-button class="close" tabIndex="-1" [mat-dialog-close]="false">
+     <mat-icon>clear</mat-icon>
+   </button>
+</div>
+<mat-dialog-content class="small">
+  <div class="w-100">
+    <span class="d-block mx-0 mb-3 fs-14 lh-18 text-grey-1000 font-400" *ngIf="data.description">{{data.description}}</span>
+  </div>
+  <form [formGroup]="form">
+    <mat-form-field class="w-100">
+      <mat-label>{{ data.patternLabel }}</mat-label>
+      <input matInput formControlName="action" placeholder="">
+    </mat-form-field>
+    <mat-form-field *ngIf="data.requireReason" class="w-100">
+      <mat-label>Type your reason for this action.</mat-label>
+      <input matInput formControlName="reason" placeholder="">
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-flat-button [mat-dialog-close]="false" class="col bg-primary-100"> Cancel </button>
+  <button mat-flat-button color="accent" class="col" (click)="onConfirm()"> Ok </button>
+</mat-dialog-actions>

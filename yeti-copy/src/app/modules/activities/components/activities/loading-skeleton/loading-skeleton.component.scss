@@ -1,0 +1,28 @@
+@import "src/assets/style/material/variables";
+
+    
+.filters-wrapper {
+    .form {
+        display: flex;
+        flex-direction: column;
+        width: 280px;
+        padding-right: 40px;
+    }
+
+}
+.activities-list {
+    flex: 1;
+}
+
+@media (max-width: 1024px) {
+    .activities-list-wrapper {    
+        flex-direction: column;
+
+        .filters-wrapper {
+            .form {
+                flex-direction: row;
+                justify-content: flex-start;
+            }
+        }
+    }
+}

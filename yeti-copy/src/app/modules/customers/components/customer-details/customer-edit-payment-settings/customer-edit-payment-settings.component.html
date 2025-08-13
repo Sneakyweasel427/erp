@@ -1,0 +1,92 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Payment Settings and Credit Limit</h2>
+      <span class="d-block m-0 fs-14 lh-18 text-grey-1000 font-400">View and edit payment terms and saved payment methods</span>
+    </div>
+    <button mat-icon-button class="close" (click)="cancel()" tabindex="-1">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+  
+  <div *ngIf="errorMessage && !loading" class="fs-12 lh-14 font-400 text-white bg-accent-600 dialog-message-wrapper d-flex align-items-center">
+    <mat-icon class="mr-2 ml-n2">error_outline</mat-icon>
+    {{errorMessage}}
+  </div>
+  
+  <mat-dialog-content>
+    <mat-spinner *ngIf="loading" [color]="['accent']" class="centered"></mat-spinner>
+    <div *ngIf="!loading" class="container px-4">
+      <form [formGroup]="form">
+        <div formGroupName="payment">
+          <div class="row">
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Pricing</mat-label>
+                <mat-select formControlName="pricelist">
+                  <mat-option *ngFor="let item of itemPrices" [value]="item._id"> {{item._id}} </mat-option>
+                </mat-select>
+                <app-form-control-error [control]="form.get('payment').get('pricelist')"
+                                        controlFriendlyName="Pricing"
+                                        matSuffix>
+                </app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <input matInput
+                       formControlName="discount"
+                       type="number" max="100" min="0"
+                       appInputPatternOnly="[\d.]"
+                       placeholder="Discount">
+  
+                <app-form-control-error [control]="form.get('payment').get('discount')"
+                                        controlFriendlyName="Discount"
+                                        matSuffix>
+                </app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+  
+          <div class="row">
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <mat-label>Terms</mat-label>
+                <mat-select formControlName="terms">
+                  <mat-option *ngFor="let item of paymentTerms" [value]="item._id"> {{item._id}} </mat-option>
+                </mat-select>
+  
+                <app-form-control-error [control]="form.get('payment').get('terms')"
+                                        controlFriendlyName="Term"
+                                        matSuffix>
+                </app-form-control-error>
+              </mat-form-field>
+            </div>
+            <div class="col-18">
+              <mat-form-field class="w-100">
+                <input matInput
+                       formControlName="creditlimit"
+                       type="number"
+                       appInputPatternOnly="[\d.]"
+                       placeholder="Credit Limit">
+  
+                <app-form-control-error [control]="form.get('payment').get('creditlimit')"
+                                        controlFriendlyName="Credit Limit"
+                                        matSuffix>
+                </app-form-control-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <div class="container">
+      <div class="row">
+        <button [disabled]="loading" mat-flat-button (click)="cancel()" class="bg-primary-100 col">Cancel</button>
+        <button [disabled]="loading" mat-flat-button color="accent" class="col" (click)="save()">Save</button>
+      </div>
+    </div>
+  </mat-dialog-actions>
+</div>

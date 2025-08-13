@@ -1,0 +1,51 @@
+<app-item-create-loading-skeleton *ngIf="loading"></app-item-create-loading-skeleton>
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+  <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div [hidden]="loading || saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-stepper #stepper linear>
+    <app-step [stepControl]="formItemType" label="Item Type" icon="category">
+      <app-item-type-form [formGroup]="formItemType"></app-item-type-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step *ngIf="formItemType.get('type').value === 'mto'" label="Build Item" icon="settings">
+      <app-item-builder (change)="onBuilderChange($event)"></app-item-builder>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons"></ng-container>
+      </footer>
+    </app-step>
+
+    <app-step *ngIf="formItemType.get('type').value === 'inventory'" [stepControl]="formItemCreate" label="Basic Information" icon="info">
+      <app-item-create-basic-info-form *ngIf="!loading" [formGroup]="formItemCreate" [tags]="tags"></app-item-create-basic-info-form>
+      <app-item-classification-form *ngIf="!loading" [formGroup]="formItemCreate" [type]="'Item'" [collections]="collections" [categories]="categories"></app-item-classification-form>
+      <footer>
+        <ng-container [ngTemplateOutlet]="stepButtons"></ng-container>
+      </footer>
+    </app-step>
+
+    <ng-template #stepButtons>
+      <div class="row">
+        <div class="col-9">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancelCreate()">Cancel</button>
+        </div>
+        <div class="col-9 offset-9" *ngIf="stepper.selectedIndex > 0">
+          <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" cdkStepperPrevious>Back</button>
+        </div>
+        <div class="col-9" *ngIf="stepper.selected" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+          <button *ngIf="stepper.selected !== stepper.steps.last" 
+                  mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" cdkStepperNext 
+                  (click)="stepper.steps.get(stepper.selectedIndex - 1)?.sepControl?.markAllAsTouched()">Continue</button>
+          <button *ngIf="stepper.selected === stepper.steps.last" 
+                  mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" 
+                  (click)="handleSave(stepper)">Create</button>
+        </div>
+      </div>
+    </ng-template>
+  </app-stepper>
+</div>
+
+

@@ -1,0 +1,22 @@
+.hide-arrows::-webkit-inner-spin-button,
+.hide-arrows::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.hide-arrows {
+  -webkit-appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+:host ::ng-deep .comments-form-field .mat-form-field-suffix {
+  align-self: center;
+}
+
+.plus {
+  margin-left: -15px;
+}
+
+.fit-content {
+  width: fit-content;
+}

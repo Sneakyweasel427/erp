@@ -1,0 +1,50 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput required
+               formControlName="creditno"
+               placeholder="Credit Number">
+        <app-form-control-error [control]="formGroup.get('creditno')" controlFriendlyName="Credit No"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field [ngClass]="formGroup.get('creditdate').invalid ? 'mat-form-field-invalid' : ''" class="w-100">
+        <mat-label>Credit Date</mat-label>
+        <input matInput [matDatepicker]="creditDatePicker" [value]="formGroup.get('creditdate').value | map:mapCreditDateValue" required
+               (dateChange)="onDateChanged('creditdate', $event.value)"
+               (focus)="creditDatePicker.open()">
+        <mat-datepicker-toggle matSuffix [for]="creditDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #creditDatePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('creditdate')" controlFriendlyName="Credit Date" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Remit To</mat-label>
+        <mat-select [(value)]="this.formGroup.get('remitto').value"  formControlName="remitto" required>
+          <mat-option *ngFor="let itemLocation of itemsLocations"
+                      [value]="itemLocation._id">{{itemLocation._id }} - {{itemLocation.description}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('remitto')"
+                                controlFriendlyName="remitto"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <textarea formControlName="description"
+                  matInput
+                  [rows]="5"
+                  cdkTextareaAutosize
+                  placeholder="Description"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

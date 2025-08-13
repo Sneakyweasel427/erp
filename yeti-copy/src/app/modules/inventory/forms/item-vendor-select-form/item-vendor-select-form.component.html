@@ -1,0 +1,49 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col-36">
+      <mat-form-field class="w-100" [ngClass]="{'mat-form-field-invalid-2': formGroup.get('vendorname').invalid}">
+        <input #vendorSearchInput matInput [required]="required" placeholder="Vendor" formControlName="vendorname"
+               (keyup.enter)="searchForVendors(searchResultsVendors, vendorSearchInput.value)">
+        <mat-icon *ngIf="!searchingVendors && !formGroup.get('vendorname').value" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchForVendors(searchResultsVendors, vendorSearchInput.value)">search</mat-icon>
+        <mat-icon *ngIf="!searchingVendors && formGroup.get('vendorname').value" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); formGroup.get('vendorname').setValue('')">close</mat-icon>
+        <mat-spinner *ngIf="searchingVendors" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+        <app-form-control-error [control]="formGroup.get('vendorname')" controlFriendlyName="Vendor" matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+</form>
+
+<ng-template #searchResultsVendors>
+  <mat-spinner *ngIf="!vendorSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+  <div class="container px-0" *ngIf="vendorSearchResults">
+    <table mat-table class="small-table-row details-panel-table" [dataSource]="vendorSearchResults">
+      <ng-container matColumnDef="vendname">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Vendor Name</th>
+        <td mat-cell *matCellDef="let vendor"> {{ vendor.vendname }} </td>
+      </ng-container>
+      <ng-container matColumnDef="vendno">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Vend. #</th>
+        <td mat-cell *matCellDef="let vendor"> {{ vendor._id }} </td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City</th>
+        <td mat-cell *matCellDef="let vendor"> {{ vendor.address.city }} </td>
+      </ng-container>
+      <ng-container matColumnDef="state">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State</th>
+        <td mat-cell *matCellDef="let vendor"> {{ vendor.address.state }} </td>
+      </ng-container>
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country</th>
+        <td mat-cell *matCellDef="let vendor"> {{ vendor.address.country }} </td>
+      </ng-container>
+      <tr class="no-border mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="5">No matching records were found</td>
+      </tr>
+      <tr mat-header-row *matHeaderRowDef="['vendname', 'vendno', 'city', 'state', 'country']"></tr>
+      <tr mat-row
+          *matRowDef="let row; columns: ['vendname', 'vendno', 'city', 'state', 'country']; let vendorIndex=index"
+          (click)="selectVendor(vendorSearchResults[vendorIndex])"></tr>
+    </table>
+  </div>
+</ng-template>

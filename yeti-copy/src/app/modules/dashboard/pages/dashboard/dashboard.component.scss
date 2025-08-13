@@ -1,0 +1,49 @@
+.report-card {
+  text-align: center;
+  border: 1px solid #ADADAD;
+  border-radius: 4px;
+
+  &:hover {
+    background: #F7F7F7;
+  }
+
+  .report-title {
+    margin: 10px 10px 30px;
+  }
+
+  &.chart-card {
+    &:hover {
+      background: #FFFFFF;
+    }
+  }
+}
+
+.full-container {
+  height: 100%;
+  width: 100%;
+}
+
+.flex-grow-small {
+  flex-grow: 0.7;
+}
+
+.dashboard-data-font {
+  font-size: 35px;
+}
+
+.chart-container {
+  .report-title {
+    z-index: 1;
+  }
+
+  google-chart {
+    top: 15px;
+    z-index: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard-data-font {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,140 @@
+<div  class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 pt-4 pb-0">
+  <ng-container *ngIf="pageReady">
+    <app-collection [collection]="collection"
+    [limit]="30"
+    [searchControl]="searchComponent"
+    (request)="updateTabs(collection.getSearch()); updatePageTitle()">
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+      <!-- <div class="d-flex justify-content-end align-items-end">
+        < <div class="d-flex justify-content-between align-items-center">
+          <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer excel-export-button" (click)="onExport()">
+            <i class="text-primary d-block excel-export-icon"></i>
+          </button>
+          <span *ngIf="downloading" class="p-2"><mat-spinner color="accent" class="centered" diameter="20"></mat-spinner></span>
+        </div>
+      </div> -->
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let batch" class="justify-content-center">
+            <app-batch-status-icon [batch]="batch"></app-batch-status-icon>
+        </mat-cell>
+    </ng-container>
+      <ng-container matColumnDef="batchno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="_id" arrowPosition="after" class="stack">No.</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{batch._id}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="vendor">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="vendno" arrowPosition="after" class="stack">Vendor No</span>
+          <span mat-sort-header="vendname" arrowPosition="after">Vendor Name</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div class="text-truncate"> {{batch.vendno}}</div>
+            <div  class="text-truncate"> {{batch.vendname}} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="po">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span arrowPosition="after" class="stack">Po No</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div *ngFor="let po of getPoNumbers(batch)">
+              <ng-container *ngIf="authService.isAllowed('purchases.methods.read')" >
+                  <a [routerLink]="['/', 'purchasing', 'purchase-orders', po]" (click)="$event.stopPropagation();" target="_blank">{{po}}</a>
+              </ng-container>
+              <ng-container *ngIf="!authService.isAllowed('purchases.methods.read')">
+                 {{po}}
+              </ng-container>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="custname">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span arrowPosition="after" class="stack">Customer Name</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div *ngFor="let customer of getPoCustomer(batch)">
+              <ng-container *ngIf="authService.isAllowed('customers.methods.read')" >
+                  <a [routerLink]="['/', 'customers', 'customers', customer[1]]" (click)="$event.stopPropagation();" target="_blank">{{customer[0]}}</a>
+              </ng-container>
+              <ng-container *ngIf="!authService.isAllowed('customers.methods.read')">
+                 {{customer[0]}}
+              </ng-container>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="orderno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span arrowPosition="after" class="stack">Order No</span>
+      </mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div *ngFor="let order of getPoOrder(batch)">
+              <ng-container *ngIf="authService.isAllowed('orders.methods.read')" >
+                  <a [routerLink]="['/', 'sales', 'orders', order]" (click)="$event.stopPropagation();" target="_blank">{{order}}</a>
+              </ng-container>
+              <ng-container *ngIf="!authService.isAllowed('orders.methods.read')">
+                 {{order}}
+              </ng-container>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+  
+      <ng-container matColumnDef="createdon">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="audit.created.date.timestamp">Created on</mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ batch.audit.created.date.timestamp !== 0 ? (batch.audit.created.date.timestamp *1000 | date: 'MM/dd/yy' | notAvailableInfo) : 'N/A'}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+  
+      <ng-container matColumnDef="lastmaintained">
+        <mat-header-cell *matHeaderCellDef mat-sort-header="audit.updated.date.timestamp">Last Maintained</mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{batch.audit.updated.by.user}}</div>
+            <div  class="text-truncate">on {{ batch.audit.updated.date.timestamp !== 0 ? (batch.audit.updated.date.timestamp *1000 | date: 'MM/dd/yy' | notAvailableInfo) : 'N/A' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef></mat-header-cell>
+        <mat-cell *matCellDef="let batch">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button mat-icon-button matTooltip="Preview batch items"  class="text-grey-1000" (click)="$event.stopPropagation(); showItemsPreviewModal(batch)">
+                  <mat-icon>remove_red_eye</mat-icon>
+                </button>
+                <button matTooltip="Export" mat-icon-button class="v-align-top" (click)="$event.stopPropagation(); exportBatch(batch);">
+                  <mat-icon [svgIcon]="'exportIcon'" class="align-self-center mx-auto cursor-pointer text-primary"></mat-icon>
+                </button>
+                <app-print-button resource="production-batch" [identifier]="batch._id" [printTemplates]="printTemplates" [documentStatus]="batch.status"></app-print-button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index"  [id]="entity._id" (click)="goToDetailsPage($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</ng-container>
+</div>

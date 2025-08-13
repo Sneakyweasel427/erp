@@ -1,0 +1,202 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../../assets/style/material/variables";
+
+:host ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-underline {
+    background: transparent !important;
+}
+:host ::ng-deep .mat-form-field-appearance-legacy .mat-form-field-infix {
+    border-top: 0;
+    padding: 5px 0;
+}
+:host ::ng-deep .mat-form-field-label-wrapper {
+    padding-top: 0;
+}
+:host ::ng-deep mat-form-field .mat-input-element,
+:host ::ng-deep mat-form-field .mat-select {
+    padding: 6px 6px 5px 4px;
+}
+:host ::ng-deep mat-form-field.mat-focused .mat-form-field-flex {
+    background-color: transparent !important;
+}
+:host ::ng-deep .mat-form-field-type-mat-select .mat-form-field-label {
+    padding-top: 6px;
+    color: map.get($grey-palette, 700);
+}
+:host ::ng-deep mat-form-field .mat-form-field-ripple {
+    display: none !important;
+}
+:host ::ng-deep .mat-form-field-hide-placeholder .mat-select-placeholder {
+    color: map.get($grey-palette, A100);
+    font-size: 18px;
+}
+:host ::ng-deep .mat-select-value-text {
+    //color: map.get($mat-grey, A100);
+  color: $black;
+}
+
+:host ::ng-deep .mat-form-field-label {
+  font-size:18px;
+  top:.85em;
+}
+
+:host ::ng-deep .mat-form-field-should-float .mat-form-field-label {
+  transform: translateY(-.85em) scale(0.66) perspective(100px) translateZ(0.001px) !important;
+  -ms-transform: translateY(-1.28125em) scale(0.75);
+}
+
+:host ::ng-deep .mat-select-trigger {
+  font-size: 16px;
+}
+
+:host ::ng-deep .mat-select-trigger mat-select-trigger span {
+  font-size: 11px;
+  color: map.get($grey-palette, A100) !important;
+}
+
+.filters {
+  border: none;
+  padding: 0;
+  &>.row {
+    max-width: 1000px;
+    &>div {
+      padding-right: 30px;
+      @media(max-width: 1000px) {
+        padding-right: 20px;
+      }
+    }
+  }
+
+}
+
+.mat-form-field.ticketing-board-filter {
+  background-color: #ebebeb;
+  border-radius: 4px;
+  padding: 7px 16px 6px;
+
+  :host ::ng-deep &.mat-form-field-should-float {
+    .mat-form-field-infix {
+      top:5px;
+      .mat-select-arrow-wrapper {
+        position:relative;
+        top:-5px;
+      }
+    }
+  }
+}
+
+
+
+.board-col {
+    width: auto;
+    min-width: 279px;
+}
+.col-auto {
+    padding-right: 14px !important;
+    height: 100%;
+    width: 20%;
+    min-width: 300px;
+    &.last {
+        padding-right: 0 !important;
+    }
+}
+
+.board-columns {
+  .board-column {
+    background-color:#f7f7f7;
+    border-radius: 4px;
+    display:flex;
+    height:100%;
+    padding-top:60px;
+    padding-right: 4px !important;
+    width:100%;
+  }
+}
+.cdk-drop-list {
+    min-width: 270px;
+    width: 100%;
+}
+.cdk-drop-list::-webkit-scrollbar {
+    -webkit-appearance: none;
+    width: 4px;
+}
+
+.cdk-drop-list::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background-color: rgb(205, 205, 205);
+}
+.cdk-drop-list-receiving,
+.cdk-drop-list-dragging {
+    opacity: 0.3;
+}
+h3 {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 32px;
+    margin: 0;
+    padding: 0;
+    &.stack-title {
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        margin: 14px 20px 14px 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+    }
+}
+
+.add-ticket {
+    position: fixed;
+    right: 30px;
+    bottom: 80px;
+}
+:host ::ng-deep .mat-fab .mat-button-wrapper {
+    line-height: 1 !important;
+}
+
+.board {
+    height: calc(100vh - 178px);
+    overflow: hidden;
+    box-sizing: border-box;
+    display: flex;
+}
+.board-columns-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-width: 100%;
+}
+.board-columns-wrapper::-webkit-scrollbar {
+  -webkit-appearance: none;
+  height: 4px;
+}
+
+.board-columns-wrapper::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background-color: rgb(205, 205, 205);
+}
+
+.board-columns-wrapper  .cdk-drop-list {
+    max-height: 100%;
+    height: 100%;
+    overflow-y: auto;
+    position: relative;
+    padding-bottom: 0px !important;
+}
+.no-tickets {
+    height: 58px;
+    border: 1px dashed mat.get-color-from-palette($grey-palette, 700);
+    border-radius: 4px;
+    line-height: 58px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.bottom-border {
+  border-bottom: 1px solid;
+}
+
+.border-base {
+  border: 1px solid;
+}

@@ -1,0 +1,44 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Adjusted items for {{ adjustment._id }}</h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <table class="items-table mb-5">
+      <thead class="row-border-bottom row-border-top">
+      <tr class="mat-header-row cdk-header-row ng-star-inserted">
+        <th class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top"><span>SKU<br/></span>Product Name</th>
+<!--        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">From</th>-->
+        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Qty. Adjusted</th>
+<!--        <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">To</th>-->
+<!--        <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Qty. Received</th>-->
+      </tr>
+      </thead>
+
+      <tbody>
+      <ng-container *ngFor="let item of adjustment.items; let isLast = last">
+        <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+          <td class="mat-cell text-center">
+            <img width="80" height="50" [item]="item.itemno">
+          </td>
+          <td class="mat-cell">
+            <div class="text-black">
+              <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+              <span>{{ item.description }}</span>
+            </div>
+          </td>
+          <td class="mat-cell">
+            <div>{{ item.qtyadjusted }}</div>
+          </td>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+  </mat-dialog-content>
+</div>

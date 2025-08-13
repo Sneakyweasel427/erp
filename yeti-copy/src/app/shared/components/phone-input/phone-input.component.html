@@ -1,0 +1,33 @@
+   
+   <div class="w-100 phone-input-wrapper">
+      <mat-form-field floatLabel="always"  [ngClass]="{'phone-valid': ngControl?.valid, 'phone-invalid': ngControl?.invalid, 'ng-touched': ngControl?.touched, 'ng-untouched': ngControl?.untouched}" class="w-100">
+         <mat-label>{{label}}</mat-label>
+         <div class="d-flex flex-row-reverse">
+            <input matInput
+               type="tel" 
+               [placeholder]="placeholder" 
+               [disabled]="disabled"
+               [(ngModel)]="inputValue"
+               [required]="ngControl | map:isRequired:required"
+               (blur)="onBlur()"
+               (focus)="onFocus()"
+               (input)="onPhoneNumberChange()">
+            <mat-select #select 
+               (selectionChange)="onCountryChange()"    
+               [disabled]="disabled"
+               [(ngModel)]="selectedCountry"
+               (focus)="onFocus()"
+               (blur)="onBlur()"
+               >
+               <mat-option  *ngFor="let country of countries" [value]="country">{{ country.iso3 }} (+{{ country.dialCode.e164 }})</mat-option>
+            </mat-select>
+         </div>
+         <app-form-control-error [control]="ngControl"
+                                  controlFriendlyName="Phone"
+                                  matSuffix></app-form-control-error>
+      </mat-form-field>
+   </div>
+
+
+   
+   

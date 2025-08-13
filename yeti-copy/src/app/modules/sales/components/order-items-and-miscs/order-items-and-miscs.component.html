@@ -1,0 +1,66 @@
+<div class="row mt-3" *ngIf="order.function !== 'PARTSHP'">
+  <div class="col-36">
+    <app-order-items-and-miscs-search [itemLocations]="itemLocations" 
+                                      [priceList]="order.pricelist" 
+                                      [shipFrom]="order.shipfrom"
+                                      [itemCheckup]="itemCheckup.bind(this)"
+                                      (addItem)="addItemToOrder($event)" 
+                                      (addMisc)="addMiscToOrder($event)" 
+                                      (itemSelected)="itemSelected($event)"
+                                      class="d-block w-100 bg-primary-100 py-3 mb-3"></app-order-items-and-miscs-search>
+  </div>
+</div>
+<div *ngIf="itemForms.length"><h4 class="title text-grey-A300 font-weight-medium mt-20">Items on Order</h4></div>
+<div class="row mb-5">
+  <div class="col-36 col-xl-28">
+    <form [formGroup]="formGroup">
+      <div formArrayName="items">
+        <app-order-line-item-form *ngFor="let itemForm of itemForms; let itemIndex = index" 
+                                  [formGroup]="itemForm" [itemLocations]="itemLocations" 
+                                  (remove)="removeLineItem(itemIndex)"
+                                  (replace)="replaceItemOnOrder(itemIndex, $event)"
+                                  class="d-block py-3 px-0 row-border-bottom"></app-order-line-item-form>
+      </div>
+      <div formArrayName="misc">
+        <app-order-misc-charge-form *ngFor="let miscForm of miscForms; let miscIndex = index" 
+                                    [formGroup]="miscForm" (remove)="removeMisc(miscIndex)" 
+                                    class="d-block py-3 px-0 row-border-bottom"></app-order-misc-charge-form>
+      </div>
+    </form>
+  </div>
+  <div class="order-totals col-36 col-xl-8 mt-3">
+    <div class="order-total row align-items-end flex-column">
+      <div class="left totals order-total bottom-border border-primary-600 col-18 col-xl-36"><strong>TOTALS</strong></div>
+      <div class="right order-total total-components col-18 col-xl-36">
+        <div class="line-item order-total d-flex justify-content-between pt-2 pb-1">
+          <div class="desc label order-total d-block text-primary">Items Value:</div>
+          <div class="amnt order-total d-block font-500">{{ order.itemtotal | currency }}</div>
+        </div>
+        <div class="line-item order-total d-flex justify-content-between py-1">
+          <div class="desc label order-total d-block text-primary">Discount:</div>
+          <div class="amnt value order-total d-block font-500">- {{ order.discamt | currency }}</div>
+        </div>
+        <div class="line-item order-total d-flex justify-content-between bottom-border border-primary-600 pt-1 pb-2">
+          <div class="desc label order-total d-block text-primary">Misc Value:</div>
+          <div class="amnt value order-total d-block font-500">+ {{ order.misctotal | currency }}</div>
+        </div>
+        <div class="row-border-bottom"></div>
+        <div class="line-item order-total order-total-line d-flex justify-content-between pt-2 pb-1">
+          <div class="desc label order-total d-block text-primary">Order Net:</div>
+          <div class="amnt value order-total d-block font-500">{{ order.ordernet | currency }}</div>
+        </div>
+        <div class="line-item order-total d-flex justify-content-between bottom-border border-primary-600 pt-1 pb-2">
+          <div class="desc label order-total d-block text-primary">Tax:</div>
+          <div class="amnt value order-total d-block font-500">+ {{ order.taxamt | currency }}</div>
+        </div>
+        <div class="row-border-bottom"></div>
+        <div class="line-item order-total total pt-2 pb-1">
+          <strong class="d-flex justify-content-between">
+            <div class="desc label strong order-total d-block text-accent-950 font-700 align-self-center">Order Total:</div>
+            <div class="amnt value strong order-total d-block text-accent-950 font-700 sm-icon">{{ order.ordertotal | currency }}</div>
+          </strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

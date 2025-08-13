@@ -1,0 +1,81 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput required
+               formControlName="custname"
+               placeholder="Company Name">
+        <app-form-control-error [control]="formGroup.get('custname')"
+                                controlFriendlyName="Existing Customer"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="dba"
+               placeholder="DBA">
+        <app-form-control-error [control]="formGroup.get('dba')"
+                                controlFriendlyName="DBA"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status" required>
+          <mat-option *ngFor="let status of statuses" [value]="status._id">{{ status.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('status')"
+                                controlFriendlyName="Status"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <app-form-address [formGroup]="formGroup.get('billing')" [countries]="countries"></app-form-address>
+
+  <div formGroupName="billing">
+    <div class="row">
+      <div class="col">
+        <app-phone-input formControlName="phone" label="Phone"  class="w-100" (countryChange)="onPhoneCountryChange($event, formGroup.get('billing').get('phone'))"></app-phone-input>
+        <mat-form-field class="w-100">
+          <input matInput required
+                 formControlName="email"
+                 placeholder="Email">
+          <app-form-control-error [control]="formGroup.get('billing').get('email')"
+                                  controlFriendlyName="Email"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col">
+        <app-phone-input formControlName="fax" label="Fax"   class="w-100" (countryChange)="onFaxCountryChange($event, formGroup.get('billing').get('fax'))"></app-phone-input>
+        <mat-form-field class="w-100">
+          <input matInput
+                 formControlName="web"
+                 placeholder="Web">
+                 <app-form-control-error [control]="formGroup.get('billing').get('web')"
+                 controlFriendlyName="Web"
+                 matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <textarea formControlName="notes"
+                  matInput
+                  [rows]="5"
+                  cdkTextareaAutosize
+                  placeholder="Notes"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

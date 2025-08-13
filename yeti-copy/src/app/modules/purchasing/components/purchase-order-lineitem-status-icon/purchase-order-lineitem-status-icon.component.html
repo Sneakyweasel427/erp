@@ -1,0 +1,5 @@
+<mat-icon *ngIf="lineitem.qtybackord === 0 && lineitem.qtytransit === 0 && lineitem.qtyreceived > 0" aria-hidden="false" aria-label="Complete" matTooltip="Complete" class="text-success material-icons-outlined">check_circle</mat-icon>
+<mat-icon *ngIf="lineitem.qtyreceived + lineitem.qtybackord + lineitem.qtytransit === 0" aria-hidden="false" aria-label="Canceled" matTooltip="Canceled" class="text-primary material-icons-outlined">cancel</mat-icon>
+<mat-icon *ngIf="lineitem.qtyreceived > 0 && lineitem.qtybackord > 0" aria-hidden="false" aria-label="Partial" matTooltip="Partial" class="text-success material-icons-outlined">contrast</mat-icon>
+<mat-icon *ngIf="lineitem.qtyreceived === 0 && lineitem.qtytransit > 0" aria-hidden="false" aria-label="Transit" matTooltip="Transit" class="text-success material-icons-outlined">local_shipping</mat-icon>
+<mat-icon *ngIf="lineitem.qtyreceived === 0 && lineitem.qtybackord > 0" aria-hidden="false" aria-label="Pending" matTooltip="Pending" class="text-warning material-icons-outlined">pending</mat-icon>

@@ -1,0 +1,59 @@
+<div class="row m-0 justify-content-start reference-list">
+    <div class="col-auto px-0 align-self-center">
+        <div [ngSwitch]="reference.type" class="bg-primary-400 icon-wrapper">
+            <i *ngSwitchCase="'customers'" class="material-icons text-blue">person</i>
+            <i *ngSwitchCase="'leads'" class="material-icons text-blue">person_outline</i>
+            <i *ngSwitchCase="'items'" class="material-icons text-yellow">ballot</i>
+            <i *ngSwitchCase="'orders'" class="material-icons text-purple">shopping_cart</i>
+            <i *ngSwitchCase="'invoices'" class="material-icons text-green">description</i>
+            <i *ngSwitchCase="'receipts'" class="material-icons text-danger">receipt</i>
+            <i *ngSwitchCase="'shipments'" class="material-icons text-brown">local_shipping</i>
+            <i *ngSwitchCase="'credits'" class="material-icons text-ink">local_atm</i>
+            <i *ngSwitchCase="'projects'" class="material-icons text-light-green">folder</i>
+        </div>
+    </div>
+    <div class="col align-self-center name-wrapper text-left details-list">
+        <ng-container *ngIf="!reference.__document">
+            <div class="text-danger font-500 ref-title mb-1">Invalid reference</div>
+            <div class="text-grey-1000 font-400 ref-id">ID: {{ reference.id }}</div>
+        </ng-container>
+
+        <ng-container *ngIf="reference.__document">
+            <div [ngSwitch]="reference.type" class="text-grey-1000 font-500 ref-title mb-1">
+                <ng-container *ngSwitchCase="'customers'">{{ reference.__document.custname }}</ng-container>
+                <ng-container *ngSwitchCase="'leads'">{{ reference.__document.firstname }} {{ reference.__document.lastname }}</ng-container>
+                <ng-container *ngSwitchCase="'items'">{{ reference.__document.desc }}</ng-container>
+                <ng-container *ngSwitchCase="'orders'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'invoices'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'receipts'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'shipments'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'credits'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'projects'">{{ reference.__document.name }}</ng-container>
+                <ng-container *ngSwitchDefault>N/A</ng-container>
+            </div>
+            <div [ngSwitch]="reference.type" class="text-grey-1000 ref-id font-400">
+                <ng-container *ngSwitchCase="'customers'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'leads'">{{ reference.__document.company }}</ng-container>
+                <ng-container *ngSwitchCase="'items'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchCase="'orders'">{{ reference.__document.ordertotal | currency:'USD' }}</ng-container>
+                <ng-container *ngSwitchCase="'invoices'">{{ reference.__document.invoicetotal | currency:'USD' }}</ng-container>
+                <ng-container *ngSwitchCase="'receipts'">{{ reference.__document.amount | currency:'USD' }}</ng-container>
+                <ng-container *ngSwitchCase="'shipments'">{{ reference.__document.shiptotal | currency:'USD' }}</ng-container>
+                <ng-container *ngSwitchCase="'credits'">{{ reference.__document.credittotal | currency:'USD' }}</ng-container>
+                <ng-container *ngSwitchCase="'projects'">{{ reference.__document._id }}</ng-container>
+                <ng-container *ngSwitchDefault>N/A</ng-container>
+            </div>
+
+
+        </ng-container>
+    </div>
+    <div class="col align-self-center flex-grow-0 pr-0 text-grey-1000">
+      <div *ngIf="reference.linkedDocument" class="linked-document-indicator d-flex justify-content-center">
+        <mat-icon  class="v-align-middle link-icon align-self-center text-center">link</mat-icon>
+      </div>
+      <button *ngIf="!reference.linkedDocument" (click)="remove.emit()" mat-icon-button
+              aria-label="Remove reference">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+</div>

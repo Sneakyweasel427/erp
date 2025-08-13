@@ -1,0 +1,48 @@
+<div class="pb-4 pt-2" *ngIf="itemImages.length && pageReady">
+    <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+        <div class="py-4">
+            <div class="container px-0 d-flex flex-wrap assets-list">
+                <div *ngFor="let img of itemImages" class="mr-10 mb-10">
+                    <img [src]="img.url" class="border border-primary-600 "/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-not-found message="No Available Assets" *ngIf="!itemImages.length && pageReady"></app-not-found>
+<div *ngIf="!pageReady">
+    <div class="row mx-0 py-3">
+        <div class="col-12 justify-content-between pr-10 pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+        <div class="col-12 justify-content-between pr-10 pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+        <div class="col-12 justify-content-between pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="row mx-0 py-3">
+        <div class="col-12 justify-content-between pr-10 pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+        <div class="col-12 justify-content-between pr-10 pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+        <div class="col-12 justify-content-between pb-10">
+            <div class="ghost-placeholder">
+                <div class="line-placeholder" style="height: 200px;"></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,18 @@
+.events-table-wrapper {
+    padding-right: 57px;
+    .mat-column-icon {
+        width: 70px;
+    }
+    .mat-column-audttime {
+        min-width: 130px;
+    }
+    .mat-column-audtuser {
+        max-width: 300px;
+    }
+}
+
+.readonly-container {
+    .readonly {
+      display: none !important;
+    }
+}

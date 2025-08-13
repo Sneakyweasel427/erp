@@ -1,0 +1,123 @@
+<div class="py-4">
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-entry-loading-skeleton *ngIf="loading"></app-entry-loading-skeleton>
+    <mat-card *ngIf="entry && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status">
+            <mat-label class="m-auto">
+              <app-gl-journal-entry-status-icon [entry]="entry" class="mr-2"></app-gl-journal-entry-status-icon>
+              <span class="text-primary align-middle">{{ entry.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button *ngIf="entry.source === 'GL' && entry.status === 'ENTERED'" matTooltip="Delete Entry" mat-icon-button class="delete mr-2 text-primary" tabindex="-1" (click)="deleteEntry();">
+            <mat-icon>delete</mat-icon>
+          </button>
+          <button *ngIf="entry.status === 'ENTERED'" matTooltip="Post Entry" mat-icon-button class="post mr-2 text-primary" tabindex="-1" (click)="postEntry();">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button *ngIf="entry.source === 'GL' && entry.status === 'POSTED'" matTooltip="Revert Entry" mat-icon-button class="revert mr-2 text-primary" tabindex="-1" (click)="revertEntry();">
+            <mat-icon>undo</mat-icon>
+          </button>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0" *ifAllowed="['gljournal.properties.date.read']">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">info</i>Date:
+                    </div>
+                    <div class="col-sm value text-truncate margin-icon-left">
+                      <span>
+                        <span>{{ entry.date !== 0 ? (entry.date * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A' }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0" *ifAllowed="['gljournal.properties.source.read']">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Source:
+                    </div>
+                    <div class="col-sm value text-truncate line-height-address">
+                      <span>{{ entry.source + '/' + entry.sourcedoc }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm margin-icon-left label px-0">
+                      Credit:
+                    </div>
+                    <div class="col-sm value">
+                      {{ entry.credit | currency }}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Debit:</div>
+                    <div class="col-sm  value">
+                      {{ entry.debit | currency }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Last Maintained:
+                    </div>
+                    <div class="col-sm value margin-icon-left text-right">
+                      <div>{{ entry.audtuser }}</div><br>
+                      <div>on {{ entry.audttime !== 0 ? (entry.audttime * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 pt-5 pr-0">
+              <div class="info-col comments-wrapper w-100">
+                <div class="row item mr-0 ml-0">
+                  <div class="col-36 pr-0 pl-0">
+                    <table class="items-table w-100">
+                      <thead class="row-border-bottom row-border-top">
+                      <tr class="mat-header-row">
+                        <th class="mat-header-cell"><span class="d-block ml-4">Account</span></th>
+                        <th class="mat-header-cell">Description</th>
+                        <th class="mat-header-cell text-align-right pr-5">Amount</th>
+                      </tr>
+                      </thead>
+                      <tbody>
+                      <ng-container *ngFor="let detail of entry.details">
+                        <tr class="row-border-top py-2">
+                          <td class="mat-cell">
+                            <div class="text-black">
+                              <span class="d-block ml-4">{{ detail.accnt }}<br/></span>
+                            </div>
+                          </td>
+                          <td class="mat-cell">
+                            <span>{{detail.desc}}</span>
+                          </td>
+                          <td class="mat-cell text-align-right pr-5">
+                            <span>{{ detail.amount | currency }}</span>
+                          </td>
+                        </tr>
+                      </ng-container>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

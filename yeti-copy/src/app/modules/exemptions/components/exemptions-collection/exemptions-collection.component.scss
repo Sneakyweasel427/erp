@@ -1,0 +1,37 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.status-pending {
+    color: mat.get-color-from-palette($Yeti-colors, warn);
+}
+.status-invalid {
+    color: mat.get-color-from-palette($Yeti-colors, error);
+}
+.status-valid {
+    color: mat.get-color-from-palette($Yeti-colors, success);
+}
+.status-expired {
+    color: mat.get-color-from-palette($grey-palette, 750);
+}
+
+.mat-column-status {
+    max-width: 130px;
+}
+.mat-column-validfrom {
+    max-width: 150px;
+}
+.mat-column-reason {
+  max-width: 250px;
+}
+.mat-column-customer {
+    max-width: 220px;
+}
+.mat-column-verifiedby {
+    max-width: 170px;
+}
+.mat-column-enteredby {
+    max-width: 150px;
+}
+.mat-column-states {
+    max-width: 130px;
+}

@@ -1,0 +1,123 @@
+<form [formGroup]="formGroup">
+  <app-receipt-apply-to-form [formGroup]="formGroup"
+                               [custno]="customer?._id"
+                               [type]="receiptType"
+                               [order]="order"
+                               (documentAdded)="addDocuments($event)"
+                               (documentRemoved)="removeDocument($event)"></app-receipt-apply-to-form>
+
+  <div class="row m-0 pb-3">
+    <div class="col-36 pl-0">
+      <ng-container *ngIf="formGroup.get('orders').controls.length || formGroup.get('credits').controls.length || formGroup.get('payments').controls.length || formGroup.get('invoices').controls.length">
+        <div class="w-100">
+          <div class="row m-0 pt-4 pb-3 row-border-bottom">
+            <div class="col-9">Document</div>
+            <div class="col-6"> PO #</div>
+            <div class="col-6">Doc. Amt</div>
+            <div class="col-6">Due</div>
+            <div class="col-6">Amount</div>
+          </div>
+        </div>
+        <div class="w-100">
+          <div formArrayName="credits">
+
+            <app-receipt-document-info-form
+              *ngFor="let creditForm of formGroup.get('credits').controls; let index = index"
+              [formGroup]="creditForm"
+              [type]="'credit'"
+              [receiptType]="receiptType"
+              (amountChanged)="onDocumentAmountChanged()"
+              (documentRemoved)="removeDocument({docType: 'credits', index})"></app-receipt-document-info-form>
+          </div>
+          <div formArrayName="payments">
+            <app-receipt-document-info-form
+              *ngFor="let paymentForm of formGroup.get('payments').controls; let index = index"
+              [formGroup]="paymentForm"
+              [type]="'payment'"
+              [receiptType]="receiptType"
+              (amountChanged)="onDocumentAmountChanged()"
+              (documentRemoved)="removeDocument({docType: 'payments', index})"></app-receipt-document-info-form>
+          </div>
+          <div formArrayName="orders">
+            <app-receipt-document-info-form
+              *ngFor="let orderForm of formGroup.get('orders').controls; let index = index"
+              [formGroup]="orderForm"
+              [type]="'order'"
+              [receiptType]="receiptType"
+              (amountChanged)="onDocumentAmountChanged()"
+              (documentRemoved)="removeDocument({docType: 'orders', index})"></app-receipt-document-info-form>
+          </div>
+          <div formArrayName="invoices">
+            <app-receipt-document-info-form
+              *ngFor="let invoiceForm of formGroup.get('invoices').controls; let index = index"
+              [formGroup]="invoiceForm"
+              [type]="'invoice'"
+              [receiptType]="receiptType"
+              (amountChanged)="onDocumentAmountChanged();"
+              (documentRemoved)="removeDocument({docType: 'invoices', index})"></app-receipt-document-info-form>
+          </div>
+        </div>
+        <mat-spinner *ngIf="loading" class="mt-1" diameter="24" matSuffix></mat-spinner>
+      </ng-container>
+      <div class="receipt-discount-form w-100" >
+        <div class="row justify-content-between  m-0 mt-4" [hidden]="receiptType !== 'PAYMENT'">
+          <div class="col-9">
+            <mat-form-field class="w-100">
+              <mat-label>Discount Type</mat-label>
+              <mat-select #discTypeSelect (selectionChange)="onDiscountTypeChange()">
+                <mat-option [value]="'Percentage'">Percentage</mat-option>
+                <mat-option [value]="'Amount'">Amount</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field *ngIf="discTypeSelect.value === 'Percentage'" class="w-100">
+              <input matInput formControlName="discper" placeholder="Discount %" type="number" min="0" (change)="calculateDiscount('Percentage'); onDiscountValueChange()">
+              <app-form-control-error [control]="formGroup.get('discper')" controlFriendlyName="discper"
+                                      matSuffix></app-form-control-error>
+            </mat-form-field>
+            <mat-form-field *ngIf="discTypeSelect.value === 'Amount'" class="w-100" >
+              <input matInput formControlName="discamt" placeholder="Discount Amt" type="number" min="0" (change)="calculateDiscount('Amount'); onDiscountValueChange()">
+              <app-form-control-error [control]="formGroup.get('discamt')" controlFriendlyName="discamt"
+                                      matSuffix></app-form-control-error>
+            </mat-form-field>
+          </div>
+          <div class="col-5 text-right ml-auto align-self-end">
+            Discount:
+          </div>
+          <div class="col-9 align-self-end">
+            {{-1*formGroup.get('discamt').value}}
+          </div>
+        </div>
+        <div class="row  m-0 justify-content-between mt-5" *ngIf="receiptType === 'PAYMENT'">
+          <div class="col-5 ml-auto text-right align-self-end">
+            <span class="text-primary-900 {{ formGroup.get('unapplied').value < 0 ? 'text-error' : '' }}"><strong>Unapplied Cash:</strong></span>
+          </div>
+          <div class="col-9">
+            <span class="text-primary-900 {{ formGroup.get('unapplied').value < 0 ? 'text-error' : '' }}"><strong>{{formGroup.get('unapplied').value}}</strong></span>
+          </div>
+        </div>
+        <div class="row  m-0 mt-4 align-items-end " *ngIf="receiptType !== 'APPLY'">
+          <div class="col-5 ml-auto text-right align-self-end">
+            <span class="align-self-center text-accent-950">{{receiptType === 'REFUND' ? 'Refund total:' : 'Receipt Total:'}}</span>
+          </div>
+          <div class="col-6">
+            <mat-form-field class="w-100" [hidden]="receiptType === 'REFUND'">
+              <input matInput type="number" formControlName="amount" min="0" placeholder="Amount" (change)="calculateUnapplied()">
+              <app-form-control-error [control]="formGroup.get('amount')" controlFriendlyName="Amount"
+                                      matSuffix></app-form-control-error>
+            </mat-form-field>
+            <span *ngIf="receiptType === 'REFUND'">{{formGroup.get('amount').value | currency}}</span>
+          </div>
+          <div class="col-3"></div>
+        </div>
+        <div class="row  m-0 mt-4 align-items-end " *ngIf="receiptType === 'APPLY' && formGroup.get('amount').value !== 0">
+          <div class="col-7 ml-auto  text-right align-self-end">
+            <span class="align-self-center" [ngClass]="{'text-error':formGroup.get('amount').value !== 0}">Apply out of balance</span>
+          </div>
+          <div class="col-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>

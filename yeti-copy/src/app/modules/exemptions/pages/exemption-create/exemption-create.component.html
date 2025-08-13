@@ -1,0 +1,79 @@
+<app-exemption-create-loading-skeleton *ngIf="loading"></app-exemption-create-loading-skeleton>
+
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="saving">
+    <mat-spinner [color]="['accent']" class="position-absolute"></mat-spinner>
+</div>
+
+<div [hidden]="loading || saving" class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-stepper #stepper linear>
+        <app-step [stepControl]="formExemptions" label="Certificate Details" icon="info">
+            <div class="mt-5">
+                <h4>Customer</h4>
+            </div>
+            
+            <div class="row">
+                <div class="col" [formGroup]="formExemptions">
+                <mat-form-field class="w-100">
+                    <input matInput #searchInput placeholder="Company Name" [value]="customer? customer.custname : searchInput.value" required (keyup.enter)="searchCustomers(customersList, searchInput.value)">
+                    <mat-icon *ngIf="!customerSearch" matSuffix class="cursor-pointer" (click)="$event.stopPropagation(); searchCustomers(customersList, searchInput.value)">search</mat-icon>
+                    <mat-spinner *ngIf="customerSearch" matSuffix color="accent" class="centered" diameter="25"></mat-spinner>
+                    <app-form-control-error [control]="formExemptions.get('custname')" controlFriendlyName="Company Name" matSuffix></app-form-control-error>
+                </mat-form-field>
+                </div>
+            </div>
+
+            <app-exemptions-form [formGroup]="formExemptions" [states]="states"></app-exemptions-form>
+
+            <footer>
+                <div class="row">
+                    <div class="col-9">
+                        <button mat-raised-button class="w-100 alt-btn mat-elevation-z bg-grey-600 text-grey-1000" (click)="cancelExemptionCreate()">Cancel</button>
+                    </div>
+                    <div class="col-9" [ngClass]="{ 'offset-18': stepper.selectedIndex === 0 }">
+                        <button mat-raised-button color="accent" class="w-100 alt-btn mat-elevation-z" (click)="handleSave()">Create</button>
+                    </div>
+                </div>
+            </footer>
+        </app-step>
+    </app-stepper>
+</div>
+
+<ng-template #customersList>
+    <mat-spinner *ngIf="!customerSearchResults" [color]="['accent']" class="position-absolute"></mat-spinner>
+    <div class="container px-0" *ngIf="customerSearchResults">
+      <table mat-table class="small-table-row details-panel-table" [dataSource]="customerSearchResults">
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Status </th>
+          <td mat-cell *matCellDef="let customer">
+            <app-customer-status-icon [customer]="customer"></app-customer-status-icon>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="custname">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Customer Name </th>
+          <td mat-cell *matCellDef="let customer"> {{ customer.custname }} </td>
+        </ng-container>
+        <ng-container matColumnDef="custno">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Cust. # </th>
+          <td mat-cell *matCellDef="let customer"> {{ customer._id }} </td>
+        </ng-container>
+        <ng-container matColumnDef="city">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> City </th>
+          <td mat-cell *matCellDef="let customer"> {{ customer.billing.city }} </td>
+        </ng-container>
+        <ng-container matColumnDef="state">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> State </th>
+          <td mat-cell *matCellDef="let customer"> {{ customer.billing.state }} </td>
+        </ng-container>
+        <ng-container matColumnDef="country">
+          <th mat-header-cell *matHeaderCellDef class="font-weight-normal"> Country </th>
+          <td mat-cell *matCellDef="let customer"> {{ customer.billing.country }} </td>
+        </ng-container>
+        <tr class="no-border mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="5">No matching records were found</td>
+        </tr>
+        <tr mat-header-row  *matHeaderRowDef="['status', 'custname', 'custno', 'city', 'state', 'country']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['status', 'custname', 'custno', 'city', 'state', 'country']; let customerIndex=index" 
+            (click)="selectCustomer(customerSearchResults[customerIndex])"></tr>
+      </table>
+    </div>
+  </ng-template>

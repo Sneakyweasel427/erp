@@ -1,0 +1,176 @@
+<div class="py-4">
+  <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+    <app-adjustment-loading-skeleton *ngIf="loading"></app-adjustment-loading-skeleton>
+    <mat-card *ngIf="adjustment && !loading" class="mb-3 document-main-details">
+      <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{ adjustment._id }}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status">
+            <mat-label class="m-auto">
+              <app-adjustments-status-icon [adjustment]="adjustment" class="mr-2"></app-adjustments-status-icon>
+              <span class="text-primary align-middle">{{ adjustment.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+          </div>
+        </div>
+        <div class="row-actions">
+          <ng-container *ngIf="adjustment.status === 'ENTERED'">
+            <button mat-icon-button (click)="postAdjustment()" *ifAllowed="['inventory-adjustments.methods.update']">
+              <i matTooltip="Post Adjustment" class="text-primary material-icons">check_circle</i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="adjustment.status === 'ENTERED'">
+            <button mat-icon-button (click)="cancelAdjustment()" *ifAllowed="['inventory-adjustments.methods.update']">
+              <i matTooltip="Cancel Adjustment" class="text-primary material-icons">cancel</i>
+            </button>
+          </ng-container>
+        </div>
+        <div class="edit-space row-actions"  *ifAllowed="['print.methods.read']">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="inventory-adjustments" [identifier]="adjustment._id" [printTemplates]="printTemplates" [documentStatus]="adjustment.status"></app-print-button>
+        </div>
+        <ng-container *ngIf="adjustment | map:_hasEdit.bind(this)">
+          <div class="edit-space row-actions">
+            <button matTooltip="Edit" *ifAllowed="['inventory-adjustments.methods.update']" mat-icon-button (click)="openAdjustmentEditBasicInfoModal()" class="action text-primary edit cursor-pointer">
+              <i class="material-icons">edit</i>
+            </button>
+          </div>
+        </ng-container>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0" *ifAllowed="['inventory-adjustments.properties.createdby.read']">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">description</i>Description:
+                    </div>
+                    <div class="col-sm value margin-icon-left text-truncate">
+                      <span *ngIf="authService.isAllowed('inventory-adjustments.methods.read')">
+                        <span>{{ adjustment.description }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Reference:
+                    </div>
+                    <div class="col-sm value text-truncate">
+                      <span *ngIf="authService.isAllowed('inventory-adjustments.methods.read')">
+                        <span>{{ adjustment.reference | notAvailableInfo }}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="expand-button margin-icon-left text-center" (click)="showMidColumn = !showMidColumn">
+                    <span class="expand material-icons text-primary">{{ showMidColumn ? 'expand_less' : 'more_horiz' }}</span>
+                  </div>
+                </div>
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{'visible': showMidColumn,'hidden':!showMidColumn}">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label pr-0 pl-0">
+                      <i class="material-icons">info</i>Adjustment Date:
+                    </div>
+                    <div class="col-sm value margin-icon-left text-truncate">
+                      <span>{{ (adjustment.adjustdate * 1000 | date: 'MM/dd/yyyy') | notAvailableInfo }}</span>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">
+                      Created By:
+                    </div>
+                    <div class="col-sm value text-truncate line-height-address">
+                      <span *ngIf="authService.isAllowed('inventory-adjustments.methods.read')">
+                        <span>{{ adjustment.createdby }}</span><br/>
+                        <span>{{ adjustment.createdon * 1000 | date: 'MM/dd/yyyy' }}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label d-flex pr-0 pl-0 pb-0 lh-18">
+                      <i class="material-icons">settings</i>Last Updated:
+                    </div>
+                    <div class="col-sm value text-truncate margin-icon-left line-height-address">
+                      <span *ngIf="authService.isAllowed('inventory-adjustments.methods.read')">
+                        <span>{{ adjustment.audtuser }}</span><br/>
+                        <span>{{ adjustment.audttime * 1000 | date: 'MM/dd/yyyy' }}</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <mat-accordion *ngIf="adjustment && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Items</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit items on this adjustment</span>
+            </div>
+          </mat-panel-title>
+          <mat-panel-description class="mr-0" *ifAllowed="['inventory-adjustments.properties.items.update']">
+            <ng-container *ngIf="adjustment | map:_hasEdit.bind(this)">
+              <button mat-icon-button matTooltip="Edit" class="d-inline-block" (click)="$event.stopPropagation(); openAdjustmentEditItems()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </ng-container>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+            <table class="items-table">
+              <thead class="row-border-bottom row-border-top">
+              <tr class="mat-header-row">
+                <th></th>
+                <th class="mat-header-cell"><span>SKU<br/></span>Product Name</th>
+                <th class="mat-header-cell">Qty. Adjusted</th>
+                <th class="mat-header-cell">Adjustment Type</th>
+                <th class="mat-header-cell">Location</th>
+                <th class="mat-header-cell">Cost</th>
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container *ngFor="let item of adjustment.items; let isLast = last">
+                <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !item.description }">
+                  <td class="mat-cell text-center">
+                    <img width="80" height="50" [item]="item.itemno">
+                  </td>
+                  <td class="mat-cell">
+                    <div class="text-black">
+                      <span class="mb-1 font-500 d-block">{{ item.itemno | notAvailableInfo }}<br/></span>
+                      <span>{{ item.description }}</span>
+                    </div>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.qtyadjusted }}</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.adjtype | titlecase }}</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.location }}</span>
+                  </td>
+                  <td class="mat-cell">
+                    <span>{{ item.unitcost | currency }}</span>
+                  </td>
+                </tr>
+              </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

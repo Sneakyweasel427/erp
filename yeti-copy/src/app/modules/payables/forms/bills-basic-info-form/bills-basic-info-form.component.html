@@ -1,0 +1,65 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput required
+               formControlName="billno"
+               placeholder="Bill Number">
+        <app-form-control-error [control]="formGroup.get('billno')"
+                                controlFriendlyName="Bill Number"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field [ngClass]="formGroup.get('billdate').invalid ? 'mat-form-field-invalid' : ''" class="w-100">
+        <mat-label>Bill Date</mat-label>
+        <input matInput [matDatepicker]="billDatePicker"
+               [value]="formGroup.get('billdate').value | map:mapBillDateValue" required
+               (dateChange)="onDateChanged('billdate', $event.value)"
+               (focus)="billDatePicker.open()">
+        <mat-datepicker-toggle matSuffix [for]="billDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #billDatePicker></mat-datepicker>
+        <app-form-control-error [control]="formGroup.get('billdate')" controlFriendlyName="Bill Date"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Remit To</mat-label>
+        <mat-select [(value)]="this.formGroup.get('remitto').value" formControlName="remitto" required>
+          <mat-option *ngFor="let itemLocation of itemsLocation"
+                      [value]="itemLocation._id">{{itemLocation._id }} - {{itemLocation.description}}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('remitto')"
+                                controlFriendlyName="remitto"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Terms</mat-label>
+        <mat-select [(value)]="this.formGroup.get('terms').value" formControlName="terms" required>
+          <mat-option *ngFor="let paymentTerm of paymentTerms"
+                      [value]="paymentTerm._id">{{ paymentTerm.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('terms')" controlFriendlyName="Terms"
+                                matSuffix></app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <textarea formControlName="description"
+                  matInput
+                  [rows]="5"
+                  cdkTextareaAutosize
+                  placeholder="Description"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

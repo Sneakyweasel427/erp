@@ -1,0 +1,15 @@
+.info-container {
+  margin-top: 2rem;
+  .info-title {
+    padding-top: 10px;
+  }
+  .details {
+    .info {
+      padding-top: 10px;
+      .value {
+        color: black;
+        text-align: right;
+      }
+    }
+  }
+}

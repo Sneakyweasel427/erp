@@ -1,0 +1,43 @@
+<form [formGroup]="formGroup">
+    <div class="row">
+        <div class="col">
+            <mat-form-field class="w-100">
+                <mat-label>Sub Reps</mat-label>
+                <app-input-chips formControlName="subreps">
+                    <mat-option *ngFor="let rep of salesReps" [value]="rep._id">{{ rep.firstname }} {{ rep.lastname }}</mat-option>
+                </app-input-chips>
+            </mat-form-field>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <input type="number" matInput required formControlName="target" placeholder="Target">
+                <mat-icon matSuffix>attach_money</mat-icon>
+                <app-form-control-error [control]="formGroup.get('target')" controlFriendlyName="Target" matSuffix></app-form-control-error>
+            </mat-form-field>
+        </div>
+        <div class="col-18">
+            <mat-slide-toggle formControlName="sendreports" class="mt-3">
+                Send reports
+            </mat-slide-toggle>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-18">
+            <mat-form-field class="w-100">
+                <mat-label>Comm. Plan</mat-label>
+                <mat-select formControlName="commplanid">
+                    <mat-option *ngFor="let plan of commissionPlans" [value]="plan._id">{{ plan.description }}</mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <div class="col-18">
+            <mat-slide-toggle formControlName="sendupdates" class="mt-3">
+                Send updates
+            </mat-slide-toggle>
+        </div>
+    </div>
+</form>

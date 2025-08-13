@@ -1,0 +1,87 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+    <div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2" *ngIf="pageReady">
+      <div class="dasboard-tabs-wrapper mb-30">
+        <div class="row p-0 pb-4 pt-2 m-0 justify-content-start">
+          <div class="col px-0 status-border" *ngFor="let tab of statuses">
+            <a mat-button [color]="tab.color" class="w-100 h-100" [routerLink]="['/', 'warehouse', 'shipping', 'list']" [queryParams]="{ f__tab: tab.name }" tabindex="1">
+              <span class="fs-16 lh-24">{{tab.label | titlecase}}</span>
+              <span class="text-black fs-20 d-block negative-top">{{ tab.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="row m-0 p-0  dashboard-cards">
+        <div class="col-17 col-sm-36 col-md-36 col-lg-36 col-xl-17 pr-xl-4 pl-0 card">
+          <app-advanced-search module="warehouse" [route]="['/', 'warehouse', 'shipping', 'list']" [filters]="filters" placeholder="Search Shipments..." (save)="refSearches.saveSearch($event)"></app-advanced-search>
+          <app-saved-searches #refSearches module="warehouse" [route]="['/', 'warehouse', 'shipping', 'list']"></app-saved-searches>
+        </div>
+        <div *ngIf="dashboards.length" class="col-18 col-sm-36 col-md-36 col-lg-36 col-xl-18 px-0 pl-xl-4 card">
+
+          <div *ngFor="let dashboard of dashboards; let dashboardIndex = index" class="pt-3 px-0 w-100 stickyHeader">
+            <span class="text-black d-block search-label pb-10 fs-16 lh-24 row-border-bottom border-primary-600">{{ dashboard.title + ':'}}</span>
+            <mat-table mat-table
+                       matSort
+                       class="app-collection-results"
+                       [ngClass]="{ 'no-border': shippingCollections[dashboardIndex].getResults()?.length === 1 }"
+                       [dataSource]="shippingCollections[dashboardIndex].getResults()">
+
+              <ng-conatiner matColumnDef="status">
+                <mat-cell *matCellDef="let shipment" class="justify-content-center">
+                  <app-shipping-status-icon [shipment]="shipment"></app-shipping-status-icon>
+                </mat-cell>
+              </ng-conatiner>
+
+              <ng-container matColumnDef="customer">
+                <mat-cell *matCellDef="let shipment" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ shipment.custno ? shipment.custno : 'N/A' }}</div>
+                    <div class="text-truncate"><b>{{ shipment.custname ? shipment.custname : 'N/A' }}</b></div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="shipdate">
+                <mat-cell *matCellDef="let shipment" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ shipment.shptime ? (shipment.shptime * 1000 | date: 'MM/dd/yyy') : 'N/A' }}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="shipping">
+                <mat-cell *matCellDef="let shipment" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ shipment.shipviadesc ? shipment.shipviadesc : 'N/A' }}</div>
+                    <div class="text-truncate text-primary">{{ shipment.shiptrack ? shipment.shiptrack : 'N/A' }}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="order">
+                <mat-cell *matCellDef="let shipment" class="pl-25">
+                  <div class="mat-cell-contents">
+                    <div class="text-truncate text-primary">{{ shipment.ordno ? shipment.ordno : 'N/A' }}</div>
+                    <div class="text-truncate text-primary">{{ shipment.invnumber ? shipment.invnumber : 'N/A' }}</div>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+
+              <mat-row *matRowDef="let shipment; columns: tableColumns" (click)="goToShipmentDetails($event, shipment)"></mat-row>
+              <tr class="no-border mat-row" *matNoDataRow>
+                <td class="mat-cell fs-12">No Shipments found</td>
+              </tr>
+            </mat-table>
+
+            <div *ngIf="shippingCollections[dashboardIndex].getTotal() > dashboard.limit" class="load-more-button mt-2 mb-2 text-center"
+                 [routerLink]="['/', 'warehouse', 'shipping', 'list']">
+              <span class="text-primary">show all</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

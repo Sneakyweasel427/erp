@@ -1,0 +1,31 @@
+@import "src/assets/style/material/variables";
+
+.mat-column-icon {
+  width:80px;
+  max-width:80px;
+}
+
+.mat-column-image {
+    max-width: 140px;
+    width: 140px;
+}
+.mat-column-allowbo,
+.mat-column-qtyavailable,
+.mat-column-qtyonpo {
+    max-width: 120px;
+}
+.mat-column-sellable {
+    max-width: 80px;
+}
+.mat-column-defaultprice,
+.mat-column-defaultcost {
+    max-width: 150px;
+}
+.mat-column-_actions {
+  //width:35px;
+  max-width:50px;
+}
+
+.row-actions-container .row-actions {
+  padding-left:35px !important;
+}

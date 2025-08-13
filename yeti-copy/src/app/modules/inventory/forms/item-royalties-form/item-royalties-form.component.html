@@ -1,0 +1,54 @@
+<form [formGroup]="formGroup">
+  <ng-container formGroupName="royalties">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <input matInput formControlName="commission" type="number" appInputPatternOnly="[\d.]" placeholder="Commission Percentage">
+          <app-form-control-error [control]="formGroup.get('royalties.commission')" controlFriendlyName="Commission Percentage" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="mt-30 mb-2">
+      <h4>Vendors</h4>
+    </div>
+    <div class="row mb-3">
+      <div class="col">
+        <app-search-vendor-form (vendorSelected)="addVendor($event)" [resetSearchInputOnSelect]="true"></app-search-vendor-form>
+      </div>
+    </div>
+    <div class="mt-30 mb-3">
+      <span *ngIf="vendors.controls.length === 0" class="text-primary">There are no vendors added. Please add new vendors first.</span>
+    </div>
+    <div formArrayName="vendors">
+      <div class="row" *ngFor="let vendor of vendors.controls; let i = index" [formGroupName]="i">
+        <div class="col-18">
+          <div class="row mt-3">
+            <div class="py-1 col-15 text-primary-A100">Vendor Number:</div>
+            <div class="py-1 col-15 font-weight-bold">{{ vendor.get('vendorid').value }}</div>
+          </div>
+        </div>
+        <div class="col-15">
+          <mat-form-field class="w-100">
+            <input matInput formControlName="percentage" type="number" appInputPatternOnly="[\d.]" placeholder="Split Percent">
+            <app-form-control-error [control]="vendor.get('percentage')" controlFriendlyName="Split Percent" matSuffix></app-form-control-error>
+          </mat-form-field>
+        </div>
+        <div class="col-3">
+          <div class="col text-left">
+            <mat-icon class="cursor-pointer mt-15" (click)="removeVendor(i);">clear</mat-icon>
+          </div>
+          <br />
+        </div>
+      </div>
+
+      <div class="row flex-nowrap mx-0 mt-3">
+        <div class="col bg-grey-100 p-2 d-flex" *ngIf="formGroup.get('royalties.vendors').errors?.invalidPercentage && vendors.controls.length > 0">
+          <div class="d-inline-flex align-items-center text-error">
+            <mat-icon class="mr-10 ml-2">warning</mat-icon>
+            <span class="font-500">The split percentage between the reps should sum to 100</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</form>

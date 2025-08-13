@@ -1,0 +1,86 @@
+<form [formGroup]="formGroup">
+
+  <div class="pt-3 pb-3">
+    <h4>Basic Information</h4>
+  </div>
+
+  <div class="row">
+    <div class="col" *ngIf="mode === 'create'">
+      <div formGroupName="credentials">
+        <mat-form-field class="w-100">
+          <input matInput
+                 required
+                 formControlName="email"
+                 placeholder="Email">
+          <app-form-control-error [control]="formGroup.get('credentials.email')"
+                                  controlFriendlyName="Email"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput
+               required
+               formControlName="name"
+               placeholder="Name">
+        <app-form-control-error [control]="formGroup.get('name')"
+                                controlFriendlyName="Name"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-18">
+      <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onCountryChange($event)"></app-phone-input>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type" required>
+          <mat-option *ngFor="let type of settings.usertype"
+                      [value]="type">{{ type }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('type')"
+                                controlFriendlyName="Type"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Rep. Code</mat-label>
+        <mat-select formControlName="repcode">
+          <mat-option [value]="''">-- No Rep Code --</mat-option>
+          <mat-option *ngFor="let rep of saleReps"
+                      [value]="rep._id">{{ rep._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('repcode')"
+                                controlFriendlyName="Rep. Code"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col-18">
+      <mat-form-field class="w-100">
+        <mat-label>Subrep. Code</mat-label>
+        <mat-select formControlName="subrepcode">
+          <mat-option [value]="''">-- No Subrep Code --</mat-option>
+          <mat-option *ngFor="let rep of saleReps"
+                      [value]="rep._id">{{ rep._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('subrepcode')"
+                                controlFriendlyName="Subrep. Code"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+
+  </div>
+</form>

@@ -1,0 +1,8 @@
+<div class="tooltip" [ngClass]="cssClass">
+  <div *ngIf="text"
+       [innerHTML]="text"></div>
+  <div *ngIf="content">
+    <ng-container *ngTemplateOutlet="content">
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,191 @@
+@use '@angular/material' as mat;
+@use 'sass:map';
+@import "../../../../assets/style/material/variables";
+
+#card-preview {
+  display: block;
+}
+
+#card-preview {
+  position: relative;
+  width: 450px;
+  height: 276px;
+  margin: 30px auto;
+
+  &.flipped {
+    #card {
+      transform: translateX(-100%) rotateY(-180deg);
+    }
+  }
+}
+
+#card {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transition: transform 1s;
+  transform-style: preserve-3d;
+  transform-origin: right center;
+}
+
+#front,
+#back {
+  border-radius: 15px;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100%;
+  backface-visibility: hidden;
+}
+
+#front {
+  -webkit-transition: background-image 0.2s ease-in-out;
+  transition: background-image 0.2s ease-in-out;
+}
+
+#back {
+  transform: rotateY(180deg);
+}
+
+label {
+  color: white;
+  font-weight: 500;
+}
+
+.value {
+  color: white;
+}
+
+/** number **/
+
+.number {
+  @apply (--layout-horizontal);
+  @apply (--layout-justified);
+  height: 28px;
+  margin: 160px 40px 15px 40px;
+}
+
+.number .value {
+  width: 25%;
+  font-size: 24px;
+}
+
+.number .value:last-child {
+  font-size: 18px;
+}
+
+/** holder name and expiration date **/
+
+.labels, .values {
+  margin: 0 30px;
+  display: -ms-flexbox;
+  display: -webkit-flex;
+  display: flex;
+  -ms-flex-direction: row;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -ms-flex-pack: justify;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin: 0 30px;
+
+  label {
+    margin-bottom: 0;
+  }
+}
+
+.labels,
+.values {
+  @apply (--layout-horizontal);
+  @apply (--layout-justified);
+}
+
+.values {
+  margin-top: 10px;
+}
+
+.values .value {
+  font-size: 14px;
+}
+
+/** cvv **/
+
+.cvv {
+  margin-top: 140px;
+  margin-left: 300px;
+}
+
+.cvv .value {
+  font-size: 24px;
+  font-style: italic;
+  color: #000;
+}
+
+/** credit card images **/
+
+#front {
+  background-image: url("~src/assets/img/credit-cards/card-generic.svg");
+}
+
+#front.amex {
+  background-image: url("~src/assets/img/credit-cards/card-amex.svg");
+}
+
+#front.dinersclub {
+  background-image: url("~src/assets/img/credit-cards/card-diners.svg");
+}
+
+#front.discover {
+  background-image: url("~src/assets/img/credit-cards/card-discover.svg");
+}
+
+#front.mastercard {
+  background-image: url("~src/assets/img/credit-cards/card-mastercard.svg");
+}
+
+#front.maestro {
+  background-image: url("~src/assets/img/credit-cards/card-maestro.svg");
+}
+
+#front.visa,
+#front.visa-electron {
+  background-image: url("~src/assets/img/credit-cards/card-visa.svg");
+}
+
+#back {
+  background-image: url("~src/assets/img/credit-cards/generic-back.svg");
+}
+
+#back.amex {
+  background-image: url("~src/assets/img/credit-cards/amex-back.svg");
+}
+
+#back.dinersclub {
+  background-image: url("~src/assets/img/credit-cards/diners-back.svg");
+}
+
+#back.discover {
+  background-image: url("~src/assets/img/credit-cards/discover-back.svg");
+}
+
+#back.mastercard {
+  background-image: url("~src/assets/img/credit-cards/mastercard-back.svg");
+}
+
+#back.maestro {
+  background-image: url("~src/assets/img/credit-cards/maestro-back.svg");
+}
+
+#back.visa,
+#back.visa-electron {
+  background-image: url("~src/assets/img/credit-cards/visa-back.svg");
+}
+
+.mat-card-content {
+  min-width: 460px;
+}
+
+.credit-card-form {
+  padding-top: 20px;
+}

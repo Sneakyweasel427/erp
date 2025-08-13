@@ -1,0 +1,4 @@
+<div [formGroup]="formGroup">
+    <app-form-address [formGroup]="formGroup.get('vendor')" [countries]="countries"></app-form-address>
+    <app-po-contact-form [formGroup]="formGroup.get('vendorcontact')" [addressBook]="addressBook"></app-po-contact-form>
+</div>

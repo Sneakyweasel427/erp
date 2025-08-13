@@ -1,0 +1,33 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.search-button-height {
+  height: 52px;
+}
+
+.search-label {
+  line-height: 13px;
+}
+
+.search-button-width {
+  width: 52px !important;
+  min-width: unset !important;
+}
+
+.sort-chip {
+  border: 1px dashed;
+  width: 120px;
+}
+
+.overlay-card {
+  position: absolute;
+  z-index: 1;
+  left: 145px;
+}
+
+.disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  color: mat.get-color-from-palette($grey-palette, 750);
+  background-color: mat.get-color-from-palette($grey-palette, 100);
+}

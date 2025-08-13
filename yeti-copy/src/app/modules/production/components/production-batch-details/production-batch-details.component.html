@@ -1,0 +1,193 @@
+<div class="py-4">
+  <div class="container px-0">
+    <app-production-batch-loading-skeleton *ngIf="loading"></app-production-batch-loading-skeleton>
+    <mat-card *ngIf="productionBatch && !loading" class="mb-3 document-main-details">
+      <mat-card-header
+        class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+        <mat-card-title>{{ productionBatch._id }}</mat-card-title>
+        <div class="pl-3 ml-auto header-margin-right d-flex">
+          <div class="outlined-customer customer-status" *ngIf="productionBatch.status">
+            <mat-label class="m-auto">
+              <app-batch-status-icon [batch]="productionBatch"></app-batch-status-icon>
+              <span class="text-primary align-middle">{{productionBatch.status.toLowerCase() | titlecase }}</span>
+            </mat-label>
+
+            <mat-select (selectionChange)="statusChanged($event)" *ifAllowed="['production-batch.properties.status.update']">
+              <mat-option *ngFor="let status of statuses" [value]="status.status.toLowerCase()">{{ status.label }}</mat-option>
+            </mat-select>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <app-print-button *ngIf="printTemplates && printTemplates.length" resource="production-batch" [identifier]="productionBatch._id" [printTemplates]="printTemplates" [documentStatus]="productionBatch.status"></app-print-button>
+          <button matTooltip="Export" mat-icon-button class="v-align-top" (click)="exportBatch()">
+            <mat-icon [svgIcon]="'exportIcon'" class="align-self-center mx-auto cursor-pointer text-primary"></mat-icon>
+          </button>
+        </div>
+
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="overview-block">
+          <div class="row p-0 m-0 info-col-wrapper">
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label d-flex pr-0 pl-0">
+                      <i class="material-icons">factory</i>Batch No.:
+                    </div>
+                    <div class="col-sm value margin-icon-left">
+                      {{productionBatch._id}}
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Vendor No.:</div>
+                    <div class="col-sm value">
+                      <a *ngIf="productionBatch.vendno" class="text-accent-A600" target="_blank" [routerLink]="['/vendors/vendors',productionBatch.vendno]">{{ productionBatch.vendno }}</a>
+                      <span *ngIf="!productionBatch.vendno">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Vendor Name:</div>
+                    <div class="col-sm value">
+                      {{productionBatch.vendname ? productionBatch.vendname : 'N/A'}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0 ">
+              <div class="row m-0 p-0">
+                <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                  <div class="row item ml-0 mr-0">
+                    <div class="col-sm label margin-icon-left pr-0 pl-0">Last Maintained:</div>
+                    <div class="col-sm value text-right">
+                        <span class="line-height-address"
+                        *ngIf="productionBatch.audit.updated.by.user || productionBatch.audit.updated.date.absolute">{{productionBatch.audit.updated.by.user}}
+                            <br/><span>on {{productionBatch.audit.updated.date.absolute}}</span></span>
+                      <span *ngIf="!productionBatch.audit.updated.by.user && !productionBatch.audit.updated.date.absolute">N/A</span>
+                    </div>
+                  </div>
+                  <div class="row item mr-0 ml-0">
+                    <div class="col-sm label margin-icon-left px-0">Requested Delivery Date:</div>
+                    <div class="col-sm value  text-right">
+                      {{productionBatch.dates.delivery.timestamp !== 0 ? (productionBatch.dates.delivery.timestamp * 1000 | date: 'MM/dd/yyyy' | notAvailableInfo) : 'N/A'}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-accordion *ngIf="productionBatch && !loading">
+      <mat-expansion-panel class="mb-3 expansion-panel full-width-content">
+        <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px">
+          <mat-panel-title class="align-self-center">
+            <div>
+              <span class="panel-title d-block">Items</span>
+              <span class="panel-subtitle d-block text-primary-A100">View and edit items on this Production Batch</span>
+            </div>
+          </mat-panel-title>
+
+        </mat-expansion-panel-header>
+        <ng-template matExpansionPanelContent>
+          <div class="col-32 col-sm-32 col-md-32 col-lg-33  col-xl-33 px-0 expanded-margin mt-4">
+            <table class="items-table" *ngIf="batchItems?.length">
+              <thead class="row-border-bottom row-border-top">
+              <tr class="mat-header-row cdk-header-row ng-star-inserted three-levels-header">
+                <th class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+                <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top"><span>Product</span><br>Description</th>
+                <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Qty.</th>
+                <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top"><span>PO No.</span><br><span>SO No.</span></th>
+                <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Customer</th>
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container *ngFor="let el of batchItems; let isLast = last">
+                <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && (!el.comments && !el.instructions) }">
+                  <ng-container matColumnDef="image">
+                    <td class="mat-cell text-center">
+                      <img width="80" height="50" [item]="el.item.itemno">
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="product">
+                    <td class="mat-cell">
+                      <div class="text-black">
+                        <span class="mb-1 font-500 d-block">{{ el.item.itemno ? el.item.itemno : 'N/A' }}<br/></span>
+                        <span class="text-truncate">{{ el.item.description }}</span>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="qty">
+                    <td class="mat-cell">
+                      <div class="text-black"> {{el.item.qty}}</div>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="po">
+                    <td class="mat-cell font-weight-normal">
+                      <ng-container *ngIf="authService.isAllowed('purchases.methods.read')" >
+                        <ng-container *ngIf="el.ponumber">
+                          <a [routerLink]="['/', 'purchasing', 'purchase-orders', el.ponumber]" (click)="$event.stopPropagation();" target="_blank"> {{el.ponumber}}</a><br/>
+                        </ng-container>
+                        <ng-container *ngIf="!el.ponumber">
+                          <span>N/A</span><br>
+                        </ng-container>
+                        <ng-container *ngIf="el.orderno">
+                          <a [routerLink]="['/', 'sales', 'orders', el.orderno]" (click)="$event.stopPropagation();" target="_blank"> {{el.orderno}}</a>
+                        </ng-container>
+                        <ng-container *ngIf="!el.orderno">
+                          <span>N/A</span>
+                        </ng-container>
+                    </ng-container>
+                    <ng-container *ngIf="!authService.isAllowed('purchases.methods.read')">
+                      <span class="mb-1 d-block">{{ el.ponumber ? el.ponumber : 'N/A' }}<br/></span>
+                      <span class="text-truncate">{{ el.orderno ? el.orderno : 'N/A' }}</span>
+                    </ng-container>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="customer">
+                    <td class="mat-cell">
+                      <ng-container *ngIf="el.custno?.length">
+                        <a *ngIf="authService.isAllowed('customers.methods.read')" [routerLink]="['/', 'customers', 'customers', 'list', el.custno]" (click)="$event.stopPropagation();">{{ el.custno }}</a><br/>
+                      </ng-container>
+                      <ng-container *ngIf="!el.custno?.length">
+                        <span class="mb-1 d-block">N/A<br/></span>
+                      </ng-container>
+                      <span class="text-truncate">{{ el.custname ? el.custname : 'N/A' }}</span>
+                    </td>
+                  </ng-container>
+                </tr>
+                <tr *ngIf="el.comments || el.instructions" [ngClass]="{ 'row-border-bottom': isLast}">
+                  <td colspan="1"></td>
+                  <td class="pr-0 pl-10" colspan="4">
+                    <div class="row-border-bottom"></div>
+                    <div *ngIf="el.comments" class="pt-10 pb-10">
+                      <div class="row item m-0 mb-10">
+                        <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                          <span class="font-500 label">Comments:</span>
+                          <div class="flex-grow-1">{{ el.comments  }}</div>
+                        </div>
+                      </div>
+                      <div *ngIf="el.instructions" class="row item m-0 mb-10">
+                        <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                          <span class="font-500 label">Instructions: </span>
+                          <div class="flex-grow-1">{{ el.instructions }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+              </tbody>
+            </table>
+          
+          </div>
+        </ng-template>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>

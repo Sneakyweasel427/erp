@@ -1,0 +1,60 @@
+<div class="stickyFooterPage d-flex flex-column">
+    <ng-container>
+        <div class="d-flex justify-space-between activities-list-wrapper py-4 flex-grow-1">
+            <div class="filters-wrapper">
+                <form (submit)="$event.preventDefault()">
+                    <mat-form-field class="mb-20">
+                        <input name="search" matInput placeholder="Search ..." [(ngModel)]="searchValue" (keyup.enter)="onSearchChange()"  [disabled]="loading">
+                        <mat-icon matSuffix [hidden]="searchValue">search</mat-icon>
+                        <mat-icon matSuffix [hidden]="!searchValue" (click)="searchValue = ''; onSearchChange()" class="cursor-pointer">close</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field class="mb-20">
+                        <mat-label class="text-grey-1000">Topic</mat-label>
+                        <mat-select name="topic" placeholder="Select Topic" [(ngModel)]="selectedTopic" (selectionChange)="onTopicChange()" [disabled]="loading">
+                            <mat-option>None</mat-option>
+                            <ng-container *ngIf="topics">
+                                <mat-option *ngFor="let topic of topics | map:filterTopics:''" [value]="topic._id">
+                                    {{ topic.description }}
+                                </mat-option>
+                            </ng-container>
+                        </mat-select>
+                    </mat-form-field>
+                    <mat-form-field class="mb-20">
+                        <mat-label class="text-grey-1000">Subtopic</mat-label>
+                        <mat-select name="subtopic" placeholder="Select Subtopic" [(ngModel)]="selectedSubtopic" [disabled]="!selectedTopic || loading" (selectionChange)="onSubTopicChange()">
+                            <mat-option>None</mat-option>
+                            <ng-container *ngIf="topics">
+                                <mat-option *ngFor="let topic of topics | map:filterTopics:selectedTopic" [value]="topic._id">
+                                    {{ topic.description }}
+                                </mat-option>
+                            </ng-container>
+                        </mat-select>
+                    </mat-form-field>
+                    <button type="button" mat-flat-button color="accent" class="align-middle" [disabled]="loading" (click)="showActivityCreate()">
+                        <span class="d-flex w-100  justify-content-center">
+                            <i class="material-icons align-self-center">add</i>
+                            <span class="align-self-center btn-label">New Activity</span>
+                        </span>
+                    </button>
+                </form>
+            </div>
+            <app-activities-accordion *ngIf="!loading" 
+                                      [activities]="activities" 
+                                      [expanded]="preOpenActivity" 
+                                      [hidden]="total === 0" 
+                                      [topics]="topics"
+                                      (emailReply)="openEmailReply($event)"
+                                      (emailForward)="openEmailForward($event)"
+                                      (activityRemoved)="updateActivitiesList()"
+                                      class="flex-grow-1"></app-activities-accordion>
+            <div *ngIf="total === 0 && !loading">
+                <span class="fs-20">There doesn't seem to be anything here</span>
+            </div>
+            <app-activities-loading-skeleton *ngIf="loading" class="flex-grow-1"></app-activities-loading-skeleton>
+        </div>
+    </ng-container>
+    
+    <div class="stickyFooter">
+        <mat-paginator [disabled]="loading" [length]="total" [pageSize]="pageSize" [pageIndex]="page - 1" [pageSizeOptions]="[10, 30, 50, 100]" (page)="onPaginationChange($event)"></mat-paginator>
+    </div>
+</div>

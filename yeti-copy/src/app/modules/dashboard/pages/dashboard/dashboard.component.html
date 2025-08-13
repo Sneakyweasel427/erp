@@ -1,0 +1,75 @@
+<div class="container px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2">
+  <app-loading-skeleton *ngIf="!pageReady"></app-loading-skeleton>
+  <div class="py-4" *ngIf="pageReady">
+    <mat-grid-list [cols]="breakpoint" rowHeight="200px" (window:resize)="onResize($event)" [gutterSize]="'20px'">
+      <mat-grid-tile class="report-card {{dashboardComponent.type.includes('Chart') ? 'chart-card' : ''}}"
+                     *ngFor="let dashboardComponent of dashboardComponents"
+                     [colspan]="dashboardComponent.colspan"
+                     [rowspan]="dashboardComponent.rowspan"
+                     [routerLink]="dashboardComponent.link"
+                     [queryParams]="dashboardComponent.linkParams">
+        <div class="full-container cursor-pointer" *ngIf="dashboardComponent.type === 'metric'">
+          <div class="text-black fs-16 font-weight-medium report-title text-align-left">{{dashboardComponent.title}}</div>
+          <div class="font-weight-bold dashboard-data-font text-accent-950">{{dashboardComponent.data}}</div>
+        </div>
+
+        <div class="full-container cursor-pointer" *ngIf="dashboardComponent.type === 'trend'">
+          <div class="fs-16 text-black  d-flex font-weight-medium report-title">
+            <div class="text-align-left text-truncate">{{dashboardComponent.title}}</div>
+            <mat-icon class="material-icons text-success position-absolute right-0"
+                      *ngIf="dashboardComponent.data[0].value < dashboardComponent.data[1].value">arrow_upward
+            </mat-icon>
+            <mat-icon *ngIf="dashboardComponent.data[0].value > dashboardComponent.data[1].value"
+                      class="material-icons text-danger position-absolute right-0">arrow_downward
+            </mat-icon>
+            <mat-icon *ngIf="dashboardComponent.data[0].value === dashboardComponent.data[1].value"
+                      class="material-icons text-primary position-absolute right-0">>arrow_forward
+            </mat-icon>
+          </div>
+          <div class="d-flex">
+            <mat-label class="text-primary fs-10 p-2 text-truncate">{{dashboardComponent.data[1].label}}</mat-label>
+            <div class="dashboard-data-font font-weight-bold text-accent-950 mt-auto flex-grow-small">{{dashboardComponent.data[1].value}} </div>
+          </div>
+          <div class="d-flex">
+            <mat-label class="text-primary fs-10 p-2 text-truncate">{{dashboardComponent.data[0].label}}</mat-label>
+            <div class="font-weight-bold text-black mt-auto flex-grow-small">{{dashboardComponent.data[0].value}}</div>
+          </div>
+        </div>
+
+        <div class="full-container cursor-pointer" *ngIf="dashboardComponent.type === 'change'">
+          <div class="d-flex fs-16">
+            <div class="text-black font-weight-medium report-title text-align-left">{{dashboardComponent.title}}</div>
+            <div *ngIf="dashboardComponent.data[0].value > dashboardComponent.data[1].value"
+                 class="text-error font-weight-medium position-absolute right-0 mt-2 mr-1">{{(100 - (dashboardComponent.data[1].value * 100) / dashboardComponent.data[0].value) | number : '1.0-0'}}
+              %
+            </div>
+            <div *ngIf="dashboardComponent.data[0].value <= dashboardComponent.data[1].value"
+                 class="text-success font-weight-medium position-absolute right-0 mt-2 mr-1">{{((dashboardComponent.data[1].value * 100) / dashboardComponent.data[0].value) | number : '1.0-0'}}
+              %
+            </div>
+          </div>
+          <div class="d-flex">
+            <mat-label class="text-primary fs-10 p-2 text-truncate">{{dashboardComponent.data[1].label}}</mat-label>
+            <div
+              class="dashboard-data-font font-weight-bold text-accent-950 mt-auto flex-grow-small">{{dashboardComponent.data[1].value}} </div>
+          </div>
+          <div class="d-flex">
+            <mat-label
+              class="text-primary fs-10 p-2 text-truncate mr-1">{{dashboardComponent.data[0].label}}</mat-label>
+            <div class="font-weight-bold text-black mt-auto flex-grow-small">{{dashboardComponent.data[0].value}}</div>
+          </div>
+        </div>
+
+        <div class="full-container chart-container" *ngIf="dashboardComponent.type.includes('Chart')">
+          <div class="text-black fs-16 font-weight-medium report-title text-align-left mb-10 position-relative">{{dashboardComponent.title}}</div>
+          <google-chart [type]="dashboardComponent.type"
+                        [data]="dashboardComponent.data"
+                        [options]="dashboardComponent.options"
+                        class="w-100 h-100 d-block position-absolute"></google-chart>
+        </div>
+
+      </mat-grid-tile>
+    </mat-grid-list>
+  </div>
+</div>
+

@@ -1,0 +1,148 @@
+<div class="pb-4 pt-2">
+    <div class="px-xl-5 px-lg-3 px-md-3 px-sm-2 px-xs-2 container">
+        <div class="py-4">
+            <div class="container px-0">
+                <!-- <app-customer-loading-skeleton *ngIf="loading"></app-customer-loading-skeleton> -->
+        
+                <mat-card *ngIf="salesTerritory && !loading" class="mb-3 document-main-details">
+                    <mat-card-header class="bg-primary-100 rounded-top d-flex align-items-center line-height-header justify-content-between">
+                        <mat-card-title>{{ salesTerritory.description }}</mat-card-title>
+                        <mat-card-subtitle>
+                            <span>
+                                {{ salesTerritory.country }}
+                                <ng-container *ngIf="salesTerritory.state">, {{ salesTerritory.state }}</ng-container>
+                            </span>
+                        </mat-card-subtitle>
+
+                        <div class="pl-3 ml-auto header-margin-right d-flex">
+                            <div class="row-actions">
+                                <button matTooltip="Delete" class="action text-primary delete cursor-pointer"
+                                        mat-icon-button (click)="$event.stopPropagation(); openDeleteModal()">
+                                    <i class="material-icons">delete</i>
+                                </button>
+                            </div>
+                            <div class="row-actions">
+                                <button matTooltip="Edit" class="action text-primary edit cursor-pointer"
+                                        mat-icon-button (click)="$event.stopPropagation(); openEditModal()">
+                                    <i class="material-icons">edit</i>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card-header>
+        
+                    <mat-card-content>
+                        <div class="overview-block">
+                            <div class="row p-0 m-0 info-col-wrapper">
+
+                                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-24 px-0 ">
+                                    <div class="row m-0 p-0">
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36  col-xl-18 info-col px-0 ">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0">
+                                                    <i class="material-icons">info</i>Rep. Code:
+                                                </div>
+                                                <div class="col-sm value text-truncate margin-icon-left">
+                                                    {{ salesTerritory.repcode | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Subrep. Code:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesTerritory.subrepcode | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                            <div class="expand-button margin-icon-left text-center" (click)="isColVisible = !isColVisible">
+                                                <span class="expand material-icons text-primary">{{ isColVisible ? 'expand_less' : 'more_horiz' }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-18 info-col px-0 last-order" [ngClass]="{ 'visible': isColVisible, 'hidden': !isColVisible }">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0">
+                                                    <i class="material-icons">paid</i>Target:
+                                                </div>
+                                                <div class="col-sm value margin-icon-left">
+                                                    {{ salesTerritory.target | currency }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    Commission:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesTerritory.commission }} %
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-36 col-sm-18 col-md-18 col-lg-18  col-xl-12 px-0">
+                                    <div class="row m-0 p-0">
+                                        <div class="col-36 col-sm-36 col-md-36 col-lg-36 col-xl-36 info-col last-info-col px-0">
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label pr-0 pl-0">
+                                                    <i class="material-icons">map</i>Country:
+                                                </div>
+                                                <div class="col-sm value text-truncate margin-icon-left">
+                                                    {{ salesTerritory.country | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    State:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesTerritory.state | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                            <div class="row item mr-0 ml-0">
+                                                <div class="col-sm label margin-icon-left pr-0 pl-0">
+                                                    CSR Code:
+                                                </div>
+                                                <div class="col-sm value">
+                                                    {{ salesTerritory.csrcode | notAvailableInfo }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row p-0 m-0 info-col-wrapper mb-5">
+                                <div class="info-col w-100">
+                                    <div class="divider"></div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-36 label px-0">
+                                            <i class="material-icons">settings</i>Groups:
+                                        </div>
+                                        <div class="mw-100 margin-icon-left p-0 text-black value multi-line line-height-address">
+                                            <div *ngIf="salesTerritory.groups.length > 0" class="row">
+                                                <div *ngFor="let group of salesTerritory.groups" class="col-6">{{ group.trim() }}</div>
+                                            </div>
+                                            <ng-container *ngIf="salesTerritory.groups.length === 0">N/A</ng-container>
+                                        </div>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="row item mr-0 ml-0">
+                                        <div class="col-36 label px-0">
+                                            <i class="material-icons">location_on</i>Zipcodes:
+                                        </div>
+                                        <div class="mw-100 margin-icon-left p-0 text-black value multi-line line-height-address">
+                                            <div *ngIf="salesTerritory.zipinput" class="row">
+                                                <div *ngFor="let zipcode of salesTerritory.zipinput.split(',')" class="col-4">{{ zipcode.trim() }}</div>
+                                            </div>
+                                            <ng-container *ngIf="!salesTerritory.zipinput">N/A</ng-container>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    </div>
+</div>

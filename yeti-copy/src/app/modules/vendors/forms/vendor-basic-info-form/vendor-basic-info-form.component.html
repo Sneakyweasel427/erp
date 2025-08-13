@@ -1,0 +1,101 @@
+<form [formGroup]="formGroup">
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <input matInput required
+               formControlName="vendname"
+               placeholder="Vendor name">
+        <app-form-control-error [control]="formGroup.get('vendname')"
+                                controlFriendlyName="Vendor name"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status" required>
+          <mat-option *ngFor="let status of vendorStatusList" [value]="status._id">{{ status.description }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('status')"
+                                controlFriendlyName="Status"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <app-form-address [formGroup]="formGroup.get('address')" [countries]="countries"></app-form-address>
+
+  <div formGroupName="address">
+    <div class="row">
+      <div class="col">
+        <app-phone-input formControlName="phone" label="Phone" class="w-100" (countryChange)="onPhoneCountryChange($event, formGroup.get('address').get('phone'))"></app-phone-input>
+        <mat-form-field class="w-100">
+          <input matInput required
+                 formControlName="email"
+                 placeholder="Email">
+          <app-form-control-error [control]="formGroup.get('address').get('email')"
+                                  controlFriendlyName="Email"
+                                  matSuffix>
+          </app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <app-phone-input formControlName="fax" label="Fax" class="w-100" (countryChange)="onFaxCountryChange($event, formGroup.get('address').get('fax'))"></app-phone-input>
+        <mat-form-field class="w-100">
+          <mat-label>Web</mat-label>
+          <input matInput formControlName="web" placeholder="http://www.example.com" (change)="checkWebAddress()">
+          <app-form-control-error [control]="formGroup.get('address').get('web')" controlFriendlyName="Web"
+                                  matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <mat-label>Vendor Group</mat-label>
+        <mat-select formControlName="idgrp" required>
+          <mat-option *ngFor="let group of vendorGroups" [value]="group._id">{{ group._id }}</mat-option>
+        </mat-select>
+        <app-form-control-error [control]="formGroup.get('idgrp')"
+                                controlFriendlyName="Vendor group"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col d-flex">
+      <div class="w-100 d-flex align-items-center pt-3">
+        <mat-label class="pr-3">Is Supplier:</mat-label>
+        <mat-slide-toggle matInput formControlName="issupplier"></mat-slide-toggle>
+        <app-form-control-error [control]="formGroup.get('issupplier')" controlFriendlyName="Is Supplier"
+                                matSuffix></app-form-control-error>
+      </div>
+      <mat-form-field class="w-100">
+        <input matInput
+               formControlName="clientid"
+               placeholder="Client ID">
+        <app-form-control-error [control]="formGroup.get('clientid')"
+                                controlFriendlyName="Client ID"
+                                matSuffix>
+        </app-form-control-error>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <mat-form-field class="w-100">
+        <textarea formControlName="notes"
+                  matInput
+                  [rows]="5"
+                  cdkTextareaAutosize
+                  placeholder="Notes"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,96 @@
+@use '@angular/material' as mat;
+@import 'src/assets/style/material/variables';
+
+:host ::ng-deep mat-form-field {
+    &.mat-form-field-appearance-fill .mat-form-field-underline  {
+        display: none !important;
+    }
+    &.mat-form-field-appearance-fill .mat-form-field-flex {
+        border-radius: 6px !important;
+        padding: 5px 10px 0 10px;
+    }
+    &.bg-grey {
+        .mat-form-field-flex {
+            background: #EBEBEB;
+        }
+    }
+    &.bg-white {
+        .mat-form-field-flex {
+            background: #fff;
+        }
+    }
+    .mat-input-element {
+        padding-top: 3px !important;
+    }
+}
+
+:host ::ng-deep .mat-list-base .mat-list-item .mat-list-avatar {
+    border-radius: 0 !important;
+}
+
+[mat-icon-button] {
+    &.mat-button-disabled {
+        mat-icon {
+            color: mat.get-color-from-palette($Yeti-primary, 600) !important;
+        }
+    }
+}
+
+.col-steps,
+.col-items,
+.col-results {
+    height: 100%;
+    overflow: overlay;
+}
+
+.col-steps {
+    background: var(--col-steps-background, transparent);
+
+    .component-step {
+        &:hover .mat-line,
+        &.selected .mat-line {
+            color: mat.get-color-from-palette($Yeti-accent, 950) !important;
+        }
+    }
+}
+
+.col-items {
+    background: var(--col-items-background, transparent);
+
+    .header {
+        position: sticky;
+        top: 0;
+        left: 0;
+        background: white;
+        z-index: 2;
+    }
+
+    .component-item {
+        .remove-component-button {
+            display: none;
+        }
+        &.selected {
+            .select-component-button {
+                display: none;
+            }
+            .remove-component-button {
+                display: block;
+            }
+        }
+    }
+}
+
+.col-results {
+    background: var(--col-results-background, transparent);
+
+    .placeholder-built-item {
+        mat-icon {
+            color: mat.get-color-from-palette($Yeti-primary, 300) !important;
+            font-size: 128px;
+            width: 128px;
+            height: 128px;
+            display: block;
+            margin: 50px auto;
+        }
+    }
+}

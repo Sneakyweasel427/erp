@@ -1,0 +1,8 @@
+<div class="bg-accent-100 w-100 h-100 splashscreen" *ngIf="!appReady" [@inOutAnimation]>
+    <mat-spinner></mat-spinner>
+</div>
+
+<ng-container *ngIf="appReady">
+    <router-outlet></router-outlet>
+</ng-container>
+

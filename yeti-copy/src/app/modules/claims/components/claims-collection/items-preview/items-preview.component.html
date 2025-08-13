@@ -1,0 +1,81 @@
+<div class="dialog-content-wrapper ">
+  <div class="bg-primary-100 border-bottom rounded-top  border-primary-600 d-flex" mat-dialog-title>
+    <div>
+      <h2 class="fs-16 lh-18 text-black font-400 mb-0">Claimed items for {{ claim._id }}</h2>
+    </div>
+    <button mat-icon-button class="close" tabindex="-1" (click)="cancel();">
+      <mat-icon>clear</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <table class="items-table mb-5">
+      <thead class="row-border-bottom row-border-top">
+        <tr class="mat-header-row cdk-header-row ng-star-inserted">
+          <th class="mat-table-sticky mat-table-sticky-border-elem-top"></th>
+          <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top"><span>SKU<br/></span>Product Name</th>
+          <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Shipped</th>
+          <th class="mat-header-cell mat-table-sticky mat-table-sticky-border-elem-top">Claimed</th>
+          <th class="mat-header-cell text-align-right mat-table-sticky mat-table-sticky-border-elem-top">Requested Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngFor="let item of claim.items; let isLast = last">
+          <tr class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast && !item.damage }">
+            <td class="mat-cell text-center">
+              <img width="80" height="50" [item]="item.itemno">
+            </td>
+            <td class="mat-cell">
+              <div class="text-black">
+                <span class="mb-1 font-500 d-block">{{ item.itemno ? item.itemno : 'N/A' }}<br/></span>
+                <span>{{ item.description }}</span>
+              </div>
+            </td>
+            <td class="mat-cell">
+              <div>{{ item.qtyshipped }}</div>
+            </td>
+            <td class="mat-cell">
+              <div>{{ item.qtyclaim }}</div>
+            </td>
+            <td class="mat-cell">
+              <div>{{ item.request }}</div>
+            </td>
+          </tr>
+          <tr *ngIf="item.damage" [ngClass]="{ 'row-border-bottom': isLast && claim.misc?.length === 0 }">
+            <td></td>
+            <td class="pr-0 pl-10" colspan="4">
+              <div class="row-border-bottom"></div>
+              <div class="pt-10 pb-10 pr-20">
+                <div class="row item m-0 mb-10" *ngIf="item.damage">
+                  <div class="d-flex w-100 col-sm label text-primary pr-0 pl-0">
+                    <span class="font-500 mr-2">Damage description:</span>
+                    <div class="flex-grow-1">{{ item.damage }}</div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- <tr *ngFor="let misc of claim.misc; let isLast = last" class="row-border-top" [ngClass]="{ 'row-border-bottom': isLast }">
+          <td colspan="1"></td>
+          <ng-container matColumnDef="sku">
+            <td class="mat-cell misc-row-cell">
+              <span class="text-black">{{ misc.miscno ? misc.miscno : 'N/A' }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="product">
+            <td class="mat-cell misc-row-cell"><span class="text-black">{{ misc.description.toLowerCase() | titlecase }}</span></td>
+          </ng-container>
+          <td colspan="2"></td>
+          <ng-container matColumnDef="total">
+            <td class="mat-cell misc-row-cell">
+              <div class="text-align-right">{{ misc.extprice | currency }} </div>
+            </td>
+          </ng-container>
+        </tr> -->
+      </tbody>
+    </table>
+  </mat-dialog-content>
+</div>

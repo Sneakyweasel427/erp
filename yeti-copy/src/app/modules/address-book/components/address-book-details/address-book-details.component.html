@@ -1,0 +1,134 @@
+<div class="basic-panel bg-primary-100">
+  <div class="header border-bottom border-primary-A200">
+    <div class="left-actions">
+      <span class="action back cursor-pointer"
+            (click)="back($event)">
+        <i class="material-icons">
+          arrow_back
+        </i>
+      </span>
+    </div>
+    <div class="title">
+      <p>
+        Contact Information
+      </p>
+    </div>
+    <div class="right-actions">
+      <span class="action edit cursor-pointer"
+            (click)="edit($event)">
+        <i class="material-icons">
+          edit
+        </i>
+      </span>
+
+      <a href
+         class="action remove"
+         (click)="remove($event)">
+        <i class="material-icons">
+          remove_circle
+        </i>
+      </a>
+    </div>
+  </div>
+
+  <div class="body address-book-details">
+    <div class="row">
+      <div class="col">
+        <div class="section">
+          <span class="icon">
+            <i [ngClass]="getAddressIconByType(addressBookContact.ctype,addressBookContact.type)"
+               matTooltip="{{addressBookContact.type.toLocaleLowerCase()}}"></i>
+          </span>
+
+          <div class="content">
+            <p class="name"
+               *ngIf="addressBookContact.type">
+              {{addressBookContact.firstname}} {{addressBookContact.lastname}}
+            </p>
+            <p *ngIf="addressBookContact.type && addressBookContact.title">
+              {{addressBookContact.title}}
+            </p>
+            <p *ngIf="!addressBookContact.type"
+               class="name">
+              {{addressBookContact.company}}
+            </p>
+          </div>
+        </div>
+
+        <div *ngFor="let location of addressBookContact.address">
+          <div class="section">
+            <span class="icon">
+              <i class="material-icons">
+                apartment
+              </i>
+            </span>
+            <div class="content">
+              <app-address-book-location [countries]="countries"
+                                         [location]="location"></app-address-book-location>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div *ngFor="let phone of addressBookContact.phone">
+          <div class="section">
+            <span class="icon">
+              <i class="material-icons">
+                {{phone.label === 'cell' ? 'phone_android' : 'local_phone'}}
+              </i>
+            </span>
+            <div class="content">
+              <p> {{phone.value | formatPhone}}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section"
+             *ngIf="addressBookContact.email.length || addressBookContact.web.length">
+          <span class="icon">
+            <i class="material-icons">
+              mouse
+            </i>
+          </span>
+
+          <div class="content">
+            <a *ngFor="let email of addressBookContact.email"
+               [href]="'mailto: ' + email.value">{{email.value}}</a>
+            <a *ngFor="let web of addressBookContact.web"
+               [href]="web.value"> {{web.value}}</a>
+          </div>
+        </div>
+
+        <div class="section">
+
+          <span class="icon">
+            <i class="material-icons">
+              important_devices
+            </i>
+          </span>
+          <div class="content"
+               *ngIf="addressBookContact.webaccount?.active">
+            <p>{{addressBookContact.webaccount.type}}</p>
+            <p>{{addressBookContact.webaccount.email}}</p>
+            <p>{{addressBookContact.webaccount.password}}</p>
+          </div>
+          <div class="content"
+               *ngIf="!addressBookContact.webaccount?.active">
+            <p>No web account</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row"
+         *ngIf="addressBookContact.notes">
+      <div class="col">
+        <div class="notes">
+          <p class="label">Notes: </p>
+
+          <p>{{addressBookContact.notes}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

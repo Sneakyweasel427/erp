@@ -1,0 +1,28 @@
+<form [formGroup]="formGroup">
+  <ng-container formGroupName="purchasing">
+    <div class="row">
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Reorder Interval (weeks)</mat-label>
+          <input matInput formControlName="interval" type="number" appInputPatternOnly="[\d.]">
+          <app-form-control-error [control]="formGroup.get('purchasing.interval')" controlFriendlyName="Reorder Interval" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+      <div class="col">
+        <mat-form-field class="w-100">
+          <mat-label>Service level (%)</mat-label>
+          <input matInput formControlName="slevel" type="number" appInputPatternOnly="[\d.]">
+          <app-form-control-error [control]="formGroup.get('purchasing.slevel')" controlFriendlyName="Service level" matSuffix></app-form-control-error>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="row mt-20">
+      <div class="col-18">
+        <p>Use reorder model:</p>
+      </div>
+      <div class="col text-right">
+        <mat-slide-toggle formControlName="usereordermodel"></mat-slide-toggle>
+      </div>
+    </div>
+  </ng-container>
+</form>

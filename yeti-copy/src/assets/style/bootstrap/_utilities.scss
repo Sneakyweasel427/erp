@@ -1,0 +1,7 @@
+@each $color, $value in $grays {
+    @include bg-variant(".bg-grey-#{$color}", $value);
+    @include text-emphasis-variant(".text-grey-#{$color}", $value);
+}
+
+.font-weight-medium  { font-weight: $font-weight-medium !important; }
+

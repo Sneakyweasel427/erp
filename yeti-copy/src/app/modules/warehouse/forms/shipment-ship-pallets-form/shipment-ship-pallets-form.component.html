@@ -1,0 +1,195 @@
+<div class="row">
+  <div class="col-18">
+    <mat-checkbox class="fs-16 lh-24 text-grey-1000" (change)="onPalletsChange($event.checked)">
+      Pack on pallets
+    </mat-checkbox>
+  </div>
+</div>
+
+<div class="w-100" [formGroup]="formGroup">
+  <div *ngIf="palletsForms.enabled" class="row">
+    <div class="col">
+      <p *ngIf="countUnpackedBoxes() > 0">Available Boxes</p>
+      <p *ngIf="countUnpackedBoxes() === 0">No Boxes to be added on pallets</p>
+      <div class="mb-3" *ngIf="countUnpackedBoxes() > 0">
+        <div class="w-100 d-flex justify-content-between align-items-center select-all-container">
+          <mat-checkbox class="fs-16 lh-24 text-grey-1000 mb-0" (change)="selectAllBoxes($event.checked)">
+            Select All
+          </mat-checkbox>
+          <button class="pl-15 pr-20 ml-20 br-16 add-new-btn" mat-flat-button color="accent" (click)="moveSelectedBoxesToPallet()" *ngIf="selectedBoxes.selected.length > 0 && openedPallet >= 0">
+            <mat-icon matTooltip="Post PO" class="mr-2">check_circle_outline</mat-icon> Send Box{{ selectedBoxes.selected.length > 1 ? 'es' : '' }} to Open Pallet
+          </button>
+        </div>
+      </div>
+      <mat-card *ngFor="let shipunit of shipUnitsForms.controls" [ngClass]="{ 'd-none': boxIsOnPallet(shipunit.get('unit').value)}" class="line-item-card d-flex mb-3">
+          <mat-checkbox [checked]="selectedBoxes.isSelected(shipunit.get('unit').value)" (change)="selectBox(shipunit.get('unit').value, $event.checked)"
+                        class="align-self-center" matTooltip="Select Box to Move to Pallet"></mat-checkbox>
+          <div class="mx-3">
+            <p class="m-0 fs-16 font-700"> Box {{ shipunit.get('unit').value }}</p>
+            <div>
+              <span class="text-primary">Quantity:</span><span class="text-accent-300 ml-1">{{ countBoxItems(shipunit) }} items <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="unitItemsList"></i></span>
+              <ng-template #unitItemsList>
+                <div class="unit-items-tooltip p-2">
+                  <div class="row"  *ngFor="let unitItem of shipunit.value.items; let unitItemIndex = index">
+                    <div class="col-30">
+                        {{unitItem.itemno}}
+                    </div>
+                    <div class="col-6">
+                        {{unitItem.qty}}
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+          <div [ngClass]="{'bg-accent-150': !(openedPallet+1) }" class="qty-container position-absolute top-0 right-0 h-100 d-flex bg-primary-50 py-2 px-3 align-items-center">
+            <button mat-icon-button color="accent" class="mx-2" [disabled]="!(openedPallet + 1)" (click)="moveShipUnitToPallet(shipunit.get('unit').value, openedPallet)">
+              <mat-icon>keyboard_double_arrow_right</mat-icon>
+            </button>
+          </div>
+      </mat-card>
+    </div>
+
+    <div class="col" formArrayName="pallets">
+      <p>Pallets</p>
+      <mat-accordion>
+        <ng-container *ngFor="let pallet of palletsForms.controls; let idx = index">
+          <mat-expansion-panel [expanded]="openedPallet === idx" class="mb-3 expansion-panel full-width-content" [ngClass]="{'border-danger': pallet.invalid && pallet.touched}">
+            <mat-expansion-panel-header class="d-flex align-items-center justify-content-between" collapsedHeight="82px"
+                                        [ngClass]="{'bg-accent-150': pallet.invalid && pallet.touched}"
+                                        (click)="openedPallet = (openedPallet === idx) ? undefined : idx">
+              <mat-panel-title class="align-self-center">
+                <div>
+                  <span class="panel-title d-block">Pallet {{ idx + 1 }}</span>
+                  <span class="panel-subtitle d-block text-primary-A100">
+                    <ng-container *ngIf="pallet.get('boxes')?.value.length == 0">No boxes</ng-container>
+                    <ng-container *ngIf="pallet.get('boxes')?.value.length > 0">
+                        {{ pallet.get('boxes').value.length }} Box{{ pallet.get('boxes').length > 1 ? 'es' : '' }}
+                    </ng-container>
+                  </span>
+                </div>
+              </mat-panel-title>
+              <mat-panel-description class="mr-0">
+                <button mat-icon-button matTooltip="Remove pallet" class="d-inline-block" (click)="removePallet(idx)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-panel-description>
+            </mat-expansion-panel-header>
+
+            <ng-template matExpansionPanelContent>
+              <ng-container *ngIf="pallet.get('boxes').value.length === 0">
+                <div class="m-4 d-flex align-items-center">
+                  <span>This pallet is empty, start adding some boxes.</span>
+                </div>
+              </ng-container>
+              
+              <ng-container *ngFor="let box of pallet.get('boxes').value; let index = index;">
+                <mat-divider></mat-divider>
+                <div class="boxed-item-card d-flex align-items-center">
+                  <div class="qty-container h-100 d-flex bg-primary-50 py-2 px-3 align-items-center">
+                    <button mat-icon-button color="accent" class="mx-2" (click)="removeShipUnitFromPallet(index, openedPallet)">
+                      <mat-icon>keyboard_double_arrow_left</mat-icon>
+                    </button>
+                  </div>
+                  <div class="pl-3">
+                    <p class="m-0 fs-16 font-700"> Box {{ box }}</p>
+                  </div>
+                </div>
+              </ng-container>
+              
+              <mat-divider></mat-divider>
+
+              <form [formGroupName]="idx" class="py-4">
+                <div class="row px-4">
+                  <div class="col-18">
+                    <mat-form-field class="w-100">
+                      <input matInput type="number" formControlName="weight" placeholder="Pallet weight" (focus)="$event.target.select()">
+                      <app-form-control-error [control]="pallet.get('weight')" controlFriendlyName="Pallet Weight" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-18">
+                    <mat-form-field class="w-100">
+                      <input matInput type="number" formControlName="width" placeholder="Pallet width" (focus)="$event.target.select()">
+                      <app-form-control-error [control]="pallet.get('width')" controlFriendlyName="Pallet Width" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row px-4">
+                  <div class="col-18">
+                    <mat-form-field class="w-100">
+                      <input matInput type="number" formControlName="height" placeholder="Pallet height" (focus)="$event.target.select()">
+                      <app-form-control-error [control]="pallet.get('height')" controlFriendlyName="Pallet height" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-18">
+                    <mat-form-field class="w-100">
+                      <input matInput type="number" formControlName="length" placeholder="Pallet length" (focus)="$event.target.select()">
+                      <app-form-control-error [control]="pallet.get('length')" controlFriendlyName="Pallet length" matSuffix></app-form-control-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </form>
+            </ng-template>
+          </mat-expansion-panel>
+        </ng-container>
+      </mat-accordion>
+
+      <ng-container *ngIf="countEmptyPallets() === 0 && countUnpackedBoxes() > 0">
+        <button mat-flat-button class="w-100 alt-btn bg-grey-600" (click)="addNewPallet()">Add pallet</button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="shipUnitsForms.enabled" class="row">
+    <div class="col" formArrayName="shipunits">
+      <mat-card *ngFor="let item of shipUnitsForms.controls; let idx = index" class="line-item-card d-flex mb-3">
+        <div class="mx-3">
+          <p class="m-0 fs-16 font-700"> Box {{ item.get('unit').value }}</p>
+          <div>
+            <span class="text-primary">Quantity:</span><span class="text-accent-300 ml-1">{{ countBoxItems(item) }} items <i class="icon-info text-primary-700 cursor-pointer v-align-middle" appToolTip [content]="unitItems"></i></span>
+            <ng-template #unitItems>
+              <div class="unit-items-tooltip p-2">
+                <div class="row"  *ngFor="let unitItem of item.value.items; let unitItemIndex = index">
+                  <div class="col-30">
+                      {{unitItem.itemno}}
+                  </div>
+                  <div class="col-6">
+                      {{unitItem.qty}}
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+          <div [formGroupName]="idx">
+            <div class="row">
+              <div class="col-9">
+                <mat-form-field class="w-100">
+                  <input matInput type="number" formControlName="weight" placeholder="Box Weight" (focus)="$event.target.select()">
+                  <app-form-control-error [control]="item.get('weight')" controlFriendlyName="Box Weight" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col-9">
+                <mat-form-field class="w-100">
+                  <input matInput type="number" formControlName="width" placeholder="Box Width" (focus)="$event.target.select()">
+                  <app-form-control-error [control]="item.get('width')" controlFriendlyName="Box Width" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col-9">
+                <mat-form-field class="w-100">
+                  <input matInput type="number" formControlName="length" placeholder="Box Length" (focus)="$event.target.select()">
+                  <app-form-control-error [control]="item.get('length')" controlFriendlyName="Box Length" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+              <div class="col-9">
+                <mat-form-field class="w-100">
+                  <input matInput type="number" formControlName="height" placeholder="Box Height" (focus)="$event.target.select()">
+                  <app-form-control-error [control]="item.get('height')" controlFriendlyName="Box Height" matSuffix></app-form-control-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>

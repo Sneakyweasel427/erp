@@ -1,0 +1,143 @@
+<ng-container *ngIf="pageReady">
+  <app-collection [collection]="collection" [searchControl]="searchControl"
+  [limit]="30"
+    (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch());"
+    (response)="onResponse();" (errors)="onErrors()">
+
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <app-collection-search *ngIf="!hideSearch"></app-collection-search>
+        <button *ngIf="!downloading" matTooltip="Download" mat-icon-button class="text-primary cursor-pointer ml-20"
+          (click)="export()">
+          <mat-icon>download</mat-icon>
+        </button>
+        <span *ngIf="downloading" class="p-2 ml-20"><mat-spinner color="accent" class="centered"
+            diameter="20"></mat-spinner></span>
+        <button class="pl-15 pr-20 ml-20 br-16 add-new-btn" mat-flat-button color="accent" (click)="showPostPrsDialog()"
+          *ngIf="selectedPrs.selected.length >0">
+          <mat-icon matTooltip="Post PR" class="mr-2">check_circle_outline</mat-icon> Click to Post {{
+          selectedPrs.selected.length > 1 ? selectedPrs.selected.length + ' PRs' : selectedPrs.selected.length + ' PR' }}
+        </button>
+      </div>
+    </div>
+    <app-collection-results matSort class="d-block stickyFooterTable stickyHeader">
+      <ng-container *ngIf="authService.isAllowed('poreceipts.methods.update')" matColumnDef="check">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center">
+          <mat-checkbox *ngIf="collection.getResults()?.length && collection.getResults()[0]?.status === 'ENTERED'" (change)="selectAllPrs($event.checked)"
+            matTooltip="Mark all PRs for post"></mat-checkbox>
+        </mat-header-cell>
+        <mat-cell class="justify-content-center" *matCellDef="let receipt" (click)="$event.stopPropagation()">
+          <mat-checkbox *ngIf="receipt.status === 'ENTERED'" [checked]="selectedPrs.isSelected(receipt)"
+            (change)="selectPr(receipt, $event.checked)" matTooltip="Mark PR for post"></mat-checkbox>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="justify-content-center"></mat-header-cell>
+        <mat-cell *matCellDef="let receipt" class="justify-content-center">
+          <app-purchase-receipt-status-icon [purchaseReceipt]="receipt"></app-purchase-receipt-status-icon>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="reqno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center pl-25">
+          <span mat-sort-header="_id" arrowPosition="after" class="stack">Rec. No. </span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt" class="pl-25">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ receipt._id }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="vendor">
+        <mat-header-cell class="flex-column align-items-start justify-content-center" *matHeaderCellDef>
+          <span mat-sort-header="vendname" arrowPosition="after" class="stack">Vend. No</span>
+          <span mat-sort-header="vendno" arrowPosition="after" class="stack">Vendor</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{receipt.vendno}}</div>
+            <div class="text-truncate"> {{receipt.vendname}} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="cinv">
+        <mat-header-cell class="flex-column align-items-start justify-content-center" *matHeaderCellDef>
+          <span mat-sort-header="invno" arrowPosition="after" class="stack">CI No</span>
+          <span mat-sort-header="invdate" arrowPosition="after" class="stack">CI Date</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{receipt.invno}}</div>
+            <div class="text-truncate"> on {{ receipt.invdate * 1000 | date:'MM/dd/yyyy' }} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="shipno">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="shpno" arrowPosition="after" class="stack">Ship. No.</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate"> {{ receipt.shpno }} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="date">
+        <mat-header-cell class="flex-column align-items-start justify-content-center" *matHeaderCellDef>
+          <span mat-sort-header="recdate" arrowPosition="after" class="stack">Rec Date</span>
+          <span mat-sort-header="enteredby" arrowPosition="after" class="stack">Entered by</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{ receipt.recdate * 1000 | date:'MM/dd/yyyy' }}</div>
+            <div class="text-truncate"> by {{receipt.enteredby}} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="terms">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="terms" arrowPosition="after" class="stack">Terms</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate"> {{ receipt.terms }} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="total">
+        <mat-header-cell *matHeaderCellDef class="flex-column align-items-start justify-content-center">
+          <span mat-sort-header="itemtotal" arrowPosition="after" class="stack">Rec. Value</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="text-truncate"> {{ receipt.itemtotal | currency}} </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef style="height: 65px;"></mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <button *ngIf="receipt.items.length > 0" mat-icon-button matTooltip="Preview Items"
+                  (click)="$event.stopPropagation(); showItemsPreview(receipt)">
+                  <mat-icon>preview</mat-icon>
+                </button>
+                <app-print-button *ngIf="printTemplates && printTemplates.length" resource="poreceipts"
+                  [identifier]="receipt._id" [printTemplates]="printTemplates" [documentStatus]="receipt.status"></app-print-button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" class="three-levels-header"></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index" [id]="entity._id"
+        (click)="goToPurchaseReceipt($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]"
+      class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</ng-container>

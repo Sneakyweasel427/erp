@@ -1,0 +1,119 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+/** custom images-lightbox-dialog **/
+::ng-deep.images-lightbox-dialog {
+  width: 80vw;
+  max-height: 95vh;
+  @media (max-width: 960px) {
+    width: 95vw;
+    max-height: 95vh;
+  }
+  .mat-dialog-container {
+    background: transparent;
+    overflow: hidden;
+  }
+  .mat-card {
+    background: transparent !important;
+  }
+
+  .mat-card-content {
+    padding: 60px 130px;
+    position: relative
+  }
+  .row-actions {    
+    position: absolute;
+    top: 0;
+    right: 130px;
+  }
+  .image-wrapper {
+    text-align: center;
+    img {
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+
+.visible {
+  display: unset !important;
+}
+
+.hidden {
+  display: none !important
+}
+
+.left-arrow-button,
+.right-arrow-button {
+  position: absolute;
+  top: 50%;
+  margin-top: -50px;
+  width: 100px !important;
+  height: 100px !important;
+  color: $white;
+  &:hover {
+    background:  rgba(0,0,0,0.4);
+  }
+}
+
+.left-arrow-button {
+  left: 0;
+}
+
+.right-arrow-button {
+  right: 0;
+}
+
+.header-button {
+  &:hover {
+    background:  mat.get-color-from-palette($grey-palette, 400) !important;
+  }
+}
+
+.arrow-icon-font {
+  font-size: 130px !important;
+}
+
+.right-arrow-button:disabled,
+.left-arrow-button:disabled  {
+    color: mat.get-color-from-palette($grey-palette, A100) !important;
+    &:hover {
+      background: none;
+    }
+}
+
+@media (max-width: 1300px) {
+  .mat-card-content {
+    padding: 60px 115px;
+  }
+  .row-actions {    
+    right: 115px;
+  }
+  .left-arrow-button,
+  .right-arrow-button {
+    width: 85px !important;
+    height: 85px !important;
+    margin-top: -42px;
+  }
+  .arrow-icon-font {
+    font-size: 95px !important;
+  }
+}
+
+@media (max-width: 956px) {
+  .mat-card-content {
+    padding: 60px 95px;
+  }
+  .row-actions {    
+    right: 95px;
+  }
+  .left-arrow-button,
+  .right-arrow-button {
+    width: 65px !important;
+    height: 65px !important;
+    margin-top: -33px;
+  }
+  .arrow-icon-font {
+    font-size: 70px !important;
+  }
+}

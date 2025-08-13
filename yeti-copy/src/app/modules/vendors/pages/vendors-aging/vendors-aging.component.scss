@@ -1,0 +1,15 @@
+@use '@angular/material' as mat;
+@import "src/assets/style/material/variables";
+
+.ghost-placeholder {
+  &.inline {
+    .line-placeholder {
+      margin-left: 5px;
+      width: 100%;
+      vertical-align: middle;
+    }
+  }
+}
+.mat-column-billtotal {
+  max-width: 150px;
+}

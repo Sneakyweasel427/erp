@@ -1,0 +1,47 @@
+<ng-container *ngIf="activities && activities.length > 0">
+  <div class="minimized-activities-wrapper">
+    <div class="d-flex justify-content-start pt-20 pb-20 pr-30 pl-10">
+      <mat-card *ngFor="let activity of activities" class="p-0" (click)="maximize.emit(activity)">
+        <mat-card-content>
+            <div class="d-flex justify-content-start">
+              <div class="align-self-center">
+                <div class="d-inline-flex bg-accent-400 rounded-circle mr-20">
+                  <ng-container *ngIf="activity.type === 'EMAIL'"><i class="material-icons-outlined text-white v-align-middle">drafts</i></ng-container>
+                  <ng-container *ngIf="activity.type === 'DOCUMENT'"><i class="material-icons-outlined text-white v-align-middle">folder_open</i></ng-container>
+                  <ng-container *ngIf="activity.type === 'NOTE'"><i class="material-icons-outlined text-white v-align-middle">text_snippet</i></ng-container>
+                </div>
+              </div>
+              <div class="align-self-center flex-grow-1">
+                <ng-container *ngIf="activity.type === 'EMAIL'">
+                  <div class="text-black font-400 fs-16 lh-18">Send Email</div>
+                  <div class="text-grey-1000 font-400 fs-14 lh-18">Compose and send your email ...</div>
+                </ng-container>
+                <ng-container *ngIf="activity.type === 'DOCUMENT'">
+                  <div class="text-black font-400  fs-16 lh-18">Add Documents</div>
+                  <div class="text-grey-1000 font-400 fs-14 lh-18">Upload related documents</div>
+                </ng-container>
+                <ng-container *ngIf="activity.type === 'NOTE'">
+                  <div class="text-black font-400  fs-16 lh-18">Write a Note</div>
+                  <div class="text-grey-1000 font-400 fs-14 lh-18">Quick notes about your activity</div>
+                </ng-container>
+                </div>
+                <div class="align-self-center actions">
+                  <button (click)="maximize.emit(activity); $event.stopPropagation()" mat-icon-button
+                          aria-label="Maximize">
+                    <i class="material-icons text-grey-1000">maximize</i>
+                  </button>
+                  <button (click)="openInFull.emit(activity); $event.stopPropagation()" mat-icon-button
+                          aria-label="Open In Full">
+                    <i class="material-icons text-grey-1000">open_in_full</i>
+                  </button>
+                  <button (click)="removeDraft.emit(activity); $event.stopPropagation()" mat-icon-button
+                          aria-label="Close">
+                    <i class="material-icons text-grey-1000">close</i>
+                  </button>
+                </div>
+            </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</ng-container>

@@ -1,0 +1,166 @@
+<ng-container *ngIf="isReady">
+  <app-collection [collection]="collection"
+                  [searchControl]="searchControl"
+                  [limit]="30"
+                  (request)="onRequest(); updateTabs(filtersComp.getQuery(), collection.getSearch()); addExtraFilter()"
+                  (response)="onResponse()"
+                  (errors)="onErrors()"
+                  class="stickyFooterTable stickyHeader">
+    <app-collection-tabs [tabs]="tabs"></app-collection-tabs>
+    <div class="d-flex justify-content-between align-items-center">
+      <app-collection-filters #filtersComp [filters]="filters" class="pr-30 flex-grow-1"></app-collection-filters>
+      <div class="d-flex justify-content-between align-items-center">
+        <button matTooltip="Download" (click)="showComingSoonMsg()" mat-icon-button  class="text-primary cursor-pointer">
+          <mat-icon>download</mat-icon>
+        </button>
+        <button mat-flat-button color="accent" [routerLink]="['/','receivables', 'receipts', 'create']" [queryParams]="createParams" *ngIf="showCreate" class="pl-1 pr-20 ml-20 br-16 add-new-btn">
+          <span class="d-flex">
+              <i class="material-icons align-self-center text-white mr-15">add_circle</i>
+              <span class="align-self-center btn-label">Create Receipt</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <app-collection-results matSort>
+      <ng-container matColumnDef="method">
+        <mat-header-cell *matHeaderCellDef> </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+            <span *ngIf="item" class="status-icon">
+              <i class="text text-primary "
+                 [ngClass]="{
+                'icon-notes': (item.method  === 'CREDITCARD'),
+                'icon-receivables': (item.method  === 'CHECK'),
+                'icon-banking': (item.method  === 'WIRETRANSFER'),
+                'icon-dollar': (item.method  === 'CASH')}"
+                 matTooltip="{{item.method.toLocaleLowerCase()}}">
+              </i>
+            </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="rcptno">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="rcptno" arrowPosition="after">Receipt No.</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">
+              <strong>{{item._id}}</strong>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="date" arrowPosition="after">Date</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">
+              {{item.date *1000 | date:'MM/dd/yyyy' }}
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="customer">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="customer" arrowPosition="after">Customer</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.customer}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="document">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="document" arrowPosition="after">Document</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.document}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="notes">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="notes" arrowPosition="after">Notes</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.notes}}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="amount">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="amount" arrowPosition="after">Amount</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div class="text-truncate">{{item.amount | currency }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="appliedto">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="appliedto" arrowPosition="after">Applied To</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents">
+            <div *ngIf="item.orders.length || item.invoices.length; else notApplied" class="flex-column">
+              <div class="text-truncate" *ngFor="let order of item.orders.slice(0, 1); let isLast = last">
+                  {{ order.ordno }}{{ isLast ? '' : ', '}}{{ isLast && item.invoices.length ? ', ': ''}}
+              </div>
+              <span *ngIf="item.orders.length>2" class="fs-12 lh-14 text text-primary-750">(+{{item.orders.length-2}} more orders)</span>
+              <div class="text-truncate" *ngFor="let invoice of item.invoices.slice(0,1); let isLast = last">
+                  {{ invoice.invno }}{{ isLast ? '' : ', ' }}
+              </div>
+              <span *ngIf="item.invoices.length>2" class="fs-12 lh-14 text text-primary-750">(+{{item.invoices.length-2}} more invoices)</span>
+            </div>
+            <ng-template #notApplied>
+              <div class="text-truncate">N/A</div>
+            </ng-template>
+
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="createdon">
+        <mat-header-cell *matHeaderCellDef>
+          <span mat-sort-header="createdon" arrowPosition="after">Created On</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <div class="mat-cell-contents flex-column">
+            <div class="text-truncate">{{item.createdby}}</div>
+            <div class="text-truncate">on {{item.createdon * 1000 | date: 'MM/dd/yyyy' }}</div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="_actions">
+        <mat-header-cell *matHeaderCellDef ></mat-header-cell>
+        <mat-cell *matCellDef="let receipt">
+          <div class="mat-cell-contents">
+            <div class="row-actions-container">
+              <div class="row-actions">
+                <app-print-button *ngIf="receipt.type === 'PAYMENT' && printTemplates && printTemplates.length" resource="receipts" [identifier]="receipt._id" [printTemplates]="printTemplates" [documentStatus]="receipt.status"></app-print-button>
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+      <mat-header-row *matHeaderRowDef="tableColumns" ></mat-header-row>
+      <mat-row *matRowDef="let entity; columns: tableColumns; let i = index"
+               [id]="entity._id" (click)="goToDetails($event, entity._id)" appScrollTo></mat-row>
+    </app-collection-results>
+
+    <app-collection-paginator [limitOptions]="[10, 30, 50, 100]" class="d-block w-100 stickyFooter"></app-collection-paginator>
+  </app-collection>
+</ng-container>

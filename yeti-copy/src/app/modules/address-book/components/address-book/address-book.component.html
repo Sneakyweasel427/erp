@@ -1,0 +1,29 @@
+    <div class="d-flex justify-space-between contacts-list-wrapper"> 
+      <div class="filters-wrapper">
+        <form (submit)="$event.preventDefault()">
+          <mat-form-field class="mb-20">
+            <input matInput placeholder="Search..." #searchKey> 
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+          <mat-form-field class="mb-20">
+            <mat-label class="text-grey-1000">Type</mat-label>
+            <mat-select  name="filters" #typeFilters>
+              <mat-option *ngFor="let tab of filterTabs" [value]="tab" >{{ tab.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button type="button" mat-flat-button color="accent" class="align-middle" (click)="onNewContactAdd($event)">
+            <span class="d-flex w-100  justify-content-center">
+              <i class="material-icons align-self-center">add</i> 
+              <span class="align-self-center btn-label">Add Contact</span>
+            </span>
+          </button>
+        </form>
+      </div>
+      <app-address-book-list [addressBook]="addressBook | arrayFilter: applyFilters:searchKey.value:typeFilters.value"
+      [loading]="loading"
+      [countries]="countries" 
+      (editAddressBook)="onAddressBookContactEdit()"
+      (removeAddressBook)="onOpenedAddressRemove()"
+      (openAddress)="openAddress($event)"></app-address-book-list>
+    </div>
+
